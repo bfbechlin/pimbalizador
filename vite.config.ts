@@ -16,6 +16,7 @@ export default defineConfig({
       manifest: () => JSON.parse(readFileSync(resolve(__dirname, 'manifest.json'), 'utf-8')),
     }),
   ],
+  publicDir: resolve(__dirname, 'public'),
   build: {
     outDir: resolve(__dirname, 'dist'),
     emptyOutDir: true,
