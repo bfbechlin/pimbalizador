@@ -13,9 +13,9 @@
 
 ### DOM
 
-- [ ] **DOM-01**: Content script encontra o campo de input do YouTube Live chat
-- [ ] **DOM-02**: Content script insere texto no campo e aciona o envio (submit)
-- [ ] **DOM-03**: Content script detecta quando não está em uma live com chat disponível e reporta ao popup
+- [x] **DOM-01**: Content script encontra o campo de input do YouTube Live chat
+- [x] **DOM-02**: Content script insere texto no campo e aciona o envio (submit)
+- [x] **DOM-03**: Content script detecta quando não está em uma live com chat disponível e reporta ao popup
 
 ### Storage
 
@@ -92,9 +92,9 @@
 | SCAF-01 | Phase 1 | Pending |
 | SCAF-02 | Phase 1 | Pending |
 | SCAF-03 | Phase 1 | Pending |
-| DOM-01 | Phase 1 | Pending |
-| DOM-02 | Phase 1 | Pending |
-| DOM-03 | Phase 1 | Pending |
+| DOM-01 | Phase 1 | Complete |
+| DOM-02 | Phase 1 | Complete |
+| DOM-03 | Phase 1 | Complete |
 | STOR-01 | Phase 2 | Pending |
 | STOR-02 | Phase 2 | Pending |
 | STOR-03 | Phase 2 | Pending |
