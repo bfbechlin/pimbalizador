@@ -7,9 +7,9 @@
 
 ### Scaffold
 
-- [ ] **SCAF-01**: Extensão carrega no Chrome como MV3 com permissões corretas (storage, tabs, scripting, host YouTube)
-- [ ] **SCAF-02**: Content script injeta em páginas YouTube Live com `all_frames: true`
-- [ ] **SCAF-03**: Popup renderiza ao clicar no ícone da extensão
+- [x] **SCAF-01**: Extensão carrega no Chrome como MV3 com permissões corretas (storage, tabs, scripting, host YouTube)
+- [x] **SCAF-02**: Content script injeta em páginas YouTube Live com `all_frames: true`
+- [x] **SCAF-03**: Popup renderiza ao clicar no ícone da extensão
 
 ### DOM
 
@@ -89,9 +89,9 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| SCAF-01 | Phase 1 | Pending |
-| SCAF-02 | Phase 1 | Pending |
-| SCAF-03 | Phase 1 | Pending |
+| SCAF-01 | Phase 1 | Complete |
+| SCAF-02 | Phase 1 | Complete |
+| SCAF-03 | Phase 1 | Complete |
 | DOM-01 | Phase 1 | Complete |
 | DOM-02 | Phase 1 | Complete |
 | DOM-03 | Phase 1 | Complete |
