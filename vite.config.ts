@@ -1,0 +1,18 @@
+import { defineConfig } from 'vite';
+import preact from '@preact/preset-vite';
+import webExtension from 'vite-plugin-web-extension';
+import { readFileSync } from 'fs';
+import { fileURLToPath } from 'url';
+import { dirname, resolve } from 'path';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
+
+export default defineConfig({
+  plugins: [
+    preact(),
+    webExtension({
+      manifest: () => JSON.parse(readFileSync(resolve(__dirname, 'manifest.json'), 'utf-8')),
+    }),
+  ],
+});

@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "Pimbalizador",
+  "version": "0.1.0",
+  "description": "Automated YouTube Live chat sender",
+  "permissions": ["storage", "tabs", "scripting"],
+  "host_permissions": ["*://*.youtube.com/*"],
+  "action": {
+    "default_popup": "popup/index.html",
+    "default_icon": "icons/icon48.png"
+  },
+  "background": {
+    "service_worker": "background/index.js",
+    "type": "module"
+  },
+  "content_scripts": [{
+    "matches": ["*://*.youtube.com/*"],
+    "js": ["content/index.js"],
+    "run_at": "document_idle",
+    "all_frames": true
+  }]
+}
