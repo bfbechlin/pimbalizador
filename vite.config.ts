@@ -9,10 +9,15 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
 export default defineConfig({
+  root: resolve(__dirname, 'src'),
   plugins: [
     preact(),
     webExtension({
       manifest: () => JSON.parse(readFileSync(resolve(__dirname, 'manifest.json'), 'utf-8')),
     }),
   ],
+  build: {
+    outDir: resolve(__dirname, 'dist'),
+    emptyOutDir: true,
+  },
 });

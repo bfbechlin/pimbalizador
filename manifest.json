@@ -7,7 +7,7 @@
   "host_permissions": ["*://*.youtube.com/*"],
   "action": {
     "default_popup": "popup/index.html",
-    "default_icon": "icons/icon48.png"
+    "default_icon": { "48": "icons/icon48.png" }
   },
   "background": {
     "service_worker": "background/index.js",
