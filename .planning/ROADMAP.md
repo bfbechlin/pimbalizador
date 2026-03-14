@@ -1,0 +1,76 @@
+# Roadmap: Pimbalizador
+
+## Overview
+
+Three phases deliver the full v1 product. Phase 1 proves the extension loads and the YouTube DOM can be driven — the highest-risk unknown. Phase 2 wires storage and the send engine on top of that proven foundation. Phase 3 builds the complete popup UI that users interact with. At the end of Phase 3, the product is fully functional.
+
+## Phases
+
+**Phase Numbering:**
+- Integer phases (1, 2, 3): Planned milestone work
+- Decimal phases (2.1, 2.2): Urgent insertions (marked with INSERTED)
+
+Decimal phases appear between their surrounding integers in numeric order.
+
+- [ ] **Phase 1: Scaffold + DOM** - Working extension skeleton with proven YouTube chat interaction
+- [ ] **Phase 2: Storage + Send Engine** - Typed storage schema and automated send loop
+- [ ] **Phase 3: Popup UI + Controls** - Complete user-facing popup with list management and controls
+
+## Phase Details
+
+### Phase 1: Scaffold + DOM
+**Goal**: Extension loads in Chrome and can send a message to YouTube Live chat
+**Depends on**: Nothing (first phase)
+**Requirements**: SCAF-01, SCAF-02, SCAF-03, DOM-01, DOM-02, DOM-03
+**Success Criteria** (what must be TRUE):
+  1. Extension installs without errors and popup renders when clicking the toolbar icon
+  2. Content script injects into a YouTube Live tab (verified in DevTools)
+  3. A hardcoded test message can be inserted into the chat input and submitted
+  4. When not on a YouTube Live page, content script detects the absence of chat and reports it
+**Plans**: TBD
+
+Plans:
+- [ ] 01-01: MV3 manifest + build pipeline (Vite + vite-plugin-web-extension, permissions, all_frames)
+- [ ] 01-02: YouTube DOM interaction (selector.ts + sender.ts, execCommand/InputEvent, iframe detection)
+
+### Phase 2: Storage + Send Engine
+**Goal**: Automated message sending loop runs with correct timing and selection logic
+**Depends on**: Phase 1
+**Requirements**: STOR-01, STOR-02, STOR-03, LOOP-01, LOOP-02, LOOP-03, LOOP-04, LOOP-05, CTRL-01, CTRL-02
+**Success Criteria** (what must be TRUE):
+  1. Lists and config saved to chrome.storage.local persist across popup close/open
+  2. Content script send loop starts on START command and stops on STOP command
+  3. Messages are selected in the configured mode (sequential, random, weighted) with correct distribution
+  4. Timing between sends respects msgs/min setting and applies random variance
+**Plans**: TBD
+
+Plans:
+- [ ] 02-01: Storage schema + shared types (StorageSchema, discriminated union messages, typed wrappers)
+- [ ] 02-02: Send loop + message passing (setTimeout chain, START/STOP handling, selection algorithms)
+
+### Phase 3: Popup UI + Controls
+**Goal**: Users can manage lists, configure settings, and control sending entirely through the popup
+**Depends on**: Phase 2
+**Requirements**: LIST-01, LIST-02, LIST-03, LIST-04, LIST-05, LIST-06, LIST-07, LIST-08, LIST-09, CONF-01, CONF-02, CONF-03, CONF-04, CONF-05, CTRL-03, CTRL-04, CTRL-05, CTRL-06, CTRL-07
+**Success Criteria** (what must be TRUE):
+  1. User can create, rename, delete named lists and add/edit/remove/reorder messages within them
+  2. User can configure msgs/min, variance %, selection mode, per-message weights, and active list
+  3. User can start/stop sending via popup toggle or keyboard shortcut; popup shows running/stopped status
+  4. Popup shows chat connection status and warns when rate exceeds safe threshold
+  5. User can export a list as JSON and import a list from a JSON file
+**Plans**: TBD
+
+Plans:
+- [ ] 03-01: List management UI (Preact + Tailwind, CRUD, reorder, import/export)
+- [ ] 03-02: Config panel + controls (msgs/min, variance, mode, weights, active list, start/stop, status indicators, rate warning, keyboard shortcut)
+
+## Progress
+
+**Execution Order:**
+Phases execute in numeric order: 1 → 2 → 3
+
+| Phase | Plans Complete | Status | Completed |
+|-------|----------------|--------|-----------|
+| 1. Scaffold + DOM | 0/2 | Not started | - |
+| 2. Storage + Send Engine | 0/2 | Not started | - |
+| 3. Popup UI + Controls | 0/2 | Not started | - |

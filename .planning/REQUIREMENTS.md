@@ -92,38 +92,38 @@
 | SCAF-01 | Phase 1 | Pending |
 | SCAF-02 | Phase 1 | Pending |
 | SCAF-03 | Phase 1 | Pending |
-| DOM-01 | Phase 2 | Pending |
-| DOM-02 | Phase 2 | Pending |
-| DOM-03 | Phase 2 | Pending |
-| STOR-01 | Phase 3 | Pending |
-| STOR-02 | Phase 3 | Pending |
-| STOR-03 | Phase 3 | Pending |
-| LOOP-01 | Phase 4 | Pending |
-| LOOP-02 | Phase 4 | Pending |
-| LOOP-03 | Phase 4 | Pending |
-| LOOP-04 | Phase 4 | Pending |
-| LOOP-05 | Phase 4 | Pending |
-| CTRL-01 | Phase 4 | Pending |
-| CTRL-02 | Phase 4 | Pending |
-| LIST-01 | Phase 5 | Pending |
-| LIST-02 | Phase 5 | Pending |
-| LIST-03 | Phase 5 | Pending |
-| LIST-04 | Phase 5 | Pending |
-| LIST-05 | Phase 5 | Pending |
-| LIST-06 | Phase 5 | Pending |
-| LIST-07 | Phase 5 | Pending |
-| LIST-08 | Phase 5 | Pending |
-| LIST-09 | Phase 5 | Pending |
-| CONF-01 | Phase 5 | Pending |
-| CONF-02 | Phase 5 | Pending |
-| CONF-03 | Phase 5 | Pending |
-| CONF-04 | Phase 5 | Pending |
-| CONF-05 | Phase 5 | Pending |
-| CTRL-03 | Phase 6 | Pending |
-| CTRL-04 | Phase 6 | Pending |
-| CTRL-05 | Phase 6 | Pending |
-| CTRL-06 | Phase 6 | Pending |
-| CTRL-07 | Phase 6 | Pending |
+| DOM-01 | Phase 1 | Pending |
+| DOM-02 | Phase 1 | Pending |
+| DOM-03 | Phase 1 | Pending |
+| STOR-01 | Phase 2 | Pending |
+| STOR-02 | Phase 2 | Pending |
+| STOR-03 | Phase 2 | Pending |
+| LOOP-01 | Phase 2 | Pending |
+| LOOP-02 | Phase 2 | Pending |
+| LOOP-03 | Phase 2 | Pending |
+| LOOP-04 | Phase 2 | Pending |
+| LOOP-05 | Phase 2 | Pending |
+| CTRL-01 | Phase 2 | Pending |
+| CTRL-02 | Phase 2 | Pending |
+| LIST-01 | Phase 3 | Pending |
+| LIST-02 | Phase 3 | Pending |
+| LIST-03 | Phase 3 | Pending |
+| LIST-04 | Phase 3 | Pending |
+| LIST-05 | Phase 3 | Pending |
+| LIST-06 | Phase 3 | Pending |
+| LIST-07 | Phase 3 | Pending |
+| LIST-08 | Phase 3 | Pending |
+| LIST-09 | Phase 3 | Pending |
+| CONF-01 | Phase 3 | Pending |
+| CONF-02 | Phase 3 | Pending |
+| CONF-03 | Phase 3 | Pending |
+| CONF-04 | Phase 3 | Pending |
+| CONF-05 | Phase 3 | Pending |
+| CTRL-03 | Phase 3 | Pending |
+| CTRL-04 | Phase 3 | Pending |
+| CTRL-05 | Phase 3 | Pending |
+| CTRL-06 | Phase 3 | Pending |
+| CTRL-07 | Phase 3 | Pending |
 
 **Coverage:**
 - v1 requirements: 34 total
@@ -132,4 +132,4 @@
 
 ---
 *Requirements defined: 2026-03-13*
-*Last updated: 2026-03-13 after initial definition*
+*Last updated: 2026-03-13 after roadmap creation (coarse granularity: 7 research phases compressed to 3)*
