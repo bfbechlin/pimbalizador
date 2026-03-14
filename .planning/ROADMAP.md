@@ -27,11 +27,12 @@ Decimal phases appear between their surrounding integers in numeric order.
   2. Content script injects into a YouTube Live tab (verified in DevTools)
   3. A hardcoded test message can be inserted into the chat input and submitted
   4. When not on a YouTube Live page, content script detects the absence of chat and reports it
-**Plans**: TBD
+**Plans**: 3 plans
 
 Plans:
-- [ ] 01-01: MV3 manifest + build pipeline (Vite + vite-plugin-web-extension, permissions, all_frames)
-- [ ] 01-02: YouTube DOM interaction (selector.ts + sender.ts, execCommand/InputEvent, iframe detection)
+- [ ] 01-00-PLAN.md — Vitest scaffold + test stubs (selector, sender, index)
+- [ ] 01-01-PLAN.md — MV3 manifest + build pipeline (Vite, vite-plugin-web-extension, popup skeleton, background, shared types)
+- [ ] 01-02-PLAN.md — YouTube DOM modules (selector.ts, sender.ts, content/index.ts) + test implementations
 
 ### Phase 2: Storage + Send Engine
 **Goal**: Automated message sending loop runs with correct timing and selection logic
@@ -71,6 +72,6 @@ Phases execute in numeric order: 1 → 2 → 3
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Scaffold + DOM | 0/2 | Not started | - |
+| 1. Scaffold + DOM | 0/3 | Not started | - |
 | 2. Storage + Send Engine | 0/2 | Not started | - |
 | 3. Popup UI + Controls | 0/2 | Not started | - |
