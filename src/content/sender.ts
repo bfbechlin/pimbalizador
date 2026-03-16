@@ -1,9 +1,9 @@
-export function insertText(anchor: Element, text: string): boolean {
+export function insertText(anchor: Element, text: string, doc: Document = document): boolean {
   const candidates = anchor.querySelectorAll<HTMLElement>('[contenteditable]');
   for (const el of candidates) {
     try {
       el.focus();
-      document.execCommand('insertText', false, text);
+      doc.execCommand('insertText', false, text);
       if (el.textContent?.trim().includes(text.trim())) {
         el.dispatchEvent(new Event('input', { bubbles: true, cancelable: true }));
         return true;

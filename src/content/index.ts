@@ -69,7 +69,7 @@ chrome.runtime.onMessage.addListener((msg: ToContent) => {
       sendStatus('error', 'No anchor');
       return;
     }
-    const ok = insertText(currentAnchor, msg.text);
+    const ok = insertText(currentAnchor, msg.text, currentDoc ?? document);
     if (!ok) {
       sendStatus('error', 'Input not found');
       return;
