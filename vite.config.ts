@@ -8,8 +8,11 @@ import { dirname, resolve } from 'path';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   root: resolve(__dirname, 'src'),
+  define: {
+    __DEBUG__: JSON.stringify(mode === 'development'),
+  },
   plugins: [
     preact(),
     webExtension({
@@ -21,4 +24,4 @@ export default defineConfig({
     outDir: resolve(__dirname, 'dist'),
     emptyOutDir: true,
   },
-});
+}));

@@ -2,8 +2,6 @@ import { findAnchorWithIframe } from './selector';
 import { insertText, submitMessage } from './sender';
 import type { ToContent, ToPopup } from '../shared/messages';
 
-const DEBUG = false;
-
 if (window.self !== window.top && !window.location.pathname.startsWith('/live_chat')) {
   throw undefined;
 }
@@ -23,14 +21,14 @@ function sendStatus(status: 'active' | 'not-found' | 'error', detail?: string) {
 function onChatFound({ anchor, doc }: { anchor: Element; doc: Document }) {
   currentAnchor = anchor;
   currentDoc = doc;
-  if (DEBUG) console.log('[pimbalizador] chat found', anchor);
+  if (__DEBUG__) console.log('[pimbalizador] chat found', anchor);
   sendStatus('active');
 }
 
 function onChatNotFound() {
   currentAnchor = null;
   currentDoc = null;
-  if (DEBUG) console.log('[pimbalizador] chat not found');
+  if (__DEBUG__) console.log('[pimbalizador] chat not found');
   sendStatus('not-found');
 }
 
