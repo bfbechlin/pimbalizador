@@ -1,4 +1,4 @@
-import { findAnchorWithIframe } from './selector';
+import { findAnchorWithIframe, findInput } from './selector';
 import { insertText, submitMessage } from './sender';
 import type { ToContent, ToPopup } from '../shared/messages';
 
@@ -69,7 +69,7 @@ chrome.runtime.onMessage.addListener((msg: ToContent) => {
       sendStatus('error', 'No anchor');
       return;
     }
-    const input = (currentDoc ?? document).querySelector<HTMLElement>('[contenteditable="true"]');
+    const input = findInput(currentAnchor);
     if (!input) {
       sendStatus('error', 'Input not found');
       return;
