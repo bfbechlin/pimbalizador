@@ -10,7 +10,9 @@ const INPUT_CANDIDATES = [
 
 const SEND_CANDIDATES = [
   '#send-button button',
+  '#send-button yt-button-shape button',
   'yt-button-renderer#send-button button',
+  '#send-button',
   'button[aria-label]',
 ];
 
