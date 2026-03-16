@@ -23,12 +23,8 @@ export function App() {
   async function sendTest() {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
     if (!tab?.id) return;
-    try {
-      const msg: ToContent = { type: 'SEND_TEST', text: 'Teste pimbalizador' };
-      await chrome.tabs.sendMessage(tab.id, msg);
-    } catch {
-      status.value = 'error';
-    }
+    const msg: ToContent = { type: 'SEND_TEST', text: 'Teste pimbalizador' };
+    chrome.tabs.sendMessage(tab.id, msg).catch(() => {});
   }
 
   return (
