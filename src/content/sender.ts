@@ -1,31 +1,23 @@
-import { findInput, findSendButton } from './selector';
-
-export function insertText(el: HTMLElement, text: string): boolean {
-  el.focus();
-  if (document.execCommand('insertText', false, text)) {
-    return true;
-  }
-  el.textContent = text;
-  el.dispatchEvent(new InputEvent('input', {
-    bubbles: true,
-    cancelable: true,
-    inputType: 'insertText',
-    data: text,
-  }));
-  return true;
-}
-
-export function submitMessage(anchor: Element): boolean {
-  const btn = findSendButton(anchor);
-  if (btn) {
-    btn.click();
-    return true;
-  }
-  const input = findInput(anchor);
-  if (input) {
-    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', keyCode: 13, bubbles: true, composed: true }));
-    input.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter', keyCode: 13, bubbles: true, composed: true }));
-    return true;
+export function insertText(anchor: Element, text: string): boolean {
+  const candidates = anchor.querySelectorAll<HTMLElement>('[contenteditable]');
+  for (const el of candidates) {
+    try {
+      el.focus();
+      document.execCommand('insertText', false, text);
+      if (el.textContent?.trim().includes(text.trim())) {
+        el.dispatchEvent(new Event('input', { bubbles: true, cancelable: true }));
+        return true;
+      }
+    } catch {
+      // try next
+    }
   }
   return false;
+}
+
+export function submitMessage(anchor: Element): void {
+  setTimeout(() => {
+    const btn = anchor.querySelector<HTMLButtonElement>('#send-button button');
+    if (btn && !btn.disabled) btn.click();
+  }, 200);
 }

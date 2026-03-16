@@ -1,4 +1,4 @@
-import { findAnchorWithIframe, findInput } from './selector';
+import { findAnchorWithIframe } from './selector';
 import { insertText, submitMessage } from './sender';
 import type { ToContent, ToPopup } from '../shared/messages';
 
@@ -69,12 +69,11 @@ chrome.runtime.onMessage.addListener((msg: ToContent) => {
       sendStatus('error', 'No anchor');
       return;
     }
-    const input = findInput(currentAnchor);
-    if (!input) {
+    const ok = insertText(currentAnchor, msg.text);
+    if (!ok) {
       sendStatus('error', 'Input not found');
       return;
     }
-    insertText(input, msg.text);
     submitMessage(currentAnchor);
   }
 });

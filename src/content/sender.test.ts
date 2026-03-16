@@ -4,43 +4,63 @@ import { insertText, submitMessage } from './sender';
 afterEach(() => {
   document.body.innerHTML = '';
   vi.restoreAllMocks();
+  vi.clearAllTimers();
 });
 
 describe('insertText', () => {
-  it("calls focus() then execCommand('insertText') on the element", () => {
+  it('focuses and inserts text via execCommand, returns true when text lands', () => {
+    const anchor = document.createElement('div');
     const el = document.createElement('div');
-    el.setAttribute('contenteditable', 'true');
-    document.body.appendChild(el);
+    el.setAttribute('contenteditable', '');
+    anchor.appendChild(el);
+    document.body.appendChild(anchor);
 
-    const focusSpy = vi.spyOn(el, 'focus');
-    document.execCommand = vi.fn().mockReturnValue(true);
+    document.execCommand = vi.fn().mockImplementation((_cmd, _ui, text) => {
+      el.textContent = text as string;
+      return true;
+    });
 
-    const result = insertText(el, 'hello');
+    const result = insertText(anchor, 'hello');
 
-    expect(focusSpy).toHaveBeenCalled();
     expect(document.execCommand).toHaveBeenCalledWith('insertText', false, 'hello');
     expect(result).toBe(true);
   });
 
-  it('falls back to InputEvent dispatch when execCommand returns false', () => {
-    const el = document.createElement('div');
-    el.setAttribute('contenteditable', 'true');
-    document.body.appendChild(el);
+  it('returns false when no contenteditable element accepts the text', () => {
+    const anchor = document.createElement('div');
+    document.body.appendChild(anchor);
 
     document.execCommand = vi.fn().mockReturnValue(false);
+
+    const result = insertText(anchor, 'hello');
+
+    expect(result).toBe(false);
+  });
+
+  it('dispatches generic input event after successful insert', () => {
+    const anchor = document.createElement('div');
+    const el = document.createElement('div');
+    el.setAttribute('contenteditable', '');
+    anchor.appendChild(el);
+    document.body.appendChild(anchor);
+
+    document.execCommand = vi.fn().mockImplementation((_cmd, _ui, text) => {
+      el.textContent = text as string;
+      return true;
+    });
     const dispatchSpy = vi.spyOn(el, 'dispatchEvent');
 
-    const result = insertText(el, 'world');
+    insertText(anchor, 'hello');
 
     expect(dispatchSpy).toHaveBeenCalledWith(
-      expect.objectContaining({ type: 'input', inputType: 'insertText' })
+      expect.objectContaining({ type: 'input', bubbles: true })
     );
-    expect(result).toBe(true);
   });
 });
 
 describe('submitMessage', () => {
-  it('clicks the send button when findSendButton returns an element', () => {
+  it('clicks #send-button button after 200ms delay when not disabled', () => {
+    vi.useFakeTimers();
     const anchor = document.createElement('div');
     const wrapper = document.createElement('div');
     wrapper.id = 'send-button';
@@ -50,26 +70,28 @@ describe('submitMessage', () => {
     document.body.appendChild(anchor);
 
     const clickSpy = vi.spyOn(btn, 'click');
-    const result = submitMessage(anchor);
+    submitMessage(anchor);
 
+    expect(clickSpy).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(200);
     expect(clickSpy).toHaveBeenCalled();
-    expect(result).toBe(true);
   });
 
-  it('dispatches Enter keydown/keyup when no send button found', () => {
+  it('does not click when button is disabled', () => {
+    vi.useFakeTimers();
     const anchor = document.createElement('div');
-    const input = document.createElement('div');
-    input.setAttribute('contenteditable', 'true');
-    anchor.appendChild(input);
+    const wrapper = document.createElement('div');
+    wrapper.id = 'send-button';
+    const btn = document.createElement('button');
+    btn.disabled = true;
+    wrapper.appendChild(btn);
+    anchor.appendChild(wrapper);
     document.body.appendChild(anchor);
 
-    const events: string[] = [];
-    input.addEventListener('keydown', (e) => events.push(`keydown:${(e as KeyboardEvent).key}`));
-    input.addEventListener('keyup', (e) => events.push(`keyup:${(e as KeyboardEvent).key}`));
+    const clickSpy = vi.spyOn(btn, 'click');
+    submitMessage(anchor);
+    vi.advanceTimersByTime(200);
 
-    const result = submitMessage(anchor);
-
-    expect(events).toEqual(['keydown:Enter', 'keyup:Enter']);
-    expect(result).toBe(true);
+    expect(clickSpy).not.toHaveBeenCalled();
   });
 });
