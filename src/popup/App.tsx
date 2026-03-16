@@ -1,5 +1,5 @@
 import { signal } from '@preact/signals';
-import type { ToContent, ToPopup } from '../shared/messages';
+import { sendToContent, onStatusMessage } from '../shared/messaging';
 
 const status = signal<'active' | 'not-found' | 'error' | 'unknown'>('unknown');
 
@@ -10,19 +10,14 @@ const STATUS_LABEL: Record<typeof status.value, string> = {
   unknown: 'Verificando...',
 };
 
-chrome.runtime.onMessage.addListener((msg: ToPopup) => {
-  if (msg.type === 'STATUS') {
-    status.value = msg.status;
-    if (__DEBUG__ && msg.detail) console.log('[pimbalizador popup]', msg.detail);
-  }
+onStatusMessage((msg) => {
+  status.value = msg.status;
+  if (__DEBUG__ && msg.detail) console.log('[pimbalizador popup]', msg.detail);
 });
 
 export function App() {
   async function sendTest() {
-    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-    if (!tab?.id) return;
-    const msg: ToContent = { type: 'SEND_TEST', text: 'Olá!' };
-    chrome.tabs.sendMessage(tab.id, msg).catch(() => {});
+    await sendToContent({ type: 'SEND_TEST', text: 'Olá!' });
   }
 
   return (

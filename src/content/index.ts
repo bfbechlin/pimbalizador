@@ -1,6 +1,6 @@
 import { findAnchorWithIframe } from './selector';
 import { insertText, submitMessage } from './sender';
-import type { ToContent, ToPopup } from '../shared/messages';
+import { broadcastStatus, onContentMessage } from '../shared/messaging';
 
 if (window.self !== window.top && !window.location.pathname.startsWith('/live_chat')) {
   throw undefined;
@@ -14,8 +14,7 @@ let currentDoc: Document | null = null;
 let pollTimer: ReturnType<typeof setTimeout> | null = null;
 
 function sendStatus(status: 'active' | 'not-found' | 'error', detail?: string) {
-  const msg: ToPopup = { type: 'STATUS', status, detail };
-  chrome.runtime.sendMessage(msg).catch(() => {});
+  broadcastStatus({ type: 'STATUS', status, detail });
 }
 
 function onChatFound({ anchor, doc }: { anchor: Element; doc: Document }) {
@@ -59,11 +58,8 @@ document.addEventListener('yt-navigate-finish', () => {
   pollForChat();
 });
 
-chrome.runtime.onMessage.addListener((msg: ToContent) => {
-  if (msg.type === 'PING') {
-    const response: ToPopup = { type: 'PONG' };
-    return response;
-  }
+onContentMessage((msg) => {
+  if (msg.type === 'PING') return { type: 'PONG' };
   if (msg.type === 'SEND_TEST') {
     if (!currentAnchor) {
       sendStatus('error', 'No anchor');
