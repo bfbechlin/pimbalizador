@@ -11,6 +11,7 @@ describe('storage wrapper', () => {
           onChanged: { addListener: vi.fn() },
         },
       },
+      runtime: { lastError: undefined },
     });
   });
 
