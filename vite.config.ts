@@ -10,6 +10,7 @@ const __dirname = dirname(__filename);
 
 export default defineConfig(({ mode }) => ({
   root: resolve(__dirname, 'src'),
+  base: '',
   define: {
     __DEBUG__: JSON.stringify(mode === 'development'),
   },
