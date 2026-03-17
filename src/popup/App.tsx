@@ -1,36 +1,55 @@
+import { useEffect } from 'preact/hooks';
 import { signal } from '@preact/signals';
-import { sendToContent, onStatusMessage } from '../shared/messaging';
+import { loadFromStorage } from './state';
+import { ControlView } from './views/ControlView';
+import { ConfigView } from './views/ConfigView';
+import { ListsView } from './views/ListsView';
 
-const status = signal<'active' | 'not-found' | 'error' | 'unknown'>('unknown');
-
-const STATUS_LABEL: Record<typeof status.value, string> = {
-  active: 'Ativo',
-  'not-found': 'Chat não encontrado',
-  error: 'Erro',
-  unknown: 'Verificando...',
-};
-
-onStatusMessage((msg) => {
-  status.value = msg.status;
-  if (__DEBUG__ && msg.detail) console.log('[pimbalizador popup]', msg.detail);
-});
+const activeView = signal<'control' | 'lists' | 'config'>('control');
 
 export function App() {
-  async function sendTest() {
-    await sendToContent({ type: 'SEND_TEST', text: 'Olá!' });
-  }
+  useEffect(() => {
+    loadFromStorage();
+  }, []);
 
   return (
-    <div class="p-4 w-64 font-sans text-sm">
-      <p class="mb-3">
-        Status: <span class="font-medium">{STATUS_LABEL[status.value]}</span>
-      </p>
-      <button
-        onClick={sendTest}
-        class="w-full px-3 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
-      >
-        Enviar mensagem de teste
-      </button>
+    <div class="min-w-[360px] font-sans text-sm">
+      <nav class="flex border-b">
+        <button
+          onClick={() => (activeView.value = 'control')}
+          class={
+            activeView.value === 'control'
+              ? 'px-4 py-2 border-b-2 border-blue-600 text-blue-600'
+              : 'px-4 py-2 text-gray-600'
+          }
+        >
+          Control
+        </button>
+        <button
+          onClick={() => (activeView.value = 'lists')}
+          class={
+            activeView.value === 'lists'
+              ? 'px-4 py-2 border-b-2 border-blue-600 text-blue-600'
+              : 'px-4 py-2 text-gray-600'
+          }
+        >
+          Listas
+        </button>
+        <button
+          onClick={() => (activeView.value = 'config')}
+          class={
+            activeView.value === 'config'
+              ? 'px-4 py-2 border-b-2 border-blue-600 text-blue-600'
+              : 'px-4 py-2 text-gray-600'
+          }
+        >
+          Config
+        </button>
+      </nav>
+
+      {activeView.value === 'control' && <ControlView />}
+      {activeView.value === 'lists' && <ListsView />}
+      {activeView.value === 'config' && <ConfigView />}
     </div>
   );
 }

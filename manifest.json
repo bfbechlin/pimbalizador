@@ -17,5 +17,14 @@
     "matches": ["*://*.youtube.com/*"],
     "js": ["content/index.js"],
     "run_at": "document_idle"
-  }]
+  }],
+  "commands": {
+    "toggle-sending": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+Y",
+        "mac": "Command+Shift+Y"
+      },
+      "description": "Start or stop automated sending"
+    }
+  }
 }
