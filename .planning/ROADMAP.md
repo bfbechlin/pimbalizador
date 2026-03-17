@@ -59,11 +59,12 @@ Plans:
   3. User can start/stop sending via popup toggle or keyboard shortcut; popup shows running/stopped status
   4. Popup shows chat connection status and warns when rate exceeds safe threshold
   5. User can export a list as JSON and import a list from a JSON file
-**Plans**: TBD
+**Plans**: 3 plans
 
 Plans:
-- [ ] 03-01: List management UI (Preact + Tailwind, CRUD, reorder, import/export)
-- [ ] 03-02: Config panel + controls (msgs/min, variance, mode, weights, active list, start/stop, status indicators, rate warning, keyboard shortcut)
+- [ ] 03-01-PLAN.md — State layer: signals, all list/config mutations, computed values, storage sync + unit tests
+- [ ] 03-02-PLAN.md — Lists UI: ListsView, MessageRow, ListSelector (CRUD, reorder, import/export)
+- [ ] 03-03-PLAN.md — Config + Controls UI: ConfigView, ControlView, App.tsx routing, manifest commands, background handler + UAT
 
 ## Progress
 
@@ -73,5 +74,5 @@ Phases execute in numeric order: 1 → 2 → 3
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Scaffold + DOM | 3/3 | Complete   | 2026-03-14 |
-| 2. Storage + Send Engine | 1/2 | In Progress|  |
-| 3. Popup UI + Controls | 0/2 | Not started | - |
+| 2. Storage + Send Engine | 2/2 | Complete |  |
+| 3. Popup UI + Controls | 0/3 | Not started | - |
