@@ -17,6 +17,7 @@ interface LoopState {
   seqIndex: number;
   active: boolean;
   callbacks: LoopCallbacks;
+  pendingMsg: MessageItem | null;
 }
 
 const RETRY_INTERVAL_MS = 2000;
@@ -61,16 +62,11 @@ function selectMessage(s: LoopState): MessageItem {
   return selectRandom(s.messages);
 }
 
-function peekNextMessage(s: LoopState): string {
-  if (s.mode === 'sequential') return s.messages[s.seqIndex % s.messages.length].text;
-  if (s.mode === 'weighted') return selectWeighted(s.messages).text;
-  return selectRandom(s.messages).text;
-}
-
 function scheduleNextSend(s: LoopState): void {
   if (!s.active) return;
   const delay = calcInterval(s.config.msgsPerMin, s.config.variancePct);
-  s.callbacks.onStatus({ type: 'STATUS', status: 'active', next_send_at: Date.now() + delay, next_message: peekNextMessage(s) });
+  s.pendingMsg = selectMessage(s);
+  s.callbacks.onStatus({ type: 'STATUS', status: 'active', next_send_at: Date.now() + delay, next_message: s.pendingMsg.text });
   s.timer = setTimeout(() => runSendCycle(s), delay);
 }
 
@@ -123,7 +119,8 @@ function runSendCycle(s: LoopState): void {
     return;
   }
 
-  const msg = selectMessage(s);
+  const msg = s.pendingMsg ?? selectMessage(s);
+  s.pendingMsg = null;
   const ok = s.callbacks.send(msg, anchor, doc);
 
   if (!ok) {
@@ -158,6 +155,7 @@ export function startLoop(
     retryCount: 0,
     seqIndex: 0,
     active: true,
+    pendingMsg: null,
     callbacks,
   };
 

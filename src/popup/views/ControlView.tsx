@@ -29,8 +29,9 @@ const MODE_LABEL: Record<SendConfig['mode'], string> = {
 
 export function ControlView() {
   const running = runState.value === 'running';
-  const al = activeList.value;
-  const hasActiveLists = activeLists.value.length > 0;
+  const activeListsVal = activeLists.value;
+  const hasActiveLists = activeListsVal.length > 0;
+  const al = activeListsVal[0] ?? null;
   const preview = nextMessagePreview.value;
   const warning = rateWarning.value;
   const cfg = config.value;
@@ -71,7 +72,7 @@ export function ControlView() {
         <div class="flex flex-col gap-1 text-xs text-gray-600 bg-gray-50 rounded p-2">
           <div>
             <span class="text-gray-400">Lista: </span>
-            <span class="font-medium">{al?.name ?? '—'}</span>
+            <span class="font-medium">{activeListsVal.map(l => l.name).join(', ') || '—'}</span>
             <span class="text-gray-400"> · </span>
             <span>{cfg.msgsPerMin} msgs/min</span>
             <span class="text-gray-400"> · </span>
