@@ -65,7 +65,14 @@ export async function loadFromStorage(): Promise<void> {
     getStorageKey('runState'),
   ]);
   if (storedLists !== undefined) lists.value = storedLists;
-  if (storedConfig !== undefined) config.value = storedConfig;
+  if (storedConfig !== undefined) {
+    const raw = storedConfig as SendConfig & { activeListId?: string };
+    if (!Array.isArray(raw.activeListIds)) {
+      raw.activeListIds = raw.activeListId ? [raw.activeListId] : [];
+    }
+    delete (raw as { activeListId?: string }).activeListId;
+    config.value = raw as SendConfig;
+  }
   if (storedRunState !== undefined) runState.value = storedRunState;
   savedListsJson = JSON.stringify(lists.value);
   savedConfigJson = JSON.stringify(config.value);
@@ -75,7 +82,14 @@ export async function loadFromStorage(): Promise<void> {
 chrome.storage.local.onChanged.addListener((changes: Record<string, chrome.storage.StorageChange>) => {
   if (changes.runState) runState.value = changes.runState.newValue;
   if (changes.lists) lists.value = changes.lists.newValue;
-  if (changes.config) config.value = changes.config.newValue;
+  if (changes.config) {
+    const raw = changes.config.newValue as SendConfig & { activeListId?: string };
+    if (!Array.isArray(raw.activeListIds)) {
+      raw.activeListIds = raw.activeListId ? [raw.activeListId] : [];
+    }
+    delete (raw as { activeListId?: string }).activeListId;
+    config.value = raw as SendConfig;
+  }
 });
 
 onStatusMessage((msg) => {
