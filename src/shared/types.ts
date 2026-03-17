@@ -14,7 +14,7 @@ export interface SendConfig {
   msgsPerMin: number;
   variancePct: number;
   mode: 'random' | 'weighted' | 'sequential';
-  activeListId: string;
+  activeListIds: string[];
 }
 
 export interface StorageSchema {

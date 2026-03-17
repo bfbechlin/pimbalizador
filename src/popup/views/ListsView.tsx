@@ -11,14 +11,17 @@ const renameValue = signal('');
 
 export function ListsView() {
   const allLists = lists.value;
-  const activeId = config.value.activeListId;
+  const activeIds = config.value.activeListIds;
 
   useEffect(() => {
-    if (!expandedId.value && activeId) expandedId.value = activeId;
+    if (!expandedId.value && activeIds.length > 0) expandedId.value = activeIds[0];
   }, []);
 
   function handleHeaderClick(id: string) {
-    setConfig({ activeListId: id });
+    const ids = activeIds.includes(id)
+      ? activeIds.filter((aid) => aid !== id)
+      : [...activeIds, id];
+    setConfig({ activeListIds: ids });
     expandedId.value = expandedId.value === id ? null : id;
   }
 
@@ -46,7 +49,7 @@ export function ListsView() {
     <div class="flex flex-col p-2 gap-1">
       {allLists.map((list) => {
         const expanded = expandedId.value === list.id;
-        const isActive = list.id === activeId;
+        const isActive = activeIds.includes(list.id);
         return (
           <div key={list.id} class="border rounded overflow-hidden">
             <div

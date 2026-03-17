@@ -50,7 +50,7 @@ describe('storage wrapper', () => {
   });
 
   it('setStorageKey config calls chrome.storage.local.set with { config }', async () => {
-    const config = { msgsPerMin: 10, variancePct: 20, mode: 'random' as const, activeListId: 'abc' };
+    const config = { msgsPerMin: 10, variancePct: 20, mode: 'random' as const, activeListIds: ['abc'] };
     vi.mocked(chrome.storage.local.set).mockImplementation((_obj, cb) => {
       cb?.();
     });

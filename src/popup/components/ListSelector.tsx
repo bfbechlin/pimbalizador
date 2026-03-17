@@ -8,7 +8,7 @@ const renameValue = signal('');
 
 export function ListSelector() {
   const allLists = lists.value;
-  const activeId = config.value.activeListId;
+  const activeIds = config.value.activeListIds;
 
   function submitNew() {
     const name = newListName.value.trim();
@@ -47,9 +47,9 @@ export function ListSelector() {
           ) : (
             <button
               class={`px-2 py-1 text-sm rounded-t border-b-2 ${
-                list.id === activeId ? 'border-blue-500 font-medium' : 'border-transparent'
+                activeIds.includes(list.id) ? 'border-blue-500 font-medium' : 'border-transparent'
               }`}
-              onClick={() => setConfig({ activeListId: list.id })}
+              onClick={() => setConfig({ activeListIds: activeIds.includes(list.id) ? activeIds.filter((id) => id !== list.id) : [...activeIds, list.id] })}
               onDblClick={() => startRename(list.id, list.name)}
             >
               {list.name}

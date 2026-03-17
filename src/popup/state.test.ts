@@ -29,6 +29,8 @@ const {
   activeList,
   nextMessagePreview,
   rateWarning,
+  isDirty,
+  loadFromStorage,
   createList,
   renameList,
   deleteList,
@@ -41,7 +43,7 @@ const {
 
 beforeEach(() => {
   lists.value = [];
-  config.value = { msgsPerMin: 2, variancePct: 20, mode: 'random', activeListId: '' };
+  config.value = { msgsPerMin: 2, variancePct: 20, mode: 'random', activeListIds: [] };
   runState.value = 'stopped';
   chatStatus.value = 'unknown';
 });
@@ -73,21 +75,21 @@ describe('LIST-03: deleteList', () => {
     expect(lists.value).toHaveLength(0);
   });
 
-  it('sets activeListId to next list id when deleted list was active', () => {
+  it('removes deleted id from activeListIds', () => {
     lists.value = [
       { id: 'a', name: 'A', messages: [] },
       { id: 'b', name: 'B', messages: [] },
     ];
-    config.value = { ...config.value, activeListId: 'a' };
+    config.value = { ...config.value, activeListIds: ['a', 'b'] };
     deleteList('a');
-    expect(config.value.activeListId).toBe('b');
+    expect(config.value.activeListIds).toEqual(['b']);
   });
 
-  it('sets activeListId to empty string when no lists remain', () => {
+  it('activeListIds becomes empty when deleted list was the only active one', () => {
     lists.value = [{ id: 'a', name: 'A', messages: [] }];
-    config.value = { ...config.value, activeListId: 'a' };
+    config.value = { ...config.value, activeListIds: ['a'] };
     deleteList('a');
-    expect(config.value.activeListId).toBe('');
+    expect(config.value.activeListIds).toEqual([]);
   });
 });
 
@@ -187,9 +189,9 @@ describe('CONF-01..05: setConfig', () => {
     expect(config.value.mode).toBe('sequential');
   });
 
-  it('merges partial activeListId into config', () => {
-    setConfig({ activeListId: 'some-id' });
-    expect(config.value.activeListId).toBe('some-id');
+  it('merges partial activeListIds into config', () => {
+    setConfig({ activeListIds: ['some-id'] });
+    expect(config.value.activeListIds).toEqual(['some-id']);
   });
 });
 
@@ -206,15 +208,15 @@ describe('CTRL-06: rateWarning', () => {
 });
 
 describe('computed signals', () => {
-  it('activeList returns list matching config.activeListId', () => {
+  it('activeList returns list matching first id in config.activeListIds', () => {
     lists.value = [{ id: 'x', name: 'X', messages: [] }];
-    config.value = { ...config.value, activeListId: 'x' };
+    config.value = { ...config.value, activeListIds: ['x'] };
     expect(activeList.value?.id).toBe('x');
   });
 
   it('activeList returns null when no match', () => {
     lists.value = [];
-    config.value = { ...config.value, activeListId: 'missing' };
+    config.value = { ...config.value, activeListIds: ['missing'] };
     expect(activeList.value).toBeNull();
   });
 
@@ -222,13 +224,34 @@ describe('computed signals', () => {
     lists.value = [
       { id: 'x', name: 'X', messages: [{ id: 'm1', text: 'first msg', weight: 1 }] },
     ];
-    config.value = { ...config.value, activeListId: 'x' };
+    config.value = { ...config.value, activeListIds: ['x'] };
     expect(nextMessagePreview.value).toBe('first msg');
   });
 
   it('nextMessagePreview returns null when no active list', () => {
     lists.value = [];
-    config.value = { ...config.value, activeListId: '' };
+    config.value = { ...config.value, activeListIds: [] };
     expect(nextMessagePreview.value).toBeNull();
+  });
+});
+
+describe('DIRTY-01..02: isDirty deep comparison', () => {
+  beforeEach(async () => {
+    vi.mocked(chrome.storage.local.get).mockImplementation((_key, cb) => {
+      cb?.({});
+    });
+    await loadFromStorage();
+    isDirty.value = false;
+  });
+
+  it('isDirty stays false when config assigned same values', () => {
+    const original = JSON.stringify(config.value);
+    config.value = JSON.parse(original);
+    expect(isDirty.value).toBe(false);
+  });
+
+  it('isDirty becomes true when msgsPerMin changes', () => {
+    setConfig({ msgsPerMin: config.value.msgsPerMin + 1 });
+    expect(isDirty.value).toBe(true);
   });
 });

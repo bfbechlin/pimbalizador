@@ -16,7 +16,7 @@ const baseConfig: SendConfig = {
   msgsPerMin: 3,
   variancePct: 30,
   mode: 'random',
-  activeListId: 'list1',
+  activeListIds: ['list1'],
 };
 
 beforeEach(() => {

@@ -10,7 +10,7 @@ export const config = signal<SendConfig>({
   msgsPerMin: 2,
   variancePct: 20,
   mode: 'random',
-  activeListId: '',
+  activeListIds: [],
 });
 export const runState = signal<'running' | 'stopped'>('stopped');
 export const chatStatus = signal<'active' | 'not-found' | 'error' | 'unknown'>('unknown');
@@ -20,7 +20,7 @@ export const nextSendAt = signal<number | null>(null);
 export const nextMessageText = signal<string | null>(null);
 
 export const activeList = computed(() =>
-  lists.value.find((l) => l.id === config.value.activeListId) ?? null
+  lists.value.find((l) => config.value.activeListIds.includes(l.id)) ?? null
 );
 
 export const nextMessagePreview = computed(
@@ -31,9 +31,14 @@ export const rateWarning = computed(() => config.value.msgsPerMin > SAFE_MSGS_PE
 
 let loaded = false;
 let saveTimer: ReturnType<typeof setTimeout> | null = null;
+let savedListsJson = '[]';
+let savedConfigJson = JSON.stringify(config.value);
 
 function scheduleSave() {
   if (!loaded) return;
+  const listsJson = JSON.stringify(lists.value);
+  const configJson = JSON.stringify(config.value);
+  if (listsJson === savedListsJson && configJson === savedConfigJson) return;
   isDirty.value = true;
   if (saveTimer) clearTimeout(saveTimer);
   saveTimer = setTimeout(async () => {
@@ -42,6 +47,8 @@ function scheduleSave() {
       setStorageKey('lists', lists.value),
       setStorageKey('config', config.value),
     ]);
+    savedListsJson = JSON.stringify(lists.value);
+    savedConfigJson = JSON.stringify(config.value);
     isSaving.value = false;
     isDirty.value = false;
     saveTimer = null;
@@ -60,6 +67,8 @@ export async function loadFromStorage(): Promise<void> {
   if (storedLists !== undefined) lists.value = storedLists;
   if (storedConfig !== undefined) config.value = storedConfig;
   if (storedRunState !== undefined) runState.value = storedRunState;
+  savedListsJson = JSON.stringify(lists.value);
+  savedConfigJson = JSON.stringify(config.value);
   loaded = true;
 }
 
@@ -91,10 +100,9 @@ export function renameList(id: string, name: string): void {
 }
 
 export function deleteList(id: string): void {
-  const remaining = lists.value.filter((l) => l.id !== id);
-  lists.value = remaining;
-  if (config.value.activeListId === id) {
-    config.value = { ...config.value, activeListId: remaining[0]?.id ?? '' };
+  lists.value = lists.value.filter((l) => l.id !== id);
+  if (config.value.activeListIds.includes(id)) {
+    config.value = { ...config.value, activeListIds: config.value.activeListIds.filter((aid) => aid !== id) };
   }
 }
 

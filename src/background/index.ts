@@ -24,7 +24,7 @@ chrome.commands.onCommand.addListener(async (command) => {
     const config = result.config as SendConfig | undefined;
     const lists = result.lists as MessageList[] | undefined;
     if (!config || !lists) return;
-    const activeList = lists.find((l) => l.id === config.activeListId);
+    const activeList = lists.find((l) => l.id === config.activeListIds[0]);
     if (!activeList) return;
     chrome.tabs
       .sendMessage(tabId, {
