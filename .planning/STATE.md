@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 02-02 send loop engine
-last_updated: "2026-03-17T01:19:44.763Z"
+stopped_at: Completed 03-01 popup state layer
+last_updated: "2026-03-17T02:59:11.500Z"
 last_activity: 2026-03-14 — Plan 01 complete
 progress:
   total_phases: 3
   completed_phases: 2
-  total_plans: 5
-  completed_plans: 5
+  total_plans: 8
+  completed_plans: 6
   percent: 67
 ---
 
@@ -55,6 +55,7 @@ Progress: [███████░░░] 67%
 | Phase 01-scaffold-dom P02 | 3 | 2 tasks | 8 files |
 | Phase 02-storage-send-engine P01 | 525781 | 2 tasks | 4 files |
 | Phase 02-storage-send-engine P02 | 10 | 2 tasks | 3 files |
+| Phase 03-popup-ui-controls P01 | 2 | 2 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -79,6 +80,9 @@ Recent decisions affecting current work:
 - [Phase 02-storage-send-engine]: retryCount <= 3 threshold: 3 retrying broadcasts before error on 4th DOM failure
 - [Phase 02-storage-send-engine]: LoopCallbacks injection keeps loop.ts pure/testable without DOM module deps
 - [Phase 02-storage-send-engine]: debugEnabled runtime flag replaces __DEBUG__ compile-time constant
+- [Phase 03-popup-ui-controls]: loaded flag guard: effect() skips setStorageKey writes until loadFromStorage() completes
+- [Phase 03-popup-ui-controls]: importList regenerates all UUIDs to avoid id collisions
+- [Phase 03-popup-ui-controls]: chatStatus maps slow-mode-wait to active (chat is active but throttled)
 
 ### Pending Todos
 
@@ -91,6 +95,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-17T01:19:44.761Z
-Stopped at: Completed 02-02 send loop engine
+Last session: 2026-03-17T02:59:11.497Z
+Stopped at: Completed 03-01 popup state layer
 Resume file: None

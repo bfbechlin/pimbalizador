@@ -25,23 +25,23 @@
 
 ### Listas
 
-- [ ] **LIST-01**: Usuário pode criar uma lista nomeada
-- [ ] **LIST-02**: Usuário pode renomear uma lista
-- [ ] **LIST-03**: Usuário pode deletar uma lista
-- [ ] **LIST-04**: Usuário pode adicionar mensagem a uma lista
-- [ ] **LIST-05**: Usuário pode editar uma mensagem existente na lista
-- [ ] **LIST-06**: Usuário pode remover mensagem de uma lista
-- [ ] **LIST-07**: Usuário pode reordenar mensagens (mover para cima/baixo)
-- [ ] **LIST-08**: Usuário pode exportar uma lista como arquivo JSON
-- [ ] **LIST-09**: Usuário pode importar uma lista a partir de arquivo JSON
+- [x] **LIST-01**: Usuário pode criar uma lista nomeada
+- [x] **LIST-02**: Usuário pode renomear uma lista
+- [x] **LIST-03**: Usuário pode deletar uma lista
+- [x] **LIST-04**: Usuário pode adicionar mensagem a uma lista
+- [x] **LIST-05**: Usuário pode editar uma mensagem existente na lista
+- [x] **LIST-06**: Usuário pode remover mensagem de uma lista
+- [x] **LIST-07**: Usuário pode reordenar mensagens (mover para cima/baixo)
+- [x] **LIST-08**: Usuário pode exportar uma lista como arquivo JSON
+- [x] **LIST-09**: Usuário pode importar uma lista a partir de arquivo JSON
 
 ### Config
 
-- [ ] **CONF-01**: Usuário pode definir mensagens por minuto (sem limite fixo)
-- [ ] **CONF-02**: Usuário pode definir variância de timing em percentual (ex: ±30%)
-- [ ] **CONF-03**: Usuário pode selecionar modo de envio: aleatório simples, ponderado ou sequencial
-- [ ] **CONF-04**: No modo ponderado, usuário pode definir peso por mensagem
-- [ ] **CONF-05**: Usuário pode selecionar qual lista está ativa para envio
+- [x] **CONF-01**: Usuário pode definir mensagens por minuto (sem limite fixo)
+- [x] **CONF-02**: Usuário pode definir variância de timing em percentual (ex: ±30%)
+- [x] **CONF-03**: Usuário pode selecionar modo de envio: aleatório simples, ponderado ou sequencial
+- [x] **CONF-04**: No modo ponderado, usuário pode definir peso por mensagem
+- [x] **CONF-05**: Usuário pode selecionar qual lista está ativa para envio
 
 ### Loop
 
@@ -58,7 +58,7 @@
 - [ ] **CTRL-03**: Popup exibe status atual (rodando / parado)
 - [ ] **CTRL-04**: Popup exibe status de conexão com o chat (encontrado / não encontrado)
 - [ ] **CTRL-05**: Popup exibe preview da próxima mensagem a ser enviada
-- [ ] **CTRL-06**: Popup exibe aviso quando taxa de envio está acima do limiar seguro
+- [x] **CTRL-06**: Popup exibe aviso quando taxa de envio está acima do limiar seguro
 - [ ] **CTRL-07**: Usuário pode iniciar/parar com atalho de teclado (chrome.commands)
 
 ## v2 Requirements
@@ -105,24 +105,24 @@
 | LOOP-05 | Phase 2 | Complete |
 | CTRL-01 | Phase 2 | Complete |
 | CTRL-02 | Phase 2 | Complete |
-| LIST-01 | Phase 3 | Pending |
-| LIST-02 | Phase 3 | Pending |
-| LIST-03 | Phase 3 | Pending |
-| LIST-04 | Phase 3 | Pending |
-| LIST-05 | Phase 3 | Pending |
-| LIST-06 | Phase 3 | Pending |
-| LIST-07 | Phase 3 | Pending |
-| LIST-08 | Phase 3 | Pending |
-| LIST-09 | Phase 3 | Pending |
-| CONF-01 | Phase 3 | Pending |
-| CONF-02 | Phase 3 | Pending |
-| CONF-03 | Phase 3 | Pending |
-| CONF-04 | Phase 3 | Pending |
-| CONF-05 | Phase 3 | Pending |
+| LIST-01 | Phase 3 | Complete |
+| LIST-02 | Phase 3 | Complete |
+| LIST-03 | Phase 3 | Complete |
+| LIST-04 | Phase 3 | Complete |
+| LIST-05 | Phase 3 | Complete |
+| LIST-06 | Phase 3 | Complete |
+| LIST-07 | Phase 3 | Complete |
+| LIST-08 | Phase 3 | Complete |
+| LIST-09 | Phase 3 | Complete |
+| CONF-01 | Phase 3 | Complete |
+| CONF-02 | Phase 3 | Complete |
+| CONF-03 | Phase 3 | Complete |
+| CONF-04 | Phase 3 | Complete |
+| CONF-05 | Phase 3 | Complete |
 | CTRL-03 | Phase 3 | Pending |
 | CTRL-04 | Phase 3 | Pending |
 | CTRL-05 | Phase 3 | Pending |
-| CTRL-06 | Phase 3 | Pending |
+| CTRL-06 | Phase 3 | Complete |
 | CTRL-07 | Phase 3 | Pending |
 
 **Coverage:**
