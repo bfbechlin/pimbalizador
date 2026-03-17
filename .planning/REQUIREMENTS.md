@@ -45,16 +45,16 @@
 
 ### Loop
 
-- [ ] **LOOP-01**: Content script executa loop de envio com setTimeout (nunca setInterval, nunca no service worker)
-- [ ] **LOOP-02**: Intervalo entre envios aplica variância aleatória ao valor base
-- [ ] **LOOP-03**: Modo aleatório seleciona mensagem com probabilidade uniforme
-- [ ] **LOOP-04**: Modo ponderado seleciona mensagem proporcionalmente ao peso definido
-- [ ] **LOOP-05**: Modo sequencial envia mensagens na ordem da lista, em loop
+- [x] **LOOP-01**: Content script executa loop de envio com setTimeout (nunca setInterval, nunca no service worker)
+- [x] **LOOP-02**: Intervalo entre envios aplica variância aleatória ao valor base
+- [x] **LOOP-03**: Modo aleatório seleciona mensagem com probabilidade uniforme
+- [x] **LOOP-04**: Modo ponderado seleciona mensagem proporcionalmente ao peso definido
+- [x] **LOOP-05**: Modo sequencial envia mensagens na ordem da lista, em loop
 
 ### Controles
 
-- [ ] **CTRL-01**: Usuário pode iniciar o envio automático pelo popup
-- [ ] **CTRL-02**: Usuário pode parar o envio automático pelo popup
+- [x] **CTRL-01**: Usuário pode iniciar o envio automático pelo popup
+- [x] **CTRL-02**: Usuário pode parar o envio automático pelo popup
 - [ ] **CTRL-03**: Popup exibe status atual (rodando / parado)
 - [ ] **CTRL-04**: Popup exibe status de conexão com o chat (encontrado / não encontrado)
 - [ ] **CTRL-05**: Popup exibe preview da próxima mensagem a ser enviada
@@ -98,13 +98,13 @@
 | STOR-01 | Phase 2 | Complete |
 | STOR-02 | Phase 2 | Complete |
 | STOR-03 | Phase 2 | Complete |
-| LOOP-01 | Phase 2 | Pending |
-| LOOP-02 | Phase 2 | Pending |
-| LOOP-03 | Phase 2 | Pending |
-| LOOP-04 | Phase 2 | Pending |
-| LOOP-05 | Phase 2 | Pending |
-| CTRL-01 | Phase 2 | Pending |
-| CTRL-02 | Phase 2 | Pending |
+| LOOP-01 | Phase 2 | Complete |
+| LOOP-02 | Phase 2 | Complete |
+| LOOP-03 | Phase 2 | Complete |
+| LOOP-04 | Phase 2 | Complete |
+| LOOP-05 | Phase 2 | Complete |
+| CTRL-01 | Phase 2 | Complete |
+| CTRL-02 | Phase 2 | Complete |
 | LIST-01 | Phase 3 | Pending |
 | LIST-02 | Phase 3 | Pending |
 | LIST-03 | Phase 3 | Pending |

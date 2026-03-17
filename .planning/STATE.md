@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 02-01 storage contracts
-last_updated: "2026-03-17T01:15:48.501Z"
+stopped_at: Completed 02-02 send loop engine
+last_updated: "2026-03-17T01:19:44.763Z"
 last_activity: 2026-03-14 — Plan 01 complete
 progress:
   total_phases: 3
-  completed_phases: 1
+  completed_phases: 2
   total_plans: 5
-  completed_plans: 4
+  completed_plans: 5
   percent: 67
 ---
 
@@ -54,6 +54,7 @@ Progress: [███████░░░] 67%
 | Phase 01-scaffold-dom P01 | 3 | 2 tasks | 11 files |
 | Phase 01-scaffold-dom P02 | 3 | 2 tasks | 8 files |
 | Phase 02-storage-send-engine P01 | 525781 | 2 tasks | 4 files |
+| Phase 02-storage-send-engine P02 | 10 | 2 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -75,6 +76,9 @@ Recent decisions affecting current work:
 - [Phase 01-scaffold-dom]: document.execCommand absent in JSDOM — use vi.fn() assignment not vi.spyOn
 - [Phase 02-storage-send-engine]: chrome.runtime mock needs lastError: undefined for callback-style storage tests
 - [Phase 02-storage-send-engine]: StartPayload duplicates mode from config for explicit loop handler access
+- [Phase 02-storage-send-engine]: retryCount <= 3 threshold: 3 retrying broadcasts before error on 4th DOM failure
+- [Phase 02-storage-send-engine]: LoopCallbacks injection keeps loop.ts pure/testable without DOM module deps
+- [Phase 02-storage-send-engine]: debugEnabled runtime flag replaces __DEBUG__ compile-time constant
 
 ### Pending Todos
 
@@ -87,6 +91,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-17T01:15:48.499Z
-Stopped at: Completed 02-01 storage contracts
+Last session: 2026-03-17T01:19:44.761Z
+Stopped at: Completed 02-02 send loop engine
 Resume file: None
