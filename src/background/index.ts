@@ -2,14 +2,24 @@ import type { MessageList, SendConfig } from '../shared/types';
 
 const tabStatus = new Map<number, string>();
 let isRunning = false;
+const iconCache = new Map<string, ImageData>();
 
-function applyIcon(tabId: number, status: string): void {
-  const path = isRunning
-    ? 'icons/action-red.png'
-    : status === 'active'
-      ? 'icons/action-green.png'
-      : 'icons/action-yellow.png';
-  chrome.action.setIcon({ tabId, path: { '48': path } }).catch(console.error);
+async function loadIcon(name: string): Promise<ImageData> {
+  if (iconCache.has(name)) return iconCache.get(name)!;
+  const url = chrome.runtime.getURL(`icons/${name}.ico`);
+  const blob = await fetch(url).then((r) => r.blob());
+  const bitmap = await createImageBitmap(blob);
+  const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+  canvas.getContext('2d')!.drawImage(bitmap, 0, 0);
+  const data = canvas.getContext('2d')!.getImageData(0, 0, bitmap.width, bitmap.height);
+  iconCache.set(name, data);
+  return data;
+}
+
+async function applyIcon(tabId: number, status: string): Promise<void> {
+  const name = isRunning ? 'red' : status === 'active' ? 'green' : 'yellow';
+  const imageData = await loadIcon(name);
+  chrome.action.setIcon({ tabId, imageData: { '48': imageData } }).catch(console.error);
 }
 
 chrome.runtime.onMessage.addListener((msg, sender) => {
