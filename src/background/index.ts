@@ -5,11 +5,11 @@ let isRunning = false;
 
 function applyIcon(tabId: number, status: string): void {
   const path = isRunning
-    ? 'icons/icon-base-red.png'
+    ? 'icons/action-red.png'
     : status === 'active'
-      ? 'icons/icon-base-green.png'
-      : 'icons/icon-base-yellow.png';
-  chrome.action.setIcon({ tabId, path: { 48: path } }).catch(() => {});
+      ? 'icons/action-green.png'
+      : 'icons/action-yellow.png';
+  chrome.action.setIcon({ tabId, path: { '48': path } }).catch(console.error);
 }
 
 chrome.runtime.onMessage.addListener((msg, sender) => {
@@ -17,10 +17,6 @@ chrome.runtime.onMessage.addListener((msg, sender) => {
   const tabId = sender.tab?.id;
   if (!tabId) return;
   tabStatus.set(tabId, msg.status);
-  const text = msg.status === 'active' ? 'ON' : msg.status === 'not-found' ? '?' : '!';
-  const color = msg.status === 'active' ? '#22c55e' : msg.status === 'not-found' ? '#f59e0b' : '#ef4444';
-  chrome.action.setBadgeText({ text });
-  chrome.action.setBadgeBackgroundColor({ color });
   applyIcon(tabId, msg.status);
 });
 
