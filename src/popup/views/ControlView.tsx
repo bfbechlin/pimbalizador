@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
-import { runState, chatStatus, nextMessagePreview, rateWarning, activeList, config, nextSendAt } from '../state';
+import { runState, chatStatus, nextMessagePreview, rateWarning, activeList, activeLists, config, nextSendAt } from '../state';
 import { sendToContent } from '../../shared/messaging';
 import { ConfigView } from './ConfigView';
 import type { SendConfig, MessageItem } from '../../shared/types';
@@ -7,10 +7,11 @@ import type { SendConfig, MessageItem } from '../../shared/types';
 type StartPayload = { config: SendConfig; messages: MessageItem[]; mode: SendConfig['mode'] };
 
 function buildStartPayload(): StartPayload | null {
-  const al = activeList.value;
+  const als = activeLists.value;
   const cfg = config.value;
-  if (!al) return null;
-  return { config: cfg, messages: al.messages, mode: cfg.mode };
+  if (als.length === 0) return null;
+  const messages = als.flatMap((l) => l.messages);
+  return { config: cfg, messages, mode: cfg.mode };
 }
 
 const CHAT_STATUS_LABEL: Record<typeof chatStatus.value, string> = {
@@ -29,6 +30,7 @@ const MODE_LABEL: Record<SendConfig['mode'], string> = {
 export function ControlView() {
   const running = runState.value === 'running';
   const al = activeList.value;
+  const hasActiveLists = activeLists.value.length > 0;
   const preview = nextMessagePreview.value;
   const warning = rateWarning.value;
   const cfg = config.value;
@@ -96,8 +98,8 @@ export function ControlView() {
 
       <button
         onClick={handleToggle}
-        disabled={!al}
-        title={!al ? 'Selecione uma lista ativa' : undefined}
+        disabled={!hasActiveLists}
+        title={!hasActiveLists ? 'Selecione uma lista ativa' : undefined}
         class={
           running
             ? 'w-full px-3 py-2 bg-red-600 text-white rounded hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed'

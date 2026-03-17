@@ -1,5 +1,5 @@
 import { signal } from '@preact/signals';
-import { config, lists, activeList, setConfig, editMessage, runState } from '../state';
+import { config, lists, activeLists, setConfig, editMessage, runState } from '../state';
 
 const openPopover = signal<string | null>(null);
 
@@ -32,8 +32,8 @@ function InfoBtn({ id }: { id: string }) {
 
 export function ConfigView() {
   const cfg = config.value;
-  const al = activeList.value;
   const allLists = lists.value;
+  const activeListsVal = activeLists.value;
   const disabled = runState.value === 'running';
 
   return (
@@ -116,19 +116,26 @@ export function ConfigView() {
         </div>
       </div>
 
-      {cfg.mode === 'weighted' && al && (
+      {cfg.mode === 'weighted' && activeListsVal.length > 0 && (
         <div class="flex flex-col gap-1">
           <span class="text-xs text-gray-500">Pesos por mensagem</span>
-          {al.messages.map((msg) => (
-            <div key={msg.id} class="flex items-center gap-2">
-              <span class="flex-1 text-xs truncate">{msg.text}</span>
-              <input
-                type="number" min="0"
-                value={msg.weight}
-                disabled={disabled}
-                onInput={(e) => editMessage(al.id, msg.id, { weight: Number((e.target as HTMLInputElement).value) })}
-                class="w-14 border rounded px-2 py-1 text-xs disabled:opacity-50"
-              />
+          {activeListsVal.map((al) => (
+            <div key={al.id} class="flex flex-col gap-0.5">
+              {activeListsVal.length > 1 && (
+                <span class="text-xs font-medium text-gray-600 mt-1">{al.name}</span>
+              )}
+              {al.messages.map((msg) => (
+                <div key={msg.id} class={`flex items-center gap-2 ${activeListsVal.length > 1 ? 'pl-2' : ''}`}>
+                  <span class="flex-1 text-xs truncate">{msg.text}</span>
+                  <input
+                    type="number" min="0"
+                    value={msg.weight}
+                    disabled={disabled}
+                    onInput={(e) => editMessage(al.id, msg.id, { weight: Number((e.target as HTMLInputElement).value) })}
+                    class="w-14 border rounded px-2 py-1 text-xs disabled:opacity-50"
+                  />
+                </div>
+              ))}
             </div>
           ))}
         </div>

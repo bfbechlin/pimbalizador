@@ -23,6 +23,10 @@ export const activeList = computed(() =>
   lists.value.find((l) => config.value.activeListIds.includes(l.id)) ?? null
 );
 
+export const activeLists = computed(() =>
+  lists.value.filter((l) => config.value.activeListIds.includes(l.id))
+);
+
 export const nextMessagePreview = computed(
   () => nextMessageText.value ?? activeList.value?.messages[0]?.text ?? null
 );
