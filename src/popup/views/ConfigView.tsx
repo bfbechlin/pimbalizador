@@ -38,8 +38,8 @@ export function ConfigView() {
 
   return (
     <div class="flex flex-col gap-2" onClick={() => { if (openPopover.value) openPopover.value = null; }}>
-      <div class="grid grid-cols-2 gap-2">
-        <div>
+      <div class="flex gap-2 items-end">
+        <div class="flex-1 min-w-0">
           <label class="text-xs text-gray-500">Velocidade<InfoBtn id="velocidade" /></label>
           <input
             type="number" min="1"
@@ -49,7 +49,7 @@ export function ConfigView() {
             class="w-full border rounded px-2 py-1 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
           />
         </div>
-        <div>
+        <div class="flex-1 min-w-0">
           <label class="text-xs text-gray-500">Variação %<InfoBtn id="variacao" /></label>
           <input
             type="number" min="0" max="100"
@@ -59,35 +59,60 @@ export function ConfigView() {
             class="w-full border rounded px-2 py-1 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
           />
         </div>
-      </div>
-
-      <div class="grid grid-cols-2 gap-2">
-        <div>
+        <div class="flex-none">
           <label class="text-xs text-gray-500">Modo<InfoBtn id="modo" /></label>
           <select
             value={cfg.mode}
             disabled={disabled}
             onChange={(e) => setConfig({ mode: (e.target as HTMLSelectElement).value as typeof cfg.mode })}
-            class="w-full border rounded px-2 py-1 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+            class="border rounded px-2 py-1 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <option value="random">Aleatório</option>
             <option value="weighted">Ponderado</option>
             <option value="sequential">Sequencial</option>
           </select>
         </div>
-        <div>
-          <label class="text-xs text-gray-500">Lista<InfoBtn id="lista" /></label>
-          <select
-            value={cfg.activeListId}
-            disabled={disabled}
-            onChange={(e) => setConfig({ activeListId: (e.target as HTMLSelectElement).value })}
-            class="w-full border rounded px-2 py-1 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            {allLists.length === 0 && <option value="">Nenhuma lista</option>}
-            {allLists.map((l) => (
-              <option key={l.id} value={l.id}>{l.name}</option>
-            ))}
-          </select>
+      </div>
+
+      <div>
+        <label class="text-xs text-gray-500">Lista<InfoBtn id="lista" /></label>
+        <div class="flex flex-wrap gap-1 mt-1">
+          {allLists.map((l) => {
+            const selected = cfg.activeListIds.includes(l.id);
+            return (
+              <span
+                key={l.id}
+                class={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs cursor-pointer select-none border ${
+                  selected
+                    ? 'bg-blue-100 border-blue-400 text-blue-800'
+                    : 'bg-gray-100 border-gray-300 text-gray-700 hover:bg-gray-200'
+                } ${disabled ? 'opacity-50 pointer-events-none' : ''}`}
+                onClick={() => {
+                  if (disabled) return;
+                  const ids = selected
+                    ? cfg.activeListIds.filter((id) => id !== l.id)
+                    : [...cfg.activeListIds, l.id];
+                  setConfig({ activeListIds: ids });
+                }}
+              >
+                {l.name}
+                {selected && (
+                  <button
+                    class="ml-0.5 text-blue-500 hover:text-blue-800 leading-none"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      if (disabled) return;
+                      setConfig({ activeListIds: cfg.activeListIds.filter((id) => id !== l.id) });
+                    }}
+                    type="button"
+                  >×</button>
+                )}
+              </span>
+            );
+          })}
+          {allLists.length === 0 && (
+            <span class="text-xs text-gray-400">Nenhuma lista criada</span>
+          )}
         </div>
       </div>
 
