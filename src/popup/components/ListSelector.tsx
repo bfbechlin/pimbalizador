@@ -1,41 +1,64 @@
+import { signal } from '@preact/signals';
 import { lists, config, setConfig, createList, renameList, deleteList } from '../state';
+
+const newListName = signal('');
+const showNewInput = signal(false);
+const renamingId = signal<string | null>(null);
+const renameValue = signal('');
 
 export function ListSelector() {
   const allLists = lists.value;
   const activeId = config.value.activeListId;
 
-  function handleNew() {
-    const name = window.prompt('List name:');
-    if (name?.trim()) createList(name.trim());
+  function submitNew() {
+    const name = newListName.value.trim();
+    if (name) createList(name);
+    newListName.value = '';
+    showNewInput.value = false;
   }
 
-  function handleRename(id: string, currentName: string) {
-    const name = window.prompt('New name:', currentName);
-    if (name?.trim() && name.trim() !== currentName) renameList(id, name.trim());
+  function startRename(id: string, currentName: string) {
+    renamingId.value = id;
+    renameValue.value = currentName;
   }
 
-  function handleDelete(id: string) {
-    if (allLists.length <= 1) return;
-    deleteList(id);
+  function submitRename(id: string, currentName: string) {
+    const name = renameValue.value.trim();
+    if (name && name !== currentName) renameList(id, name);
+    renamingId.value = null;
   }
 
   return (
     <div class="flex flex-wrap gap-1 items-center">
       {allLists.map((list) => (
         <div key={list.id} class="flex items-center">
-          <button
-            class={`px-2 py-1 text-sm rounded-t border-b-2 ${
-              list.id === activeId ? 'border-blue-500 font-medium' : 'border-transparent'
-            }`}
-            onClick={() => setConfig({ activeListId: list.id })}
-            onDblClick={() => handleRename(list.id, list.name)}
-          >
-            {list.name}
-          </button>
+          {renamingId.value === list.id ? (
+            <input
+              class="px-2 py-1 text-sm border border-blue-400 rounded w-24 outline-none"
+              value={renameValue.value}
+              onInput={(e) => (renameValue.value = (e.target as HTMLInputElement).value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') submitRename(list.id, list.name);
+                if (e.key === 'Escape') renamingId.value = null;
+              }}
+              onBlur={() => submitRename(list.id, list.name)}
+              autoFocus
+            />
+          ) : (
+            <button
+              class={`px-2 py-1 text-sm rounded-t border-b-2 ${
+                list.id === activeId ? 'border-blue-500 font-medium' : 'border-transparent'
+              }`}
+              onClick={() => setConfig({ activeListId: list.id })}
+              onDblClick={() => startRename(list.id, list.name)}
+            >
+              {list.name}
+            </button>
+          )}
           {allLists.length > 1 && (
             <button
               class="ml-0.5 text-xs text-gray-400 hover:text-red-500"
-              onClick={() => handleDelete(list.id)}
+              onClick={() => deleteList(list.id)}
               title="Delete list"
             >
               ×
@@ -43,12 +66,31 @@ export function ListSelector() {
           )}
         </div>
       ))}
-      <button
-        class="px-2 py-1 text-sm text-blue-600 hover:underline"
-        onClick={handleNew}
-      >
-        + New list
-      </button>
+
+      {showNewInput.value ? (
+        <div class="flex items-center gap-1">
+          <input
+            class="px-2 py-1 text-sm border border-blue-400 rounded w-24 outline-none"
+            placeholder="List name"
+            value={newListName.value}
+            onInput={(e) => (newListName.value = (e.target as HTMLInputElement).value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') submitNew();
+              if (e.key === 'Escape') { showNewInput.value = false; newListName.value = ''; }
+            }}
+            autoFocus
+          />
+          <button class="text-xs text-blue-600 hover:underline" onClick={submitNew}>Add</button>
+          <button class="text-xs text-gray-400 hover:text-gray-600" onClick={() => { showNewInput.value = false; newListName.value = ''; }}>✕</button>
+        </div>
+      ) : (
+        <button
+          class="px-2 py-1 text-sm text-blue-600 hover:underline"
+          onClick={() => (showNewInput.value = true)}
+        >
+          + New list
+        </button>
+      )}
     </div>
   );
 }
