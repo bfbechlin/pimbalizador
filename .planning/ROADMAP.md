@@ -43,11 +43,11 @@ Plans:
   2. Content script send loop starts on START command and stops on STOP command
   3. Messages are selected in the configured mode (sequential, random, weighted) with correct distribution
   4. Timing between sends respects msgs/min setting and applies random variance
-**Plans**: TBD
+**Plans**: 2 plans
 
 Plans:
-- [ ] 02-01: Storage schema + shared types (StorageSchema, discriminated union messages, typed wrappers)
-- [ ] 02-02: Send loop + message passing (setTimeout chain, START/STOP handling, selection algorithms)
+- [ ] 02-01-PLAN.md — Storage schema + shared types (StorageSchema, message union extensions, typed wrappers)
+- [ ] 02-02-PLAN.md — Send loop + message passing (setTimeout chain, selection algorithms, failure recovery, START/STOP wiring)
 
 ### Phase 3: Popup UI + Controls
 **Goal**: Users can manage lists, configure settings, and control sending entirely through the popup
