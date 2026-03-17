@@ -1,6 +1,8 @@
 import { findAnchorWithIframe } from './selector';
 import { insertText, submitMessage } from './sender';
 import { broadcastStatus, onContentMessage } from '../shared/messaging';
+import { startLoop, stopLoop } from './loop';
+import { getStorageKey, setStorageKey } from '../shared/storage';
 
 if (window.self !== window.top && !window.location.pathname.startsWith('/live_chat')) {
   throw undefined;
@@ -12,6 +14,15 @@ const POLL_MAX_ATTEMPTS = 20;
 let currentAnchor: Element | null = null;
 let currentDoc: Document | null = null;
 let pollTimer: ReturnType<typeof setTimeout> | null = null;
+let debugEnabled = false;
+
+getStorageKey('debug').then(v => { debugEnabled = v ?? false; });
+
+chrome.storage.onChanged.addListener((changes) => {
+  if ('debug' in changes) {
+    debugEnabled = changes['debug'].newValue ?? false;
+  }
+});
 
 function sendStatus(status: 'active' | 'not-found' | 'error', detail?: string) {
   broadcastStatus({ type: 'STATUS', status, detail });
@@ -20,14 +31,14 @@ function sendStatus(status: 'active' | 'not-found' | 'error', detail?: string) {
 function onChatFound({ anchor, doc }: { anchor: Element; doc: Document }) {
   currentAnchor = anchor;
   currentDoc = doc;
-  if (__DEBUG__) console.log('[pimbalizador] chat found', anchor);
+  if (debugEnabled) console.log('[pimbalizador] chat found', anchor);
   sendStatus('active');
 }
 
 function onChatNotFound() {
   currentAnchor = null;
   currentDoc = null;
-  if (__DEBUG__) console.log('[pimbalizador] chat not found');
+  if (debugEnabled) console.log('[pimbalizador] chat not found');
   sendStatus('not-found');
 }
 
@@ -38,6 +49,8 @@ function cleanup() {
   }
   currentAnchor = null;
   currentDoc = null;
+  stopLoop();
+  setStorageKey('runState', 'stopped').catch(() => {});
 }
 
 function pollForChat(attempts = 0): void {
@@ -71,6 +84,31 @@ onContentMessage((msg) => {
       return;
     }
     submitMessage(currentAnchor);
+  }
+  if (msg.type === 'START') {
+    const { payload } = msg;
+    startLoop(payload, {
+      getAnchor: () => findAnchorWithIframe(),
+      send: (item, anchor, doc) => {
+        const ok = insertText(anchor, item.text, doc);
+        if (!ok) return false;
+        submitMessage(anchor);
+        if (debugEnabled) console.log('[pimbalizador] sent', item.text, 'mode', payload.mode);
+        return true;
+      },
+      onStatus: (s) => broadcastStatus(s),
+      isSlowMode: (_anchor, doc) => {
+        const btn = doc.querySelector('#send-button') as HTMLButtonElement | null;
+        return btn?.disabled === true;
+        // FRAGILE: YouTube may change slow-mode indicator; update selector here if behavior breaks
+      },
+    });
+    setStorageKey('runState', 'running').catch(() => {});
+  }
+  if (msg.type === 'STOP') {
+    stopLoop();
+    setStorageKey('runState', 'stopped').catch(() => {});
+    broadcastStatus({ type: 'STATUS', status: 'active' });
   }
 });
 
