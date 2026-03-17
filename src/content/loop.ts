@@ -61,9 +61,16 @@ function selectMessage(s: LoopState): MessageItem {
   return selectRandom(s.messages);
 }
 
+function peekNextMessage(s: LoopState): string {
+  if (s.mode === 'sequential') return s.messages[s.seqIndex % s.messages.length].text;
+  if (s.mode === 'weighted') return selectWeighted(s.messages).text;
+  return selectRandom(s.messages).text;
+}
+
 function scheduleNextSend(s: LoopState): void {
   if (!s.active) return;
   const delay = calcInterval(s.config.msgsPerMin, s.config.variancePct);
+  s.callbacks.onStatus({ type: 'STATUS', status: 'active', next_send_at: Date.now() + delay, next_message: peekNextMessage(s) });
   s.timer = setTimeout(() => runSendCycle(s), delay);
 }
 

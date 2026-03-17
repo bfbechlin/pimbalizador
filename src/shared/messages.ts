@@ -10,4 +10,4 @@ export type ToContent =
 
 export type ToPopup =
   | { type: 'PONG' }
-  | { type: 'STATUS'; status: 'active' | 'not-found' | 'error' | 'retrying' | 'slow-mode-wait'; detail?: string };
+  | { type: 'STATUS'; status: 'active' | 'not-found' | 'error' | 'retrying' | 'slow-mode-wait'; detail?: string; next_send_at?: number; next_message?: string };

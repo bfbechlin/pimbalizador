@@ -16,13 +16,15 @@ export const runState = signal<'running' | 'stopped'>('stopped');
 export const chatStatus = signal<'active' | 'not-found' | 'error' | 'unknown'>('unknown');
 export const isDirty = signal(false);
 export const isSaving = signal(false);
+export const nextSendAt = signal<number | null>(null);
+export const nextMessageText = signal<string | null>(null);
 
 export const activeList = computed(() =>
   lists.value.find((l) => l.id === config.value.activeListId) ?? null
 );
 
 export const nextMessagePreview = computed(
-  () => activeList.value?.messages[0]?.text ?? null
+  () => nextMessageText.value ?? activeList.value?.messages[0]?.text ?? null
 );
 
 export const rateWarning = computed(() => config.value.msgsPerMin > SAFE_MSGS_PER_MIN);
@@ -69,6 +71,15 @@ chrome.storage.local.onChanged.addListener((changes: Record<string, chrome.stora
 
 onStatusMessage((msg) => {
   chatStatus.value = msg.status === 'slow-mode-wait' ? 'active' : msg.status;
+  if (msg.next_send_at !== undefined) nextSendAt.value = msg.next_send_at;
+  if (msg.next_message !== undefined) nextMessageText.value = msg.next_message;
+});
+
+effect(() => {
+  if (runState.value === 'stopped') {
+    nextSendAt.value = null;
+    nextMessageText.value = null;
+  }
 });
 
 export function createList(name: string): void {

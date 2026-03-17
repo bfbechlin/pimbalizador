@@ -1,4 +1,5 @@
-import { runState, chatStatus, nextMessagePreview, rateWarning, activeList, config } from '../state';
+import { useEffect, useState } from 'preact/hooks';
+import { runState, chatStatus, nextMessagePreview, rateWarning, activeList, config, nextSendAt } from '../state';
 import { sendToContent } from '../../shared/messaging';
 import { ConfigView } from './ConfigView';
 import type { SendConfig, MessageItem } from '../../shared/types';
@@ -19,11 +20,28 @@ const CHAT_STATUS_LABEL: Record<typeof chatStatus.value, string> = {
   unknown: 'Verificando...',
 };
 
+const MODE_LABEL: Record<SendConfig['mode'], string> = {
+  random: 'Aleatório',
+  weighted: 'Ponderado',
+  sequential: 'Sequencial',
+};
+
 export function ControlView() {
   const running = runState.value === 'running';
   const al = activeList.value;
   const preview = nextMessagePreview.value;
   const warning = rateWarning.value;
+  const cfg = config.value;
+  const [countdown, setCountdown] = useState<number | null>(null);
+
+  useEffect(() => {
+    const t = nextSendAt.value;
+    if (!t) { setCountdown(null); return; }
+    const tick = () => setCountdown(Math.max(0, Math.ceil((t - Date.now()) / 1000)));
+    tick();
+    const id = setInterval(tick, 500);
+    return () => clearInterval(id);
+  }, [nextSendAt.value]);
 
   async function handleToggle() {
     if (running) {
@@ -37,27 +55,43 @@ export function ControlView() {
 
   return (
     <div class="flex flex-col gap-3 p-3">
-      <div class="flex items-center gap-2">
-        <span
-          class={running ? 'inline-block w-2 h-2 rounded-full bg-green-500' : 'inline-block w-2 h-2 rounded-full bg-gray-400'}
-        />
-        <span class="text-sm font-medium">{running ? 'Rodando' : 'Parado'}</span>
-      </div>
-
-      <div>
-        <span class="text-xs text-gray-500">Chat: </span>
-        <span class="text-xs">{CHAT_STATUS_LABEL[chatStatus.value]}</span>
-      </div>
-
-      <div>
-        <span class="text-xs text-gray-500">Próxima: </span>
-        <span class="text-xs max-w-full truncate">{preview ?? '—'}</span>
-      </div>
-
-      {warning && (
-        <div class="text-xs text-amber-600 font-medium">
-          Taxa alta — risco de shadowban
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class={running ? 'inline-block w-2 h-2 rounded-full bg-green-500' : 'inline-block w-2 h-2 rounded-full bg-gray-400'} />
+          <span class="text-sm font-medium">{running ? 'Rodando' : 'Parado'}</span>
         </div>
+        <div class="text-xs text-gray-500">
+          Chat: {CHAT_STATUS_LABEL[chatStatus.value]}
+        </div>
+      </div>
+
+      {running ? (
+        <div class="flex flex-col gap-1 text-xs text-gray-600 bg-gray-50 rounded p-2">
+          <div>
+            <span class="text-gray-400">Lista: </span>
+            <span class="font-medium">{al?.name ?? '—'}</span>
+            <span class="text-gray-400"> · </span>
+            <span>{cfg.msgsPerMin} msgs/min</span>
+            <span class="text-gray-400"> · </span>
+            <span>{MODE_LABEL[cfg.mode]}</span>
+          </div>
+          <div>
+            <span class="text-gray-400">Próxima: </span>
+            <span class="font-medium truncate">{preview ?? '—'}</span>
+            {countdown !== null && (
+              <span class="text-gray-400"> · em {countdown}s</span>
+            )}
+          </div>
+        </div>
+      ) : (
+        <>
+          {warning && (
+            <div class="text-xs text-amber-600 font-medium">
+              Taxa alta — risco de shadowban
+            </div>
+          )}
+          <ConfigView />
+        </>
       )}
 
       <button
@@ -72,10 +106,6 @@ export function ControlView() {
       >
         {running ? 'Parar' : 'Iniciar'}
       </button>
-
-      <hr class="border-gray-200" />
-
-      <ConfigView />
     </div>
   );
 }
