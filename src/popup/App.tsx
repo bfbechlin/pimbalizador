@@ -110,7 +110,7 @@ export function App() {
 
   const tabBtn = (view: View, label: string, onClick?: () => void) => (
     <button
-      onClick={onClick ?? (() => (activeView.value = view))}
+      onClick={onClick ?? (() => { activeView.value = view; showPasswordInput.value = false; })}
       class={
         activeView.value === view
           ? 'px-3 py-2 border-b-2 border-blue-600 text-blue-600'
