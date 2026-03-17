@@ -1,7 +1,13 @@
+import type { SendConfig, MessageItem } from './types';
+
+type StartPayload = { config: SendConfig; messages: MessageItem[]; mode: SendConfig['mode'] };
+
 export type ToContent =
   | { type: 'PING' }
-  | { type: 'SEND_TEST'; text: string };
+  | { type: 'SEND_TEST'; text: string }
+  | { type: 'START'; payload: StartPayload }
+  | { type: 'STOP' };
 
 export type ToPopup =
   | { type: 'PONG' }
-  | { type: 'STATUS'; status: 'active' | 'not-found' | 'error'; detail?: string };
+  | { type: 'STATUS'; status: 'active' | 'not-found' | 'error' | 'retrying' | 'slow-mode-wait'; detail?: string };
