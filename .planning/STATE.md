@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 03-01 popup state layer
-last_updated: "2026-03-17T02:59:11.500Z"
+stopped_at: Completed 03-02 Lists UI components
+last_updated: "2026-03-17T03:02:35.581Z"
 last_activity: 2026-03-14 — Plan 01 complete
 progress:
   total_phases: 3
   completed_phases: 2
   total_plans: 8
-  completed_plans: 6
+  completed_plans: 7
   percent: 67
 ---
 
@@ -56,6 +56,7 @@ Progress: [███████░░░] 67%
 | Phase 02-storage-send-engine P01 | 525781 | 2 tasks | 4 files |
 | Phase 02-storage-send-engine P02 | 10 | 2 tasks | 3 files |
 | Phase 03-popup-ui-controls P01 | 2 | 2 tasks | 2 files |
+| Phase 03-popup-ui-controls P02 | 8 | 2 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -83,6 +84,8 @@ Recent decisions affecting current work:
 - [Phase 03-popup-ui-controls]: loaded flag guard: effect() skips setStorageKey writes until loadFromStorage() completes
 - [Phase 03-popup-ui-controls]: importList regenerates all UUIDs to avoid id collisions
 - [Phase 03-popup-ui-controls]: chatStatus maps slow-mode-wait to active (chat is active but throttled)
+- [Phase 03-popup-ui-controls]: exportList returns string; Blob download in ListsView component
+- [Phase 03-popup-ui-controls]: FileReader IO in component; importList receives string only
 
 ### Pending Todos
 
@@ -95,6 +98,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-17T02:59:11.497Z
-Stopped at: Completed 03-01 popup state layer
+Last session: 2026-03-17T03:02:35.579Z
+Stopped at: Completed 03-02 Lists UI components
 Resume file: None
