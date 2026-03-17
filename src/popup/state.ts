@@ -59,36 +59,44 @@ effect(() => { lists.value; scheduleSave(); });
 effect(() => { config.value; scheduleSave(); });
 
 export async function loadFromStorage(): Promise<void> {
+  loaded = false;
   const [storedLists, storedConfig, storedRunState] = await Promise.all([
     getStorageKey('lists'),
     getStorageKey('config'),
     getStorageKey('runState'),
   ]);
-  if (storedLists !== undefined) lists.value = storedLists;
-  if (storedConfig !== undefined) {
+  lists.value = storedLists ?? [];
+  if (storedConfig) {
     const raw = storedConfig as SendConfig & { activeListId?: string };
     if (!Array.isArray(raw.activeListIds)) {
       raw.activeListIds = raw.activeListId ? [raw.activeListId] : [];
     }
     delete (raw as { activeListId?: string }).activeListId;
     config.value = raw as SendConfig;
+  } else {
+    config.value = { msgsPerMin: 2, variancePct: 20, mode: 'random', activeListIds: [] };
   }
-  if (storedRunState !== undefined) runState.value = storedRunState;
+  runState.value = storedRunState ?? 'stopped';
   savedListsJson = JSON.stringify(lists.value);
   savedConfigJson = JSON.stringify(config.value);
   loaded = true;
 }
 
 chrome.storage.local.onChanged.addListener((changes: Record<string, chrome.storage.StorageChange>) => {
-  if (changes.runState) runState.value = changes.runState.newValue;
-  if (changes.lists) lists.value = changes.lists.newValue;
+  if (changes.runState) runState.value = changes.runState.newValue ?? 'stopped';
+  if (changes.lists) lists.value = changes.lists.newValue ?? [];
   if (changes.config) {
-    const raw = changes.config.newValue as SendConfig & { activeListId?: string };
-    if (!Array.isArray(raw.activeListIds)) {
-      raw.activeListIds = raw.activeListId ? [raw.activeListId] : [];
+    const newVal = changes.config.newValue;
+    if (!newVal) {
+      config.value = { msgsPerMin: 2, variancePct: 20, mode: 'random', activeListIds: [] };
+    } else {
+      const raw = newVal as SendConfig & { activeListId?: string };
+      if (!Array.isArray(raw.activeListIds)) {
+        raw.activeListIds = raw.activeListId ? [raw.activeListId] : [];
+      }
+      delete (raw as { activeListId?: string }).activeListId;
+      config.value = raw as SendConfig;
     }
-    delete (raw as { activeListId?: string }).activeListId;
-    config.value = raw as SendConfig;
   }
 });
 
