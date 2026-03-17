@@ -73,5 +73,5 @@ Phases execute in numeric order: 1 → 2 → 3
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Scaffold + DOM | 3/3 | Complete   | 2026-03-14 |
-| 2. Storage + Send Engine | 0/2 | Not started | - |
+| 2. Storage + Send Engine | 1/2 | In Progress|  |
 | 3. Popup UI + Controls | 0/2 | Not started | - |

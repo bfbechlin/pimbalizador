@@ -19,9 +19,9 @@
 
 ### Storage
 
-- [ ] **STOR-01**: Listas de mensagens são persistidas em chrome.storage.local
-- [ ] **STOR-02**: Configurações de timing e modo são persistidas em chrome.storage.local
-- [ ] **STOR-03**: Estado de execução (rodando/parado) é persistido em chrome.storage.local
+- [x] **STOR-01**: Listas de mensagens são persistidas em chrome.storage.local
+- [x] **STOR-02**: Configurações de timing e modo são persistidas em chrome.storage.local
+- [x] **STOR-03**: Estado de execução (rodando/parado) é persistido em chrome.storage.local
 
 ### Listas
 
@@ -95,9 +95,9 @@
 | DOM-01 | Phase 1 | Complete |
 | DOM-02 | Phase 1 | Complete |
 | DOM-03 | Phase 1 | Complete |
-| STOR-01 | Phase 2 | Pending |
-| STOR-02 | Phase 2 | Pending |
-| STOR-03 | Phase 2 | Pending |
+| STOR-01 | Phase 2 | Complete |
+| STOR-02 | Phase 2 | Complete |
+| STOR-03 | Phase 2 | Complete |
 | LOOP-01 | Phase 2 | Pending |
 | LOOP-02 | Phase 2 | Pending |
 | LOOP-03 | Phase 2 | Pending |
