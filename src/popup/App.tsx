@@ -1,11 +1,18 @@
 import { signal, effect } from '@preact/signals';
-import { useEffect } from 'preact/hooks';
+import { useEffect, useRef } from 'preact/hooks';
 import { loadFromStorage, isDirty, isSaving } from './state';
 import { ControlView } from './views/ControlView';
 import { ListsView } from './views/ListsView';
+import { AdminView } from './views/AdminView';
 
-const activeView = signal<'controle' | 'listas'>('controle');
+type View = 'controle' | 'listas' | 'admin';
+
+const activeView = signal<View>('controle');
 const showSaved = signal(false);
+const adminAuthed = signal(false);
+const showPasswordInput = signal(false);
+const passwordDraft = signal('');
+const passwordError = signal(false);
 let savedTimer: ReturnType<typeof setTimeout> | null = null;
 let wasEverDirty = false;
 
@@ -42,41 +49,93 @@ function SaveStatus() {
   return null;
 }
 
+function PasswordGate() {
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    inputRef.current?.focus();
+  }, []);
+
+  function submit() {
+    if (passwordDraft.value === '#123') {
+      adminAuthed.value = true;
+      activeView.value = 'admin';
+      showPasswordInput.value = false;
+      passwordDraft.value = '';
+      passwordError.value = false;
+    } else {
+      passwordError.value = true;
+      passwordDraft.value = '';
+    }
+  }
+
+  return (
+    <div class="flex flex-col gap-2 p-3">
+      <p class="text-xs text-gray-500">Senha para acessar Admin:</p>
+      <div class="flex gap-2">
+        <input
+          ref={inputRef}
+          type="password"
+          value={passwordDraft.value}
+          class="flex-1 border rounded px-2 py-1 text-sm"
+          onInput={(e) => { passwordDraft.value = (e.target as HTMLInputElement).value; passwordError.value = false; }}
+          onKeyDown={(e) => { if (e.key === 'Enter') submit(); if (e.key === 'Escape') { showPasswordInput.value = false; passwordDraft.value = ''; passwordError.value = false; } }}
+        />
+        <button
+          type="button"
+          onClick={submit}
+          class="px-3 py-1 text-sm bg-blue-600 text-white rounded hover:bg-blue-700"
+        >
+          OK
+        </button>
+      </div>
+      {passwordError.value && <p class="text-xs text-red-500">Senha incorreta</p>}
+    </div>
+  );
+}
+
 export function App() {
   useEffect(() => {
     loadFromStorage();
   }, []);
 
+  function handleAdminClick() {
+    if (adminAuthed.value) {
+      activeView.value = 'admin';
+    } else {
+      showPasswordInput.value = true;
+      activeView.value = 'controle';
+    }
+  }
+
+  const tabBtn = (view: View, label: string, onClick?: () => void) => (
+    <button
+      onClick={onClick ?? (() => (activeView.value = view))}
+      class={
+        activeView.value === view
+          ? 'px-3 py-2 border-b-2 border-blue-600 text-blue-600'
+          : 'px-3 py-2 text-gray-600'
+      }
+    >
+      {label}
+    </button>
+  );
+
   return (
     <div class="min-w-[360px] font-sans text-sm">
       <nav class="flex items-center border-b px-1">
-        <button
-          onClick={() => (activeView.value = 'controle')}
-          class={
-            activeView.value === 'controle'
-              ? 'px-3 py-2 border-b-2 border-blue-600 text-blue-600'
-              : 'px-3 py-2 text-gray-600'
-          }
-        >
-          Controle
-        </button>
-        <button
-          onClick={() => (activeView.value = 'listas')}
-          class={
-            activeView.value === 'listas'
-              ? 'px-3 py-2 border-b-2 border-blue-600 text-blue-600'
-              : 'px-3 py-2 text-gray-600'
-          }
-        >
-          Listas
-        </button>
+        {tabBtn('controle', 'Controle')}
+        {tabBtn('listas', 'Listas')}
+        {tabBtn('admin', 'Admin', handleAdminClick)}
         <div class="ml-auto pr-2">
           <SaveStatus />
         </div>
       </nav>
 
-      {activeView.value === 'controle' && <ControlView />}
-      {activeView.value === 'listas' && <ListsView />}
+      {showPasswordInput.value && <PasswordGate />}
+      {!showPasswordInput.value && activeView.value === 'controle' && <ControlView />}
+      {!showPasswordInput.value && activeView.value === 'listas' && <ListsView />}
+      {!showPasswordInput.value && activeView.value === 'admin' && adminAuthed.value && <AdminView />}
     </div>
   );
 }
