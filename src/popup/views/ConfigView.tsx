@@ -10,7 +10,11 @@ const POPOVERS: Record<string, string> = {
   lista: 'Lista de mensagens usada no envio',
 };
 
-function InfoBtn({ id }: { id: string }) {
+function InfoBtn({ id, align = 'left' }: { id: string; align?: 'left' | 'center' | 'right' }) {
+  const posClass =
+    align === 'right' ? 'right-0' :
+    align === 'center' ? 'left-1/2 -translate-x-1/2' :
+    'left-0';
   return (
     <span class="relative inline-block ml-1">
       <button
@@ -22,7 +26,7 @@ function InfoBtn({ id }: { id: string }) {
         type="button"
       >ⓘ</button>
       {openPopover.value === id && (
-        <div class="absolute z-20 left-0 top-5 w-48 bg-white border border-gray-200 rounded shadow-md text-xs text-gray-700 p-2 leading-snug">
+        <div class={`absolute z-20 top-5 w-48 bg-white border border-gray-200 rounded shadow-md text-xs text-gray-700 p-2 leading-snug ${posClass}`}>
           {POPOVERS[id]}
         </div>
       )}
@@ -50,7 +54,7 @@ export function ConfigView() {
           />
         </div>
         <div class="flex-1 min-w-0">
-          <label class="text-xs text-gray-500">Variação %<InfoBtn id="variacao" /></label>
+          <label class="text-xs text-gray-500">Variação %<InfoBtn id="variacao" align="center" /></label>
           <input
             type="number" min="0" max="100"
             value={cfg.variancePct}
@@ -59,8 +63,8 @@ export function ConfigView() {
             class="w-full border rounded px-2 py-1 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
           />
         </div>
-        <div class="flex-none">
-          <label class="text-xs text-gray-500">Modo<InfoBtn id="modo" /></label>
+        <div class="flex-none flex flex-col">
+          <label class="text-xs text-gray-500">Modo<InfoBtn id="modo" align="right" /></label>
           <select
             value={cfg.mode}
             disabled={disabled}
