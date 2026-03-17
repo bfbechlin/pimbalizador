@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite';
 import preact from '@preact/preset-vite';
+import tailwindcss from '@tailwindcss/vite';
 import webExtension from 'vite-plugin-web-extension';
 import { readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
@@ -15,6 +16,7 @@ export default defineConfig(({ mode }) => ({
     __DEBUG__: JSON.stringify(mode === 'development'),
   },
   plugins: [
+    tailwindcss(),
     preact(),
     webExtension({
       manifest: () => JSON.parse(readFileSync(resolve(__dirname, 'manifest.json'), 'utf-8')),
