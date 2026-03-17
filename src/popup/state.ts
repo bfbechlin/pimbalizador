@@ -14,6 +14,8 @@ export const config = signal<SendConfig>({
 });
 export const runState = signal<'running' | 'stopped'>('stopped');
 export const chatStatus = signal<'active' | 'not-found' | 'error' | 'unknown'>('unknown');
+export const isDirty = signal(false);
+export const isSaving = signal(false);
 
 export const activeList = computed(() =>
   lists.value.find((l) => l.id === config.value.activeListId) ?? null
@@ -26,16 +28,26 @@ export const nextMessagePreview = computed(
 export const rateWarning = computed(() => config.value.msgsPerMin > SAFE_MSGS_PER_MIN);
 
 let loaded = false;
+let saveTimer: ReturnType<typeof setTimeout> | null = null;
 
-effect(() => {
+function scheduleSave() {
   if (!loaded) return;
-  setStorageKey('lists', lists.value);
-});
+  isDirty.value = true;
+  if (saveTimer) clearTimeout(saveTimer);
+  saveTimer = setTimeout(async () => {
+    isSaving.value = true;
+    await Promise.all([
+      setStorageKey('lists', lists.value),
+      setStorageKey('config', config.value),
+    ]);
+    isSaving.value = false;
+    isDirty.value = false;
+    saveTimer = null;
+  }, 2000);
+}
 
-effect(() => {
-  if (!loaded) return;
-  setStorageKey('config', config.value);
-});
+effect(() => { lists.value; scheduleSave(); });
+effect(() => { config.value; scheduleSave(); });
 
 export async function loadFromStorage(): Promise<void> {
   const [storedLists, storedConfig, storedRunState] = await Promise.all([
@@ -114,29 +126,6 @@ export function moveMessage(listId: string, msgId: string, direction: 'up' | 'do
     [msgs[idx], msgs[swapIdx]] = [msgs[swapIdx], msgs[idx]];
     return { ...l, messages: msgs };
   });
-}
-
-export function exportList(list: MessageList): string {
-  return JSON.stringify(list);
-}
-
-export function importList(jsonString: string): void {
-  try {
-    const parsed = JSON.parse(jsonString) as MessageList;
-    if (!parsed.name || !Array.isArray(parsed.messages)) return;
-    const newList: MessageList = {
-      id: crypto.randomUUID(),
-      name: parsed.name,
-      messages: parsed.messages.map((m) => ({
-        id: crypto.randomUUID(),
-        text: String(m.text ?? ''),
-        weight: typeof m.weight === 'number' ? m.weight : 1,
-      })),
-    };
-    lists.value = [...lists.value, newList];
-  } catch {
-    // invalid JSON — ignore
-  }
 }
 
 export function setConfig(partial: Partial<SendConfig>): void {

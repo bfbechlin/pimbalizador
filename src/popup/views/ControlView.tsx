@@ -1,5 +1,6 @@
 import { runState, chatStatus, nextMessagePreview, rateWarning, activeList, config } from '../state';
 import { sendToContent } from '../../shared/messaging';
+import { ConfigView } from './ConfigView';
 import type { SendConfig, MessageItem } from '../../shared/types';
 
 type StartPayload = { config: SendConfig; messages: MessageItem[]; mode: SendConfig['mode'] };
@@ -13,7 +14,7 @@ function buildStartPayload(): StartPayload | null {
 
 const CHAT_STATUS_LABEL: Record<typeof chatStatus.value, string> = {
   active: 'Chat encontrado',
-  'not-found': 'Chat nao encontrado',
+  'not-found': 'Chat não encontrado',
   error: 'Erro',
   unknown: 'Verificando...',
 };
@@ -71,6 +72,10 @@ export function ControlView() {
       >
         {running ? 'Parar' : 'Iniciar'}
       </button>
+
+      <hr class="border-gray-200" />
+
+      <ConfigView />
     </div>
   );
 }

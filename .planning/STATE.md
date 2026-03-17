@@ -20,6 +20,8 @@ progress:
 
 See: .planning/PROJECT.md (updated 2026-03-13)
 
+**UI Language:** PT-BR — todo texto visível ao usuário deve estar em Português (Brasil).
+
 **Core value:** Comentários chegam na live de forma automática, com timing variável e seleção configurável, sem o usuário precisar fazer nada após iniciar.
 **Current focus:** Phase 1 — Scaffold + DOM
 

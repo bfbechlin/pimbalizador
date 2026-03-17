@@ -36,8 +36,6 @@ const {
   editMessage,
   removeMessage,
   moveMessage,
-  exportList,
-  importList,
   setConfig,
 } = await import('./state');
 
@@ -170,36 +168,6 @@ describe('LIST-07: moveMessage', () => {
   });
 });
 
-describe('LIST-08: exportList', () => {
-  it('returns JSON string parseable back to MessageList shape', () => {
-    const list = { id: 'list1', name: 'Test', messages: [{ id: 'm1', text: 'hi', weight: 1 }] };
-    const json = exportList(list);
-    const parsed = JSON.parse(json);
-    expect(parsed).toEqual(list);
-  });
-});
-
-describe('LIST-09: importList', () => {
-  it('appends new MessageList with fresh UUIDs', () => {
-    const source = {
-      id: 'old-id',
-      name: 'Imported',
-      messages: [{ id: 'old-msg', text: 'hello', weight: 2 }],
-    };
-    importList(JSON.stringify(source));
-    expect(lists.value).toHaveLength(1);
-    expect(lists.value[0].id).toBe('test-id');
-    expect(lists.value[0].name).toBe('Imported');
-    expect(lists.value[0].messages[0].id).toBe('test-id');
-    expect(lists.value[0].messages[0].text).toBe('hello');
-    expect(lists.value[0].messages[0].weight).toBe(2);
-  });
-
-  it('ignores invalid JSON', () => {
-    importList('not-valid-json');
-    expect(lists.value).toHaveLength(0);
-  });
-});
 
 describe('CONF-01..05: setConfig', () => {
   it('merges partial msgsPerMin into config', () => {

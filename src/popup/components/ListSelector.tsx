@@ -59,7 +59,7 @@ export function ListSelector() {
             <button
               class="ml-0.5 text-xs text-gray-400 hover:text-red-500"
               onClick={() => deleteList(list.id)}
-              title="Delete list"
+              title="Excluir lista"
             >
               ×
             </button>
@@ -71,7 +71,7 @@ export function ListSelector() {
         <div class="flex items-center gap-1">
           <input
             class="px-2 py-1 text-sm border border-blue-400 rounded w-24 outline-none"
-            placeholder="List name"
+            placeholder="Nome da lista"
             value={newListName.value}
             onInput={(e) => (newListName.value = (e.target as HTMLInputElement).value)}
             onKeyDown={(e) => {
@@ -80,7 +80,7 @@ export function ListSelector() {
             }}
             autoFocus
           />
-          <button class="text-xs text-blue-600 hover:underline" onClick={submitNew}>Add</button>
+          <button class="text-xs text-blue-600 hover:underline" onClick={submitNew}>Adicionar</button>
           <button class="text-xs text-gray-400 hover:text-gray-600" onClick={() => { showNewInput.value = false; newListName.value = ''; }}>✕</button>
         </div>
       ) : (
@@ -88,7 +88,7 @@ export function ListSelector() {
           class="px-2 py-1 text-sm text-blue-600 hover:underline"
           onClick={() => (showNewInput.value = true)}
         >
-          + New list
+          + Nova lista
         </button>
       )}
     </div>

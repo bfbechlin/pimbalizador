@@ -30,7 +30,7 @@ export function MessageRow({ listId, item, isFirst, isLast }: Props) {
         class={`px-1 ${isFirst ? 'opacity-40 cursor-not-allowed' : ''}`}
         onClick={() => !isFirst && moveMessage(listId, item.id, 'up')}
         disabled={isFirst}
-        title="Move up"
+        title="Mover para cima"
       >
         ▲
       </button>
@@ -38,14 +38,14 @@ export function MessageRow({ listId, item, isFirst, isLast }: Props) {
         class={`px-1 ${isLast ? 'opacity-40 cursor-not-allowed' : ''}`}
         onClick={() => !isLast && moveMessage(listId, item.id, 'down')}
         disabled={isLast}
-        title="Move down"
+        title="Mover para baixo"
       >
         ▼
       </button>
       <button
         class="px-1 text-red-500"
         onClick={() => removeMessage(listId, item.id)}
-        title="Delete"
+        title="Excluir"
       >
         ×
       </button>
