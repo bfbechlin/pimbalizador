@@ -5,6 +5,13 @@ class MockOffscreenCanvas {
     return {
       drawImage: vi.fn(),
       getImageData: vi.fn(() => ({ data: new Uint8ClampedArray(48 * 48 * 4) })),
+      beginPath: vi.fn(),
+      arc: vi.fn(),
+      fill: vi.fn(),
+      stroke: vi.fn(),
+      fillStyle: '',
+      strokeStyle: '',
+      lineWidth: 0,
     };
   }
 }
@@ -28,11 +35,14 @@ const chromeMock = {
   tabs: {
     query: vi.fn(),
     sendMessage: vi.fn(),
+    get: vi.fn(),
     onRemoved: { addListener: vi.fn() },
     onUpdated: { addListener: vi.fn() },
+    onActivated: { addListener: vi.fn() },
   },
   action: { setIcon: vi.fn(() => Promise.resolve()) },
   commands: { onCommand: { addListener: vi.fn() } },
+  windows: { getAll: vi.fn() },
 };
 
 vi.stubGlobal('chrome', chromeMock);
@@ -42,8 +52,8 @@ vi.stubGlobal('OffscreenCanvas', MockOffscreenCanvas);
 
 await import('../background/index');
 
-function getListener(mock: ReturnType<typeof vi.fn>): (...args: unknown[]) => unknown {
-  return mock.mock.calls[0][0] as (...args: unknown[]) => unknown;
+function getListener(mock: ReturnType<typeof vi.fn>, index = 0): (...args: unknown[]) => unknown {
+  return mock.mock.calls[index][0] as (...args: unknown[]) => unknown;
 }
 
 describe('background GET_TAB_ID handler', () => {
@@ -64,7 +74,7 @@ describe('background onRemoved cleanup', () => {
   });
 
   it('removes per-tab storage keys', () => {
-    const onRemoved = getListener(chromeMock.tabs.onRemoved.addListener);
+    const onRemoved = getListener(chromeMock.tabs.onRemoved.addListener, 1);
     onRemoved(42);
     expect(chromeMock.storage.local.remove).toHaveBeenCalledWith(
       ['tab_state_42', 'tab_config_42', 'tab_chat_42'],
@@ -92,6 +102,7 @@ describe('background onChanged per-tab icon', () => {
 
 describe('background commands toggle', () => {
   it('sends STOP when tab_state is running', async () => {
+    vi.mocked(chromeMock.windows.getAll).mockResolvedValue([{ id: 1, focused: true }] as chrome.windows.Window[]);
     vi.mocked(chromeMock.tabs.query).mockResolvedValue([{ id: 42 }] as chrome.tabs.Tab[]);
     vi.mocked(chromeMock.storage.local.get).mockResolvedValue({ tab_state_42: 'running' });
     vi.mocked(chromeMock.tabs.sendMessage).mockResolvedValue(undefined);
@@ -106,6 +117,7 @@ describe('background commands toggle', () => {
     const mockConfig = { msgsPerMin: 2, variancePct: 20, mode: 'random', activeListIds: ['list-1'] };
     const mockLists = [{ id: 'list-1', name: 'Test', messages: [{ id: 'm1', text: 'hello', weight: 1 }] }];
 
+    vi.mocked(chromeMock.windows.getAll).mockResolvedValue([{ id: 1, focused: true }] as chrome.windows.Window[]);
     vi.mocked(chromeMock.tabs.query).mockResolvedValue([{ id: 99 }] as chrome.tabs.Tab[]);
     vi.mocked(chromeMock.storage.local.get).mockResolvedValue({
       tab_state_99: 'stopped',
