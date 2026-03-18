@@ -16,6 +16,9 @@ function makeChromeStub() {
       onMessage: { addListener: vi.fn() },
       sendMessage: vi.fn(),
     },
+    tabs: {
+      query: vi.fn(),
+    },
   };
 }
 
@@ -46,6 +49,7 @@ beforeEach(() => {
   config.value = { msgsPerMin: 2, variancePct: 20, mode: 'random', activeListIds: [] };
   runState.value = 'stopped';
   chatStatus.value = 'unknown';
+  vi.mocked(chrome.tabs.query).mockResolvedValue([{ id: 42 } as chrome.tabs.Tab]);
 });
 
 describe('LIST-01: createList', () => {
@@ -237,6 +241,7 @@ describe('computed signals', () => {
 
 describe('DIRTY-01..02: isDirty deep comparison', () => {
   beforeEach(async () => {
+    vi.mocked(chrome.tabs.query).mockResolvedValue([{ id: 42 } as chrome.tabs.Tab]);
     vi.mocked(chrome.storage.local.get).mockImplementation((_key, cb) => {
       cb?.({});
     });
@@ -253,5 +258,72 @@ describe('DIRTY-01..02: isDirty deep comparison', () => {
   it('isDirty becomes true when msgsPerMin changes', () => {
     setConfig({ msgsPerMin: config.value.msgsPerMin + 1 });
     expect(isDirty.value).toBe(true);
+  });
+});
+
+describe('SYNC-01: loadFromStorage reads tab_state_${activeTabId}', () => {
+  it('sets runState from tab_state_42', async () => {
+    vi.mocked(chrome.tabs.query).mockResolvedValue([{ id: 42 } as chrome.tabs.Tab]);
+    vi.mocked(chrome.storage.local.get).mockImplementation((key, cb) => {
+      if (key === 'tab_state_42') cb?.({ tab_state_42: 'running' });
+      else if (key === 'tab_config_42') cb?.({});
+      else if (key === 'tab_chat_42') cb?.({});
+      else cb?.({});
+    });
+    await loadFromStorage();
+    expect(runState.value).toBe('running');
+  });
+});
+
+describe('SYNC-02: loadFromStorage reads tab_chat_${activeTabId}', () => {
+  it('sets chatStatus from tab_chat_42', async () => {
+    vi.mocked(chrome.tabs.query).mockResolvedValue([{ id: 42 } as chrome.tabs.Tab]);
+    vi.mocked(chrome.storage.local.get).mockImplementation((key, cb) => {
+      if (key === 'tab_chat_42') cb?.({ tab_chat_42: 'active' });
+      else cb?.({});
+    });
+    await loadFromStorage();
+    expect(chatStatus.value).toBe('active');
+  });
+});
+
+describe('SYNC-03: onChanged updates signals for active tab only', () => {
+  it('updates runState when onChanged fires for active tab key', async () => {
+    vi.mocked(chrome.tabs.query).mockResolvedValue([{ id: 42 } as chrome.tabs.Tab]);
+    vi.mocked(chrome.storage.local.get).mockImplementation((_key, cb) => cb?.({}));
+    await loadFromStorage();
+
+    const onChangedListener = vi.mocked(chrome.storage.local.onChanged.addListener).mock.calls[0]?.[0];
+    expect(onChangedListener).toBeDefined();
+
+    runState.value = 'stopped';
+    onChangedListener({ tab_state_42: { newValue: 'running' } });
+    expect(runState.value).toBe('running');
+
+    onChangedListener({ tab_state_99: { newValue: 'stopped' } });
+    expect(runState.value).toBe('running');
+  });
+
+  it('ignores config changes from other tabs', async () => {
+    vi.mocked(chrome.tabs.query).mockResolvedValue([{ id: 42 } as chrome.tabs.Tab]);
+    vi.mocked(chrome.storage.local.get).mockImplementation((_key, cb) => cb?.({}));
+    await loadFromStorage();
+
+    config.value = { msgsPerMin: 2, variancePct: 20, mode: 'random', activeListIds: [] };
+
+    const onChangedListener = vi.mocked(chrome.storage.local.onChanged.addListener).mock.calls[0]?.[0];
+    onChangedListener({ tab_config_99: { newValue: { msgsPerMin: 10, variancePct: 20, mode: 'random', activeListIds: [] } } });
+
+    expect(config.value.msgsPerMin).toBe(2);
+  });
+});
+
+describe('loadFromStorage defaults when no active tab', () => {
+  it('sets stopped and unknown when tab has no id', async () => {
+    vi.mocked(chrome.tabs.query).mockResolvedValue([{} as chrome.tabs.Tab]);
+    vi.mocked(chrome.storage.local.get).mockImplementation((_key, cb) => cb?.({}));
+    await loadFromStorage();
+    expect(runState.value).toBe('stopped');
+    expect(chatStatus.value).toBe('unknown');
   });
 });

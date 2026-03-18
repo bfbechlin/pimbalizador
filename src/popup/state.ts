@@ -1,6 +1,7 @@
 import { signal, computed, effect } from '@preact/signals';
-import type { MessageList, MessageItem, SendConfig } from '../shared/types';
-import { getStorageKey, setStorageKey } from '../shared/storage';
+import type { MessageList, MessageItem, SendConfig, ChatStatus } from '../shared/types';
+import { tabStateKey, tabConfigKey, tabChatKey } from '../shared/types';
+import { getStorageKey, setStorageKey, getTabStorageKey, setTabStorageKey } from '../shared/storage';
 import { onStatusMessage } from '../shared/messaging';
 
 export const SAFE_MSGS_PER_MIN = 6;
@@ -13,7 +14,7 @@ export const config = signal<SendConfig>({
   activeListIds: [],
 });
 export const runState = signal<'running' | 'stopped'>('stopped');
-export const chatStatus = signal<'active' | 'not-found' | 'error' | 'unknown'>('unknown');
+export const chatStatus = signal<ChatStatus>('unknown');
 export const isDirty = signal(false);
 export const isSaving = signal(false);
 export const nextSendAt = signal<number | null>(null);
@@ -37,6 +38,8 @@ let loaded = false;
 let saveTimer: ReturnType<typeof setTimeout> | null = null;
 let savedListsJson = '[]';
 let savedConfigJson = JSON.stringify(config.value);
+let activeTabId: number | null = null;
+export { activeTabId };
 
 function scheduleSave() {
   if (!loaded) return;
@@ -47,10 +50,11 @@ function scheduleSave() {
   if (saveTimer) clearTimeout(saveTimer);
   saveTimer = setTimeout(async () => {
     isSaving.value = true;
-    await Promise.all([
-      setStorageKey('lists', lists.value),
-      setStorageKey('config', config.value),
-    ]);
+    const saves: Promise<void>[] = [setStorageKey('lists', lists.value)];
+    if (activeTabId) {
+      saves.push(setTabStorageKey(tabConfigKey(activeTabId), config.value));
+    }
+    await Promise.all(saves);
     savedListsJson = JSON.stringify(lists.value);
     savedConfigJson = JSON.stringify(config.value);
     isSaving.value = false;
@@ -64,43 +68,62 @@ effect(() => { config.value; scheduleSave(); });
 
 export async function loadFromStorage(): Promise<void> {
   loaded = false;
-  const [storedLists, storedConfig, storedRunState] = await Promise.all([
-    getStorageKey('lists'),
-    getStorageKey('config'),
-    getStorageKey('runState'),
-  ]);
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  activeTabId = tab?.id ?? null;
+
+  const storedLists = await getStorageKey('lists');
   lists.value = storedLists ?? [];
-  if (storedConfig) {
-    const raw = storedConfig as SendConfig & { activeListId?: string };
-    if (!Array.isArray(raw.activeListIds)) {
-      raw.activeListIds = raw.activeListId ? [raw.activeListId] : [];
+
+  if (activeTabId) {
+    const [storedConfig, storedRunState, storedChat] = await Promise.all([
+      getTabStorageKey<SendConfig>(tabConfigKey(activeTabId)),
+      getTabStorageKey<'running' | 'stopped'>(tabStateKey(activeTabId)),
+      getTabStorageKey<ChatStatus>(tabChatKey(activeTabId)),
+    ]);
+    if (storedConfig) {
+      const raw = storedConfig as SendConfig & { activeListId?: string };
+      if (!Array.isArray(raw.activeListIds)) {
+        raw.activeListIds = raw.activeListId ? [raw.activeListId] : [];
+      }
+      delete (raw as { activeListId?: string }).activeListId;
+      config.value = raw as SendConfig;
+    } else {
+      config.value = { msgsPerMin: 2, variancePct: 20, mode: 'random', activeListIds: [] };
     }
-    delete (raw as { activeListId?: string }).activeListId;
-    config.value = raw as SendConfig;
+    runState.value = storedRunState ?? 'stopped';
+    chatStatus.value = storedChat ?? 'unknown';
   } else {
     config.value = { msgsPerMin: 2, variancePct: 20, mode: 'random', activeListIds: [] };
+    runState.value = 'stopped';
+    chatStatus.value = 'unknown';
   }
-  runState.value = storedRunState ?? 'stopped';
+
   savedListsJson = JSON.stringify(lists.value);
   savedConfigJson = JSON.stringify(config.value);
   loaded = true;
 }
 
 chrome.storage.local.onChanged.addListener((changes: Record<string, chrome.storage.StorageChange>) => {
-  if (changes.runState) runState.value = changes.runState.newValue ?? 'stopped';
   if (changes.lists) lists.value = changes.lists.newValue ?? [];
-  if (changes.config) {
-    const newVal = changes.config.newValue;
-    if (!newVal) {
-      config.value = { msgsPerMin: 2, variancePct: 20, mode: 'random', activeListIds: [] };
-    } else {
-      const raw = newVal as SendConfig & { activeListId?: string };
-      if (!Array.isArray(raw.activeListIds)) {
-        raw.activeListIds = raw.activeListId ? [raw.activeListId] : [];
+  if (activeTabId) {
+    const stateKey = tabStateKey(activeTabId);
+    const configKey = tabConfigKey(activeTabId);
+    const chatKey = tabChatKey(activeTabId);
+    if (changes[stateKey]) runState.value = changes[stateKey].newValue ?? 'stopped';
+    if (changes[configKey]) {
+      const newVal = changes[configKey].newValue;
+      if (!newVal) {
+        config.value = { msgsPerMin: 2, variancePct: 20, mode: 'random', activeListIds: [] };
+      } else {
+        const raw = newVal as SendConfig & { activeListId?: string };
+        if (!Array.isArray(raw.activeListIds)) {
+          raw.activeListIds = raw.activeListId ? [raw.activeListId] : [];
+        }
+        delete (raw as { activeListId?: string }).activeListId;
+        config.value = raw as SendConfig;
       }
-      delete (raw as { activeListId?: string }).activeListId;
-      config.value = raw as SendConfig;
     }
+    if (changes[chatKey]) chatStatus.value = changes[chatKey].newValue ?? 'unknown';
   }
 });
 
