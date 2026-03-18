@@ -1,7 +1,8 @@
 import type { MessageList, SendConfig } from '../shared/types';
+import { tabStateKey, tabConfigKey, tabChatKey } from '../shared/types';
+import { getTabStorageKey, removeTabStorageKeys } from '../shared/storage';
 
 const tabStatus = new Map<number, string>();
-let isRunning = false;
 const iconCache = new Map<string, ImageData>();
 
 async function loadIcon(name: string): Promise<ImageData> {
@@ -16,56 +17,73 @@ async function loadIcon(name: string): Promise<ImageData> {
   return data;
 }
 
-async function applyIcon(tabId: number, status: string): Promise<void> {
-  const name = isRunning ? 'red' : status === 'active' ? 'green' : 'yellow';
+async function applyIcon(tabId: number, status: string, running: boolean): Promise<void> {
+  const name = running ? 'red' : status === 'active' ? 'green' : 'yellow';
   const imageData = await loadIcon(name);
   chrome.action.setIcon({ tabId, imageData: { '48': imageData } }).catch(console.error);
 }
 
-chrome.runtime.onMessage.addListener((msg, sender) => {
+chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+  if (msg.type === 'GET_TAB_ID') {
+    sendResponse({ tabId: sender.tab?.id });
+    return true;
+  }
   if (msg.type !== 'STATUS') return;
   const tabId = sender.tab?.id;
   if (!tabId) return;
   tabStatus.set(tabId, msg.status);
-  applyIcon(tabId, msg.status);
+  getTabStorageKey<string>(tabStateKey(tabId)).then((rs) => {
+    applyIcon(tabId, msg.status, rs === 'running');
+  });
 });
 
 chrome.storage.onChanged.addListener((changes) => {
-  if (!changes.runState) return;
-  isRunning = changes.runState.newValue === 'running';
-  for (const [tabId, status] of tabStatus) {
-    applyIcon(tabId, status);
+  for (const key of Object.keys(changes)) {
+    const match = key.match(/^tab_state_(\d+)$/);
+    if (match) {
+      const tabId = Number(match[1]);
+      const running = changes[key].newValue === 'running';
+      const status = tabStatus.get(tabId) ?? 'unknown';
+      applyIcon(tabId, status, running);
+    }
   }
 });
 
-chrome.tabs.onRemoved.addListener((tabId) => tabStatus.delete(tabId));
+chrome.tabs.onRemoved.addListener((tabId) => {
+  tabStatus.delete(tabId);
+  removeTabStorageKeys([
+    tabStateKey(tabId),
+    tabConfigKey(tabId),
+    tabChatKey(tabId),
+  ]);
+});
+
 chrome.tabs.onUpdated.addListener((tabId, info) => {
   if (info.status === 'loading') tabStatus.delete(tabId);
 });
 
 chrome.commands.onCommand.addListener(async (command) => {
   if (command !== 'toggle-sending') return;
-
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   if (!tab?.id) return;
   const tabId = tab.id;
 
-  const result = await chrome.storage.local.get(['runState', 'config', 'lists']);
-  const runState = result.runState as 'running' | 'stopped' | undefined;
+  const stateKey = tabStateKey(tabId);
+  const configKey = tabConfigKey(tabId);
+  const result = await chrome.storage.local.get([stateKey, configKey, 'lists']);
+  const currentRunState = result[stateKey] as 'running' | 'stopped' | undefined;
 
-  if (runState === 'running') {
+  if (currentRunState === 'running') {
     chrome.tabs.sendMessage(tabId, { type: 'STOP' }).catch(() => {});
   } else {
-    const config = result.config as SendConfig | undefined;
-    const lists = result.lists as MessageList[] | undefined;
-    if (!config || !lists) return;
-    const activeList = lists.find((l) => l.id === config.activeListIds[0]);
+    const tabConfig = result[configKey] as SendConfig | undefined;
+    const allLists = result.lists as MessageList[] | undefined;
+    if (!tabConfig || !allLists) return;
+    const activeList = allLists.find((l) => l.id === tabConfig.activeListIds[0]);
     if (!activeList) return;
-    chrome.tabs
-      .sendMessage(tabId, {
-        type: 'START',
-        payload: { config, messages: activeList.messages, mode: config.mode },
-      })
-      .catch(() => {});
+    chrome.tabs.sendMessage(tabId, {
+      type: 'START',
+      payload: { config: tabConfig, messages: activeList.messages, mode: tabConfig.mode },
+    }).catch(() => {});
   }
 });
