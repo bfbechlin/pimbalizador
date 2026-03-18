@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: Roadmap ready, awaiting plan
-stopped_at: Completed 05-01-PLAN.md
-last_updated: "2026-03-18T18:36:33.407Z"
+stopped_at: Completed 06-visual-refactor-02-PLAN.md
+last_updated: "2026-03-18T19:16:34.507Z"
 last_activity: 2026-03-17 — Roadmap created for v1.1 (Phases 4-5)
 progress:
-  total_phases: 5
+  total_phases: 6
   completed_phases: 5
-  total_plans: 11
-  completed_plans: 11
+  total_plans: 13
+  completed_plans: 12
   percent: 0
 ---
 
@@ -64,6 +64,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 04-multi-tab-state-popup-sync P02 | 649 | 3 tasks | 4 files |
 | Phase 05-keyboard-shortcut P01 | 1 | 1 tasks | 1 files |
 | Phase 05-keyboard-shortcut P01 | 20 | 2 tasks | 2 files |
+| Phase 06-visual-refactor P02 | 8 | 1 tasks | 14 files |
 
 ## Accumulated Context
 
@@ -104,6 +105,13 @@ Recent decisions affecting current work:
 - [Phase 04-multi-tab-state-popup-sync]: activeTabId exported as mutable let for synchronous key construction, not signal
 - [Phase 05-keyboard-shortcut]: Shortcut formatting inlined in useEffect — no helper fn needed given single call site
 - [Phase 05-keyboard-shortcut]: Shortcut changed from Ctrl+Shift+Y to Alt+Shift+S (Mac: Command+Shift+S) to avoid Bitwarden conflict
+- [Phase 06-visual-refactor]: baseBitmapCache stores raw unsized ImageBitmap; resize per call via createImageBitmap options
+- [Phase 06-visual-refactor]: Non-YouTube tabs use chrome.action.setIcon path (no canvas) for plain icon
+- [Phase 06-visual-refactor]: Color mapping follows UI-SPEC: running=yellow, ready=green, error=red (inverted from old code)
+
+### Roadmap Evolution
+
+- Phase 6 added: Visual Refactor (shadcn UI, color palette, favicon status indicators)
 
 ### Pending Todos
 
@@ -122,6 +130,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-18T14:44:31.680Z
-Stopped at: Completed 05-01-PLAN.md
+Last session: 2026-03-18T19:16:34.505Z
+Stopped at: Completed 06-visual-refactor-02-PLAN.md
 Resume file: None
