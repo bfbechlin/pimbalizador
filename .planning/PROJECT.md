@@ -12,17 +12,22 @@ Comentários chegam na live de forma automática, com timing variável e seleç�
 
 ### Validated
 
-(None yet — ship to validate)
+- ✓ Usuário pode criar e gerenciar múltiplas listas nomeadas de frases — v1.0/Phase 3
+- ✓ Usuário pode iniciar/parar o envio automático pelo popup — v1.0/Phase 2
+- ✓ Usuário pode configurar mensagens por minuto com variância aleatória no timing — v1.0/Phase 3
+- ✓ Usuário pode escolher o modo de seleção: aleatório simples, ponderado ou sequencial — v1.0/Phase 2
+- ✓ Configurações são salvas localmente (chrome.storage.local) — v1.0/Phase 2
+- ✓ Content script detecta o campo de chat do YouTube Live e envia as mensagens — v1.0/Phase 1
+- ✓ Popup avisa quando a taxa de envio está muito agressiva — v1.0/Phase 3
 
 ### Active
 
-- [ ] Usuário pode criar e gerenciar múltiplas listas nomeadas de frases
-- [ ] Usuário pode iniciar/parar o envio automático pelo popup
-- [ ] Usuário pode configurar mensagens por minuto com variância aleatória no timing
-- [ ] Usuário pode escolher o modo de seleção: aleatório simples, ponderado ou sequencial
-- [ ] Configurações são salvas localmente (chrome.storage.local)
-- [ ] Content script detecta o campo de chat do YouTube Live e envia as mensagens
-- [ ] Popup avisa quando a taxa de envio está muito agressiva
+<!-- Current Milestone: v1.1 State & Multi-Tab -->
+
+- [ ] Extensão opera de forma independente em múltiplas tabs do YouTube Live simultaneamente
+- [ ] Config (msgs/min, modo, variância, lista ativa) é salva por tab ID no storage
+- [ ] Popup sincroniza estado real (rodando/parado, chat status) ao abrir
+- [ ] Usuário pode iniciar/parar com atalho de teclado
 
 ### Out of Scope
 
@@ -46,13 +51,24 @@ Comentários chegam na live de forma automática, com timing variável e seleç�
 - **Armazenamento**: chrome.storage.local apenas — sem servidor
 - **Target**: YouTube Live chat únicamente
 
+## Current Milestone: v1.1 State & Multi-Tab
+
+**Goal:** Refatorar estado para ser keyed por tab ID, corrigir popup stale e adicionar keyboard shortcut.
+
+**Target features:**
+- Multi-tab: estado de execução + config por tab ID; listas globais
+- Popup sync: re-lê estado do storage ao abrir (running/stopped + chat status)
+- Keyboard shortcut: iniciar/parar via chrome.commands
+
 ## Key Decisions
 
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
-| Somente YouTube Live no v1 | Foco, cada plataforma tem DOM diferente | — Pending |
-| Todos os modos de seleção no v1 | Pedido explícito do usuário | — Pending |
-| MV3 (Manifest V3) | Requisito atual do Chrome Web Store | — Pending |
+| Somente YouTube Live no v1 | Foco, cada plataforma tem DOM diferente | ✓ Good |
+| Todos os modos de seleção no v1 | Pedido explícito do usuário | ✓ Good |
+| MV3 (Manifest V3) | Requisito atual do Chrome Web Store | ✓ Good |
+| Estado por tab ID no storage | Multi-tab sem conflito; popup lê storage direto | — Pending |
+| Listas globais, config por tab | Listas são ativos do usuário; config/estado é contexto da tab | — Pending |
 
 ---
-*Last updated: 2026-03-13 after initialization*
+*Last updated: 2026-03-17 after v1.1 milestone start*
