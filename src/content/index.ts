@@ -2,7 +2,8 @@ import { findAnchorWithIframe } from './selector';
 import { insertText, submitMessage } from './sender';
 import { broadcastStatus, onContentMessage } from '../shared/messaging';
 import { startLoop, stopLoop } from './loop';
-import { getStorageKey, setStorageKey } from '../shared/storage';
+import { getStorageKey, setTabStorageKey } from '../shared/storage';
+import { tabStateKey, tabChatKey } from '../shared/types';
 
 if (window.self !== window.top && !window.location.pathname.startsWith('/live_chat')) {
   throw undefined;
@@ -16,6 +17,16 @@ let currentDoc: Document | null = null;
 let pollTimer: ReturnType<typeof setTimeout> | null = null;
 let debugEnabled = false;
 
+let myTabId: number | null = null;
+let tabIdReady: Promise<number | null>;
+
+tabIdReady = new Promise((resolve) => {
+  chrome.runtime.sendMessage({ type: 'GET_TAB_ID' }, (response) => {
+    myTabId = response?.tabId ?? null;
+    resolve(myTabId);
+  });
+});
+
 getStorageKey('debug').then(v => { debugEnabled = v ?? false; });
 
 chrome.storage.onChanged.addListener((changes) => {
@@ -26,6 +37,7 @@ chrome.storage.onChanged.addListener((changes) => {
 
 function sendStatus(status: 'active' | 'not-found' | 'error', detail?: string) {
   broadcastStatus({ type: 'STATUS', status, detail });
+  if (myTabId) setTabStorageKey(tabChatKey(myTabId), status).catch(() => {});
 }
 
 function onChatFound({ anchor, doc }: { anchor: Element; doc: Document }) {
@@ -50,7 +62,7 @@ function cleanup() {
   currentAnchor = null;
   currentDoc = null;
   stopLoop();
-  setStorageKey('runState', 'stopped').catch(() => {});
+  if (myTabId) setTabStorageKey(tabStateKey(myTabId), 'stopped').catch(() => {});
 }
 
 function pollForChat(attempts = 0): void {
@@ -86,28 +98,29 @@ onContentMessage((msg) => {
     submitMessage(currentAnchor);
   }
   if (msg.type === 'START') {
-    const { payload } = msg;
-    startLoop(payload, {
-      getAnchor: () => findAnchorWithIframe(),
-      send: (item, anchor, doc) => {
-        const ok = insertText(anchor, item.text, doc);
-        if (!ok) return false;
-        submitMessage(anchor);
-        if (debugEnabled) console.log('[pimbalizador] sent', item.text, 'mode', payload.mode);
-        return true;
-      },
-      onStatus: (s) => broadcastStatus(s),
-      isSlowMode: (_anchor, doc) => {
-        const btn = doc.querySelector('#send-button') as HTMLButtonElement | null;
-        return btn?.disabled === true;
-        // FRAGILE: YouTube may change slow-mode indicator; update selector here if behavior breaks
-      },
+    tabIdReady.then(() => {
+      const { payload } = msg;
+      startLoop(payload, {
+        getAnchor: () => findAnchorWithIframe(),
+        send: (item, anchor, doc) => {
+          const ok = insertText(anchor, item.text, doc);
+          if (!ok) return false;
+          submitMessage(anchor);
+          if (debugEnabled) console.log('[pimbalizador] sent', item.text, 'mode', payload.mode);
+          return true;
+        },
+        onStatus: (s) => broadcastStatus(s),
+        isSlowMode: (_anchor, doc) => {
+          const btn = doc.querySelector('#send-button') as HTMLButtonElement | null;
+          return btn?.disabled === true;
+        },
+      });
+      if (myTabId) setTabStorageKey(tabStateKey(myTabId), 'running').catch(() => {});
     });
-    setStorageKey('runState', 'running').catch(() => {});
   }
   if (msg.type === 'STOP') {
     stopLoop();
-    setStorageKey('runState', 'stopped').catch(() => {});
+    if (myTabId) setTabStorageKey(tabStateKey(myTabId), 'stopped').catch(() => {});
     broadcastStatus({ type: 'STATUS', status: 'active' });
   }
 });
