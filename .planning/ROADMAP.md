@@ -83,8 +83,8 @@ Plans:
 **Plans**: 2 plans
 
 Plans:
-- [ ] 04-01-PLAN.md — Shared types + storage helpers + background refactor (GET_TAB_ID, onRemoved cleanup, per-tab icon)
-- [ ] 04-02-PLAN.md — Content script per-tab writes + popup per-tab reads/sync + UAT
+- [x] 04-01-PLAN.md — Shared types + storage helpers + background refactor (GET_TAB_ID, onRemoved cleanup, per-tab icon)
+- [x] 04-02-PLAN.md — Content script per-tab writes + popup per-tab reads/sync + UAT
 
 ### Phase 5: Keyboard Shortcut
 **Goal**: User can toggle sending on the active tab without opening the popup
@@ -93,7 +93,10 @@ Plans:
 **Success Criteria** (what must be TRUE):
   1. Pressing the configured shortcut on a YouTube Live tab toggles sending on/off
   2. Shortcut works when popup is closed (loop starts or stops with no popup open)
-**Plans**: TBD
+**Plans**: 1 plan
+
+Plans:
+- [ ] 05-01-PLAN.md — Shortcut hint in ControlView (chrome.commands.getAll, platform-formatted label)
 
 ## Progress
 
@@ -106,4 +109,4 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 | 2. Storage + Send Engine | 2/2 | Complete | 2026-03-16 |
 | 3. Popup UI + Controls | 3/3 | Complete | 2026-03-17 |
 | 4. Multi-Tab State + Popup Sync | 2/2 | Complete   | 2026-03-18 |
-| 5. Keyboard Shortcut | 0/? | Not started | - |
+| 5. Keyboard Shortcut | 0/1 | Not started | - |
