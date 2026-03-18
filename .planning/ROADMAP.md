@@ -2,7 +2,9 @@
 
 ## Overview
 
-Three phases deliver the full v1 product. Phase 1 proves the extension loads and the YouTube DOM can be driven — the highest-risk unknown. Phase 2 wires storage and the send engine on top of that proven foundation. Phase 3 builds the complete popup UI that users interact with. At the end of Phase 3, the product is fully functional.
+Three phases deliver the full v1.0 product. Phase 1 proves the extension loads and the YouTube DOM can be driven — the highest-risk unknown. Phase 2 wires storage and the send engine on top of that proven foundation. Phase 3 builds the complete popup UI that users interact with. At the end of Phase 3, the product is fully functional.
+
+v1.1 adds two phases: Phase 4 refactors state to be keyed by tab ID and fixes popup sync, enabling true multi-tab operation. Phase 5 adds keyboard shortcut control, completing the milestone.
 
 ## Phases
 
@@ -15,6 +17,8 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 1: Scaffold + DOM** - Working extension skeleton with proven YouTube chat interaction (completed 2026-03-14)
 - [x] **Phase 2: Storage + Send Engine** - Typed storage schema and automated send loop (completed 2026-03-16)
 - [x] **Phase 3: Popup UI + Controls** - Complete user-facing popup with list management and controls (completed 2026-03-17)
+- [ ] **Phase 4: Multi-Tab State + Popup Sync** - State keyed by tab ID; popup reads real state on open
+- [ ] **Phase 5: Keyboard Shortcut** - Start/stop via chrome.commands, works with popup closed
 
 ## Phase Details
 
@@ -66,13 +70,36 @@ Plans:
 - [x] 03-02-PLAN.md — Lists UI: ListsView, MessageRow, ListSelector (CRUD, reorder, import/export)
 - [x] 03-03-PLAN.md — Config + Controls UI: ConfigView, ControlView, App.tsx routing, manifest commands, background handler + UAT
 
+### Phase 4: Multi-Tab State + Popup Sync
+**Goal**: Each YouTube Live tab has independent state; popup always reflects real state of the active tab
+**Depends on**: Phase 3
+**Requirements**: TAB-01, TAB-02, TAB-03, TAB-04, TAB-05, SYNC-01, SYNC-02, SYNC-03
+**Success Criteria** (what must be TRUE):
+  1. Two YouTube Live tabs can run loops simultaneously with different configs without interfering
+  2. Closing a tab removes its state from storage (no stale keys accumulate)
+  3. Opening popup on a running tab shows "running"; opening on a stopped tab shows "stopped"
+  4. Popup chat status reflects the real DOM state of the active tab without requiring a manual refresh
+  5. Lists remain shared across all tabs (not duplicated per tab)
+**Plans**: TBD
+
+### Phase 5: Keyboard Shortcut
+**Goal**: User can toggle sending on the active tab without opening the popup
+**Depends on**: Phase 4
+**Requirements**: SHORT-01, SHORT-02
+**Success Criteria** (what must be TRUE):
+  1. Pressing the configured shortcut on a YouTube Live tab toggles sending on/off
+  2. Shortcut works when popup is closed (loop starts or stops with no popup open)
+**Plans**: TBD
+
 ## Progress
 
 **Execution Order:**
-Phases execute in numeric order: 1 → 2 → 3
+Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Scaffold + DOM | 3/3 | Complete   | 2026-03-14 |
+| 1. Scaffold + DOM | 3/3 | Complete | 2026-03-14 |
 | 2. Storage + Send Engine | 2/2 | Complete | 2026-03-16 |
 | 3. Popup UI + Controls | 3/3 | Complete | 2026-03-17 |
+| 4. Multi-Tab State + Popup Sync | 0/? | Not started | - |
+| 5. Keyboard Shortcut | 0/? | Not started | - |

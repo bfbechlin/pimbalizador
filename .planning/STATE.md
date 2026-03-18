@@ -2,12 +2,12 @@
 gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: State & Multi-Tab
-status: defining_requirements
+status: roadmap_ready
 stopped_at: —
 last_updated: "2026-03-17T00:00:00.000Z"
-last_activity: 2026-03-17 — Milestone v1.1 started
+last_activity: 2026-03-17 — Roadmap created for v1.1 (Phases 4-5)
 progress:
-  total_phases: 0
+  total_phases: 2
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -23,14 +23,14 @@ See: .planning/PROJECT.md (updated 2026-03-13)
 **UI Language:** PT-BR — todo texto visível ao usuário deve estar em Português (Brasil).
 
 **Core value:** Comentários chegam na live de forma automática, com timing variável e seleção configurável, sem o usuário precisar fazer nada após iniciar.
-**Current focus:** Phase 1 — Scaffold + DOM
+**Current focus:** Phase 4 — Multi-Tab State + Popup Sync
 
 ## Current Position
 
-Phase: Not started (defining requirements)
+Phase: Phase 4 — Multi-Tab State + Popup Sync
 Plan: —
-Status: Defining requirements
-Last activity: 2026-03-17 — Milestone v1.1 started
+Status: Roadmap ready, awaiting plan
+Last activity: 2026-03-17 — Roadmap created for v1.1 (Phases 4-5)
 
 Progress: [░░░░░░░░░░] 0%
 
@@ -88,6 +88,9 @@ Recent decisions affecting current work:
 - [Phase 03-popup-ui-controls]: chatStatus maps slow-mode-wait to active (chat is active but throttled)
 - [Phase 03-popup-ui-controls]: exportList returns string; Blob download in ListsView component
 - [Phase 03-popup-ui-controls]: FileReader IO in component; importList receives string only
+- [v1.1 roadmap]: State keyed by tab ID in storage (tab_state_${tabId}, tab_config_${tabId}); listas permanecem globais
+- [v1.1 roadmap]: TAB and SYNC requirements grouped in Phase 4 — tightly coupled (same storage refactor)
+- [v1.1 roadmap]: SHORT requirements isolated in Phase 5 — independent chrome.commands feature
 
 ### Pending Todos
 
@@ -107,5 +110,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-03-17T03:02:35.579Z
-Stopped at: Completed 03-02 Lists UI components
+Stopped at: Roadmap created for v1.1 milestone
 Resume file: None
