@@ -78,8 +78,8 @@
 
 ### Shortcut
 
-- [ ] **SHORT-01**: Usuário pode iniciar/parar o envio com atalho de teclado (chrome.commands)
-- [ ] **SHORT-02**: Atalho funciona com popup fechado (handler no background script)
+- [x] **SHORT-01**: Usuário pode iniciar/parar o envio com atalho de teclado (chrome.commands)
+- [x] **SHORT-02**: Atalho funciona com popup fechado (handler no background script)
 
 ## v2 Requirements
 
@@ -152,8 +152,8 @@
 | SYNC-01 | Phase 4 | Complete |
 | SYNC-02 | Phase 4 | Complete |
 | SYNC-03 | Phase 4 | Complete |
-| SHORT-01 | Phase 5 | Pending |
-| SHORT-02 | Phase 5 | Pending |
+| SHORT-01 | Phase 5 | Complete |
+| SHORT-02 | Phase 5 | Complete |
 
 **Coverage:**
 - v1.1 requirements: 10 total

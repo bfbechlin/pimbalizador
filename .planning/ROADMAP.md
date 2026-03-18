@@ -18,7 +18,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 2: Storage + Send Engine** - Typed storage schema and automated send loop (completed 2026-03-16)
 - [x] **Phase 3: Popup UI + Controls** - Complete user-facing popup with list management and controls (completed 2026-03-17)
 - [x] **Phase 4: Multi-Tab State + Popup Sync** - State keyed by tab ID; popup reads real state on open (completed 2026-03-18)
-- [ ] **Phase 5: Keyboard Shortcut** - Start/stop via chrome.commands, works with popup closed
+- [x] **Phase 5: Keyboard Shortcut** - Start/stop via chrome.commands, works with popup closed (completed 2026-03-18)
 
 ## Phase Details
 
@@ -109,4 +109,4 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 | 2. Storage + Send Engine | 2/2 | Complete | 2026-03-16 |
 | 3. Popup UI + Controls | 3/3 | Complete | 2026-03-17 |
 | 4. Multi-Tab State + Popup Sync | 2/2 | Complete   | 2026-03-18 |
-| 5. Keyboard Shortcut | 0/1 | Not started | - |
+| 5. Keyboard Shortcut | 1/1 | Complete   | 2026-03-18 |
