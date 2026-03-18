@@ -4,6 +4,14 @@ import { getTabStorageKey, removeTabStorageKeys } from '../shared/storage';
 
 const tabStatus = new Map<number, string>();
 const iconCache = new Map<string, ImageData>();
+let lastActiveTabId: number | null = null;
+
+chrome.tabs.onActivated.addListener((info) => {
+  lastActiveTabId = info.tabId;
+});
+chrome.tabs.onRemoved.addListener((tabId) => {
+  if (lastActiveTabId === tabId) lastActiveTabId = null;
+});
 
 async function loadIcon(name: string): Promise<ImageData> {
   if (iconCache.has(name)) return iconCache.get(name)!;
@@ -64,12 +72,8 @@ chrome.tabs.onUpdated.addListener((tabId, info) => {
 
 chrome.commands.onCommand.addListener(async (command) => {
   if (command !== 'toggle-sending') return;
-  const windows = await chrome.windows.getAll({ windowTypes: ['normal'] });
-  const focusedWindow = windows.find((w) => w.focused) ?? windows[0];
-  if (!focusedWindow?.id) return;
-  const [tab] = await chrome.tabs.query({ active: true, windowId: focusedWindow.id });
-  if (!tab?.id) return;
-  const tabId = tab.id;
+  const tabId = lastActiveTabId;
+  if (!tabId) return;
 
   const stateKey = tabStateKey(tabId);
   const configKey = tabConfigKey(tabId);
