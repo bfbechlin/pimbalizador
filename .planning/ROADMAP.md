@@ -101,7 +101,7 @@ Plans:
 ## Progress
 
 **Execution Order:**
-Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
+Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
@@ -110,3 +110,19 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 | 3. Popup UI + Controls | 3/3 | Complete | 2026-03-17 |
 | 4. Multi-Tab State + Popup Sync | 2/2 | Complete   | 2026-03-18 |
 | 5. Keyboard Shortcut | 1/1 | Complete   | 2026-03-18 |
+
+### Phase 6: Visual Refactor
+
+**Goal:** Apply new color palette + runtime favicon badge compositing for a cohesive visual identity
+**Requirements**: VIS-01, VIS-02, VIS-03
+**Depends on:** Phase 5
+**Success Criteria** (what must be TRUE):
+  1. All popup components use secondary/tertiary/highlight palette instead of blue-*
+  2. Favicon shows colored dot badge (yellow=running, green=ready, red=error) via OffscreenCanvas
+  3. Non-YouTube tabs show plain icon with no badge
+  4. Only icon.ico and icon.png remain in public/icons/
+**Plans:** 2 plans
+
+Plans:
+- [ ] 06-01-PLAN.md — Tailwind v4 @theme palette + popup component color refactor
+- [ ] 06-02-PLAN.md — OffscreenCanvas favicon badge compositing + manifest + icon cleanup
