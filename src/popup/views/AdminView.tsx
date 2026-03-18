@@ -5,19 +5,34 @@ const debugEnabled = signal(false);
 
 export function AdminView() {
   async function handleReset() {
-    await chrome.storage.local.clear();
-    await loadFromStorage();
+    if (confirm('Resetar dados: Isso apagará todas as listas e configurações. Confirmar?')) {
+      await chrome.storage.local.clear();
+      await loadFromStorage();
+    }
   }
 
   return (
-    <div class="flex flex-col gap-3 p-3">
+    <div class="flex flex-col gap-4 p-4">
+      <p class="text-[10px] font-semibold uppercase tracking-wider text-gray-400">ADMINISTRAÇÃO</p>
+
+      <div class="flex flex-col gap-2">
+        <div class="flex justify-between text-sm">
+          <span class="text-gray-400">Versão</span>
+          <span class="text-gray-200">{chrome.runtime.getManifest().version}</span>
+        </div>
+        <div class="flex justify-between text-sm">
+          <span class="text-gray-400">Descrição</span>
+          <span class="text-gray-200 text-right max-w-[200px]">{chrome.runtime.getManifest().description || 'Pimbalizador'}</span>
+        </div>
+      </div>
+
       <div class="flex items-center justify-between">
-        <span class="text-sm font-medium text-gray-700">Modo debug</span>
+        <span class="text-sm text-gray-300">Modo debug</span>
         <button
           type="button"
           onClick={() => { debugEnabled.value = !debugEnabled.value; }}
           class={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${
-            debugEnabled.value ? 'bg-secondary' : 'bg-gray-300'
+            debugEnabled.value ? 'bg-secondary' : 'bg-zinc-600'
           }`}
         >
           <span
@@ -31,16 +46,18 @@ export function AdminView() {
         <p class="text-xs text-secondary">Debug ativo — verifique o console</p>
       )}
 
-      <hr class="border-gray-200" />
+      <hr class="border-zinc-700" />
 
-      <button
-        type="button"
-        onClick={handleReset}
-        class="w-full px-3 py-2 bg-red-600 text-white text-sm rounded hover:bg-red-700"
-      >
-        Resetar memória
-      </button>
-      <p class="text-xs text-gray-400">Apaga todos os dados salvos e reinicia o estado.</p>
+      <div class="flex flex-col gap-2">
+        <button
+          type="button"
+          onClick={handleReset}
+          class="w-full px-3 py-2 bg-red-600 text-white text-sm font-semibold rounded hover:bg-red-700"
+        >
+          Resetar dados
+        </button>
+        <p class="text-xs text-gray-500">Apaga todos os dados salvos e reinicia o estado.</p>
+      </div>
     </div>
   );
 }

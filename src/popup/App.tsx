@@ -5,7 +5,7 @@ import { ControlView } from './views/ControlView';
 import { MensagensView } from './views/MensagensView';
 import { AdminView } from './views/AdminView';
 
-type View = 'controle' | 'listas' | 'admin';
+type View = 'controle' | 'mensagens' | 'admin';
 
 const activeView = signal<View>('controle');
 const showSaved = signal(false);
@@ -29,19 +29,11 @@ effect(() => {
 });
 
 function SaveStatus() {
-  if (isSaving.value) return <span class="text-xs text-gray-400">Salvando...</span>;
-  if (isDirty.value) {
-    return (
-      <span class="flex items-center gap-1 text-xs text-amber-600">
-        <span class="inline-block w-1.5 h-1.5 rounded-full bg-amber-500" />
-        Não salvo
-      </span>
-    );
-  }
+  if (isSaving.value) return <span class="text-xs text-gray-500">Salvando...</span>;
   if (showSaved.value) {
     return (
-      <span class="flex items-center gap-1 text-xs text-green-600">
-        <span class="inline-block w-1.5 h-1.5 rounded-full bg-green-500" />
+      <span class="flex items-center gap-1 text-xs text-green-400">
+        <span class="inline-block w-1.5 h-1.5 rounded-full bg-green-400" />
         Salvo
       </span>
     );
@@ -71,13 +63,13 @@ function PasswordGate() {
 
   return (
     <div class="flex flex-col gap-2 p-3">
-      <p class="text-xs text-gray-500">Senha para acessar Admin:</p>
+      <p class="text-xs text-gray-400">Senha para acessar Admin:</p>
       <div class="flex gap-2">
         <input
           ref={inputRef}
           type="password"
           value={passwordDraft.value}
-          class="flex-1 border rounded px-2 py-1 text-sm"
+          class="flex-1 bg-zinc-700 border border-zinc-600 text-gray-200 rounded px-2 py-1 text-sm outline-none focus:border-secondary"
           onInput={(e) => { passwordDraft.value = (e.target as HTMLInputElement).value; passwordError.value = false; }}
           onKeyDown={(e) => { if (e.key === 'Enter') submit(); if (e.key === 'Escape') { showPasswordInput.value = false; passwordDraft.value = ''; passwordError.value = false; } }}
         />
@@ -113,8 +105,8 @@ export function App() {
       onClick={onClick ?? (() => { activeView.value = view; showPasswordInput.value = false; })}
       class={
         activeView.value === view
-          ? 'px-3 py-2 border-b-2 border-secondary text-secondary'
-          : 'px-3 py-2 text-gray-600 hover:text-secondary'
+          ? 'px-3 py-2 text-[11px] font-semibold uppercase tracking-wide border-b-2 border-secondary text-secondary'
+          : 'px-3 py-2 text-[11px] font-semibold uppercase tracking-wide text-gray-500 hover:text-gray-300'
       }
     >
       {label}
@@ -122,10 +114,10 @@ export function App() {
   );
 
   return (
-    <div class="min-w-[360px] font-sans text-sm">
-      <nav class="flex items-center border-b px-1">
+    <div class="min-w-[380px] bg-zinc-900 text-gray-100 font-sans text-sm">
+      <nav class="flex items-center border-b border-zinc-700 px-1 bg-zinc-900">
         {tabBtn('controle', 'Controle')}
-        {tabBtn('listas', 'Listas')}
+        {tabBtn('mensagens', 'Mensagens')}
         {tabBtn('admin', 'Admin', handleAdminClick)}
         <div class="ml-auto pr-2">
           <SaveStatus />
@@ -134,7 +126,7 @@ export function App() {
 
       {showPasswordInput.value && <PasswordGate />}
       {!showPasswordInput.value && activeView.value === 'controle' && <ControlView />}
-      {!showPasswordInput.value && activeView.value === 'listas' && <MensagensView />}
+      {!showPasswordInput.value && activeView.value === 'mensagens' && <MensagensView />}
       {!showPasswordInput.value && activeView.value === 'admin' && adminAuthed.value && <AdminView />}
     </div>
   );
