@@ -81,6 +81,12 @@
 - [x] **SHORT-01**: Usuário pode iniciar/parar o envio com atalho de teclado (chrome.commands)
 - [x] **SHORT-02**: Atalho funciona com popup fechado (handler no background script)
 
+### Visual Identity
+
+- [x] **VIS-01**: Popup usa paleta de cores definida via Tailwind v4 `@theme` (secondary `#5cbcae`, tertiary `#eb894f`, highlight, text-highlight)
+- [x] **VIS-02**: Nenhuma referência a classes `blue-*` do Tailwind permanece nos componentes do popup
+- [x] **VIS-03**: Ícone da extensão usa um único `icon.ico` como base; badge colorido (dot) é composto em runtime via OffscreenCanvas com cores por status (amarelo=rodando, verde=pronto, vermelho=erro; sem dot em tabs não-YouTube)
+
 ## v2 Requirements
 
 ### Automação avançada
@@ -154,10 +160,13 @@
 | SYNC-03 | Phase 4 | Complete |
 | SHORT-01 | Phase 5 | Complete |
 | SHORT-02 | Phase 5 | Complete |
+| VIS-01 | Phase 6 | Complete |
+| VIS-02 | Phase 6 | Complete |
+| VIS-03 | Phase 6 | Complete |
 
 **Coverage:**
-- v1.1 requirements: 10 total
-- Mapped to phases: 10
+- v1.1 requirements: 13 total
+- Mapped to phases: 13
 - Unmapped: 0 ✓
 
 ---
