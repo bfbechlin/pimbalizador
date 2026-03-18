@@ -84,7 +84,7 @@ function PasswordGate() {
         <button
           type="button"
           onClick={submit}
-          class="px-3 py-1 text-sm bg-blue-600 text-white rounded hover:bg-blue-700"
+          class="px-3 py-1 text-sm bg-secondary text-white rounded hover:bg-secondary/90"
         >
           OK
         </button>
@@ -113,8 +113,8 @@ export function App() {
       onClick={onClick ?? (() => { activeView.value = view; showPasswordInput.value = false; })}
       class={
         activeView.value === view
-          ? 'px-3 py-2 border-b-2 border-blue-600 text-blue-600'
-          : 'px-3 py-2 text-gray-600'
+          ? 'px-3 py-2 border-b-2 border-secondary text-secondary'
+          : 'px-3 py-2 text-gray-600 hover:text-secondary'
       }
     >
       {label}

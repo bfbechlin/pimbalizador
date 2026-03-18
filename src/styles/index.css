@@ -1,1 +1,8 @@
 @import "tailwindcss";
+
+@theme {
+  --color-secondary: #5cbcae;
+  --color-tertiary: #eb894f;
+  --color-highlight: rgba(92, 188, 174, 0.15);
+  --color-text-highlight: #eb894f44;
+}
