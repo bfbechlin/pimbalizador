@@ -139,7 +139,7 @@ Plans:
   4. AdminView shows app info from manifest, debug toggle, reset with confirmation
   5. Badge icon uses #5cbcae for running (no yellow), gray for stopped, red for error
   6. No dead code: ConfigView.tsx, ListSelector.tsx, ListsView.tsx deleted
-**Plans:** 3 plans
+**Plans:** 1/3 plans executed
 
 Plans:
 - [ ] 07-01-PLAN.md — ControlView rewrite + StepperInput, ModeDropdown, StatusAvatar components + delete ConfigView
