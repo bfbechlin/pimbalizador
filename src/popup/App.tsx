@@ -2,7 +2,7 @@ import { signal, effect } from '@preact/signals';
 import { useEffect, useRef } from 'preact/hooks';
 import { loadFromStorage, isDirty, isSaving } from './state';
 import { ControlView } from './views/ControlView';
-import { ListsView } from './views/ListsView';
+import { MensagensView } from './views/MensagensView';
 import { AdminView } from './views/AdminView';
 
 type View = 'controle' | 'listas' | 'admin';
@@ -134,7 +134,7 @@ export function App() {
 
       {showPasswordInput.value && <PasswordGate />}
       {!showPasswordInput.value && activeView.value === 'controle' && <ControlView />}
-      {!showPasswordInput.value && activeView.value === 'listas' && <ListsView />}
+      {!showPasswordInput.value && activeView.value === 'listas' && <MensagensView />}
       {!showPasswordInput.value && activeView.value === 'admin' && adminAuthed.value && <AdminView />}
     </div>
   );
