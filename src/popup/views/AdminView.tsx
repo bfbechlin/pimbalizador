@@ -17,7 +17,7 @@ export function AdminView() {
           type="button"
           onClick={() => { debugEnabled.value = !debugEnabled.value; }}
           class={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${
-            debugEnabled.value ? 'bg-blue-600' : 'bg-gray-300'
+            debugEnabled.value ? 'bg-secondary' : 'bg-gray-300'
           }`}
         >
           <span
@@ -28,7 +28,7 @@ export function AdminView() {
         </button>
       </div>
       {debugEnabled.value && (
-        <p class="text-xs text-blue-600">Debug ativo — verifique o console</p>
+        <p class="text-xs text-secondary">Debug ativo — verifique o console</p>
       )}
 
       <hr class="border-gray-200" />

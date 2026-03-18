@@ -88,7 +88,7 @@ export function ConfigView() {
                 key={l.id}
                 class={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs cursor-pointer select-none border ${
                   selected
-                    ? 'bg-blue-100 border-blue-400 text-blue-800'
+                    ? 'bg-highlight border-secondary text-secondary'
                     : 'bg-gray-100 border-gray-300 text-gray-700 hover:bg-gray-200'
                 } ${disabled ? 'opacity-50 pointer-events-none' : ''}`}
                 onClick={() => {
@@ -102,7 +102,7 @@ export function ConfigView() {
                 {l.name}
                 {selected && (
                   <button
-                    class="ml-0.5 text-blue-500 hover:text-blue-800 leading-none"
+                    class="ml-0.5 text-secondary hover:text-secondary/70 leading-none"
                     onClick={(e) => {
                       e.stopPropagation();
                       if (disabled) return;

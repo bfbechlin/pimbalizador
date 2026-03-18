@@ -53,13 +53,13 @@ export function ListsView() {
         return (
           <div key={list.id} class="border rounded overflow-hidden">
             <div
-              class={`flex items-center gap-1 px-2 py-1.5 cursor-pointer select-none ${isActive ? 'bg-blue-50' : 'bg-gray-50 hover:bg-gray-100'}`}
+              class={`flex items-center gap-1 px-2 py-1.5 cursor-pointer select-none ${isActive ? 'bg-highlight' : 'bg-gray-50 hover:bg-gray-100'}`}
               onClick={() => handleHeaderClick(list.id)}
             >
               <span class="text-gray-400 text-xs w-3">{expanded ? '▼' : '▶'}</span>
               {renamingId.value === list.id ? (
                 <input
-                  class="flex-1 text-sm border border-blue-400 rounded px-1 outline-none"
+                  class="flex-1 text-sm border border-secondary rounded px-1 outline-none"
                   value={renameValue.value}
                   onInput={(e) => (renameValue.value = (e.target as HTMLInputElement).value)}
                   onKeyDown={(e) => {
@@ -78,7 +78,7 @@ export function ListsView() {
                   {list.name}
                 </span>
               )}
-              {isActive && <span class="inline-block w-1.5 h-1.5 rounded-full bg-blue-500" title="Lista ativa" />}
+              {isActive && <span class="inline-block w-1.5 h-1.5 rounded-full bg-secondary" title="Lista ativa" />}
               {allLists.length > 1 && (
                 <button
                   class="text-gray-300 hover:text-red-500 text-sm ml-1"
@@ -111,7 +111,7 @@ export function ListsView() {
       {showNewInput.value ? (
         <div class="flex items-center gap-1 px-1">
           <input
-            class="flex-1 text-sm border border-blue-400 rounded px-2 py-1 outline-none"
+            class="flex-1 text-sm border border-secondary rounded px-2 py-1 outline-none"
             placeholder="Nome da lista"
             value={newListName.value}
             onInput={(e) => (newListName.value = (e.target as HTMLInputElement).value)}
@@ -121,12 +121,12 @@ export function ListsView() {
             }}
             autoFocus
           />
-          <button class="text-xs text-blue-600 hover:underline" onClick={submitNew}>Adicionar</button>
+          <button class="text-xs text-secondary hover:underline" onClick={submitNew}>Adicionar</button>
           <button class="text-xs text-gray-400 hover:text-gray-600" onClick={() => { showNewInput.value = false; newListName.value = ''; }}>✕</button>
         </div>
       ) : (
         <button
-          class="text-sm text-blue-600 hover:underline px-1 py-0.5 text-left"
+          class="text-sm text-secondary hover:underline px-1 py-0.5 text-left"
           onClick={() => (showNewInput.value = true)}
         >+ Nova lista</button>
       )}
@@ -153,7 +153,7 @@ function AddMessageRow({ listId }: { listId: string }) {
         onInput={(e) => setText((e.target as HTMLInputElement).value)}
         onKeyDown={(e) => e.key === 'Enter' && handleAdd()}
       />
-      <button class="px-2 py-1 text-sm bg-blue-600 text-white rounded hover:bg-blue-700" onClick={handleAdd}>
+      <button class="px-2 py-1 text-sm bg-secondary text-white rounded hover:bg-secondary/90" onClick={handleAdd}>
         Adicionar
       </button>
     </div>

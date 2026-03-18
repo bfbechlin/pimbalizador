@@ -81,7 +81,7 @@ export function ControlView() {
     <div class="flex flex-col gap-3 p-3">
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
-          <span class={running ? 'inline-block w-2 h-2 rounded-full bg-green-500' : 'inline-block w-2 h-2 rounded-full bg-gray-400'} />
+          <span class={running ? 'inline-block w-2 h-2 rounded-full bg-secondary' : 'inline-block w-2 h-2 rounded-full bg-gray-400'} />
           <span class="text-sm font-medium">{running ? 'Rodando' : 'Parado'}</span>
         </div>
         <div class="text-xs text-gray-500">
@@ -90,7 +90,7 @@ export function ControlView() {
       </div>
 
       {running ? (
-        <div class="flex flex-col gap-1 text-xs text-gray-600 bg-gray-50 rounded p-2">
+        <div class="flex flex-col gap-1 text-xs text-gray-600 bg-highlight rounded p-2">
           <div>
             <span class="text-gray-400">Lista: </span>
             <span class="font-medium">{activeListsVal.map(l => l.name).join(', ') || '—'}</span>
@@ -124,8 +124,8 @@ export function ControlView() {
         title={!hasActiveLists ? 'Selecione uma lista ativa' : undefined}
         class={
           running
-            ? 'w-full px-3 py-2 bg-red-600 text-white rounded hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed'
-            : 'w-full px-3 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed'
+            ? 'w-full px-3 py-2 bg-tertiary text-white rounded hover:bg-tertiary/90 disabled:opacity-50 disabled:cursor-not-allowed'
+            : 'w-full px-3 py-2 bg-secondary text-white rounded hover:bg-secondary/90 disabled:opacity-50 disabled:cursor-not-allowed'
         }
       >
         {running ? 'Parar' : 'Iniciar'}

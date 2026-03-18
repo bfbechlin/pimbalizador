@@ -34,7 +34,7 @@ export function ListSelector() {
         <div key={list.id} class="flex items-center">
           {renamingId.value === list.id ? (
             <input
-              class="px-2 py-1 text-sm border border-blue-400 rounded w-24 outline-none"
+              class="px-2 py-1 text-sm border border-secondary rounded w-24 outline-none"
               value={renameValue.value}
               onInput={(e) => (renameValue.value = (e.target as HTMLInputElement).value)}
               onKeyDown={(e) => {
@@ -47,7 +47,7 @@ export function ListSelector() {
           ) : (
             <button
               class={`px-2 py-1 text-sm rounded-t border-b-2 ${
-                activeIds.includes(list.id) ? 'border-blue-500 font-medium' : 'border-transparent'
+                activeIds.includes(list.id) ? 'border-secondary font-medium' : 'border-transparent'
               }`}
               onClick={() => setConfig({ activeListIds: activeIds.includes(list.id) ? activeIds.filter((id) => id !== list.id) : [...activeIds, list.id] })}
               onDblClick={() => startRename(list.id, list.name)}
@@ -70,7 +70,7 @@ export function ListSelector() {
       {showNewInput.value ? (
         <div class="flex items-center gap-1">
           <input
-            class="px-2 py-1 text-sm border border-blue-400 rounded w-24 outline-none"
+            class="px-2 py-1 text-sm border border-secondary rounded w-24 outline-none"
             placeholder="Nome da lista"
             value={newListName.value}
             onInput={(e) => (newListName.value = (e.target as HTMLInputElement).value)}
@@ -80,12 +80,12 @@ export function ListSelector() {
             }}
             autoFocus
           />
-          <button class="text-xs text-blue-600 hover:underline" onClick={submitNew}>Adicionar</button>
+          <button class="text-xs text-secondary hover:underline" onClick={submitNew}>Adicionar</button>
           <button class="text-xs text-gray-400 hover:text-gray-600" onClick={() => { showNewInput.value = false; newListName.value = ''; }}>✕</button>
         </div>
       ) : (
         <button
-          class="px-2 py-1 text-sm text-blue-600 hover:underline"
+          class="px-2 py-1 text-sm text-secondary hover:underline"
           onClick={() => (showNewInput.value = true)}
         >
           + Nova lista
