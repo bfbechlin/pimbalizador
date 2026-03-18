@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { getStorageKey, setStorageKey } from './storage';
+import { getStorageKey, setStorageKey, getTabStorageKey, setTabStorageKey, removeTabStorageKeys } from './storage';
 
 describe('storage wrapper', () => {
   beforeEach(() => {
@@ -8,6 +8,7 @@ describe('storage wrapper', () => {
         local: {
           get: vi.fn(),
           set: vi.fn(),
+          remove: vi.fn(),
           onChanged: { addListener: vi.fn() },
         },
       },
@@ -24,20 +25,12 @@ describe('storage wrapper', () => {
     expect(result).toEqual(mockLists);
   });
 
-  it('getStorageKey runState resolves undefined when key absent', async () => {
+  it('getStorageKey debug resolves undefined when key absent', async () => {
     vi.mocked(chrome.storage.local.get).mockImplementation((_key, cb) => {
       cb?.({});
     });
-    const result = await getStorageKey('runState');
+    const result = await getStorageKey('debug');
     expect(result).toBeUndefined();
-  });
-
-  it('setStorageKey runState calls chrome.storage.local.set with { runState: running }', async () => {
-    vi.mocked(chrome.storage.local.set).mockImplementation((_obj, cb) => {
-      cb?.();
-    });
-    await setStorageKey('runState', 'running');
-    expect(chrome.storage.local.set).toHaveBeenCalledWith({ runState: 'running' }, expect.any(Function));
   });
 
   it('setStorageKey lists calls chrome.storage.local.set with correct key', async () => {
@@ -49,12 +42,44 @@ describe('storage wrapper', () => {
     expect(chrome.storage.local.set).toHaveBeenCalledWith({ lists }, expect.any(Function));
   });
 
-  it('setStorageKey config calls chrome.storage.local.set with { config }', async () => {
-    const config = { msgsPerMin: 10, variancePct: 20, mode: 'random' as const, activeListIds: ['abc'] };
-    vi.mocked(chrome.storage.local.set).mockImplementation((_obj, cb) => {
-      cb?.();
+  describe('getTabStorageKey', () => {
+    it('resolves with value', async () => {
+      vi.mocked(chrome.storage.local.get).mockImplementation((_key, cb) => {
+        cb?.({ tab_state_42: 'running' });
+      });
+      const result = await getTabStorageKey<string>('tab_state_42');
+      expect(result).toBe('running');
     });
-    await setStorageKey('config', config);
-    expect(chrome.storage.local.set).toHaveBeenCalledWith({ config }, expect.any(Function));
+
+    it('resolves undefined when key absent', async () => {
+      vi.mocked(chrome.storage.local.get).mockImplementation((_key, cb) => {
+        cb?.({});
+      });
+      const result = await getTabStorageKey<string>('tab_state_42');
+      expect(result).toBeUndefined();
+    });
+  });
+
+  describe('setTabStorageKey', () => {
+    it('calls chrome.storage.local.set with dynamic key', async () => {
+      vi.mocked(chrome.storage.local.set).mockImplementation((_obj, cb) => {
+        cb?.();
+      });
+      await setTabStorageKey('tab_state_42', 'running');
+      expect(chrome.storage.local.set).toHaveBeenCalledWith({ tab_state_42: 'running' }, expect.any(Function));
+    });
+  });
+
+  describe('removeTabStorageKeys', () => {
+    it('calls chrome.storage.local.remove with key array', async () => {
+      vi.mocked(chrome.storage.local.remove).mockImplementation((_keys, cb) => {
+        cb?.();
+      });
+      await removeTabStorageKeys(['tab_state_42', 'tab_config_42', 'tab_chat_42']);
+      expect(chrome.storage.local.remove).toHaveBeenCalledWith(
+        ['tab_state_42', 'tab_config_42', 'tab_chat_42'],
+        expect.any(Function)
+      );
+    });
   });
 });

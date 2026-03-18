@@ -23,3 +23,30 @@ export function setStorageKey<K extends keyof StorageSchema>(key: K, value: Stor
     });
   });
 }
+
+export function getTabStorageKey<V>(key: string): Promise<V | undefined> {
+  return new Promise((resolve, reject) => {
+    chrome.storage.local.get(key, (result) => {
+      if (chrome.runtime.lastError) { reject(chrome.runtime.lastError); return; }
+      resolve(result[key] as V | undefined);
+    });
+  });
+}
+
+export function setTabStorageKey(key: string, value: unknown): Promise<void> {
+  return new Promise((resolve, reject) => {
+    chrome.storage.local.set({ [key]: value }, () => {
+      if (chrome.runtime.lastError) { reject(chrome.runtime.lastError); return; }
+      resolve();
+    });
+  });
+}
+
+export function removeTabStorageKeys(keys: string[]): Promise<void> {
+  return new Promise((resolve, reject) => {
+    chrome.storage.local.remove(keys, () => {
+      if (chrome.runtime.lastError) { reject(chrome.runtime.lastError); return; }
+      resolve();
+    });
+  });
+}
