@@ -101,7 +101,7 @@ Plans:
 ## Progress
 
 **Execution Order:**
-Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
+Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
@@ -126,3 +126,22 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 Plans:
 - [ ] 06-01-PLAN.md — Tailwind v4 @theme palette + popup component color refactor
 - [ ] 06-02-PLAN.md — OffscreenCanvas favicon badge compositing + manifest + icon cleanup
+
+### Phase 7: UI Redesign
+
+**Goal:** Complete visual overhaul of all popup tabs to match mockup — dark theme, status avatar, stepper inputs, custom dropdown, collapsible lists, export/import, badge color update
+**Requirements**: UI-01, UI-02, UI-03, UI-04, UI-05, UI-06
+**Depends on:** Phase 6
+**Success Criteria** (what must be TRUE):
+  1. ControlView matches mockup: status avatar, stepper inputs, custom mode dropdown, full-width CTA
+  2. MensagensView has collapsible lists, export/import JSON, dark theme
+  3. Popup uses dark zinc-900 background with updated tab nav
+  4. AdminView shows app info from manifest, debug toggle, reset with confirmation
+  5. Badge icon uses #5cbcae for running (no yellow), gray for stopped, red for error
+  6. No dead code: ConfigView.tsx, ListSelector.tsx, ListsView.tsx deleted
+**Plans:** 3 plans
+
+Plans:
+- [ ] 07-01-PLAN.md — ControlView rewrite + StepperInput, ModeDropdown, StatusAvatar components + delete ConfigView
+- [ ] 07-02-PLAN.md — MensagensView (rename ListsView) + MessageRow dark theme + export/import JSON
+- [ ] 07-03-PLAN.md — App.tsx dark theme + tab rename + AdminView refresh + badge colors + dead code cleanup
