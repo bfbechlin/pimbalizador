@@ -19,36 +19,31 @@ export function MessageRow({ listId, item, isFirst, isLast }: Props) {
   }
 
   return (
-    <div class="flex gap-1 items-center">
+    <div class="flex items-center gap-2 px-1 py-0.5">
+      <span class="text-gray-600 cursor-default select-none">≡</span>
       <input
-        class="flex-1 border rounded px-1 py-0.5 text-sm"
+        class="flex-1 bg-transparent border-0 border-b border-zinc-700 text-sm text-gray-200 px-1 py-0.5 outline-none focus:border-secondary"
         value={text}
         onInput={(e) => setText((e.target as HTMLInputElement).value)}
         onBlur={handleBlur}
       />
       <button
-        class={`px-1 ${isFirst ? 'opacity-40 cursor-not-allowed' : ''}`}
-        onClick={() => !isFirst && moveMessage(listId, item.id, 'up')}
+        class="text-gray-500 hover:text-gray-300 text-xs disabled:opacity-30"
+        aria-label="Mover para cima"
         disabled={isFirst}
-        title="Mover para cima"
-      >
-        ▲
-      </button>
+        onClick={() => !isFirst && moveMessage(listId, item.id, 'up')}
+      >↑</button>
       <button
-        class={`px-1 ${isLast ? 'opacity-40 cursor-not-allowed' : ''}`}
-        onClick={() => !isLast && moveMessage(listId, item.id, 'down')}
+        class="text-gray-500 hover:text-gray-300 text-xs disabled:opacity-30"
+        aria-label="Mover para baixo"
         disabled={isLast}
-        title="Mover para baixo"
-      >
-        ▼
-      </button>
+        onClick={() => !isLast && moveMessage(listId, item.id, 'down')}
+      >↓</button>
       <button
-        class="px-1 text-red-500"
+        class="text-gray-500 hover:text-red-400 text-sm"
+        aria-label="Remover mensagem"
         onClick={() => removeMessage(listId, item.id)}
-        title="Excluir"
-      >
-        ×
-      </button>
+      >🗑</button>
     </div>
   );
 }
