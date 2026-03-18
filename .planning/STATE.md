@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: Roadmap ready, awaiting plan
-stopped_at: Completed 07-ui-redesign-02-PLAN.md
-last_updated: "2026-03-18T21:33:10.768Z"
+stopped_at: Completed 07-ui-redesign-03-PLAN.md
+last_updated: "2026-03-18T22:09:27.719Z"
 last_activity: 2026-03-17 — Roadmap created for v1.1 (Phases 4-5)
 progress:
   total_phases: 7
-  completed_phases: 6
+  completed_phases: 7
   total_plans: 16
-  completed_plans: 14
+  completed_plans: 16
   percent: 0
 ---
 
@@ -67,6 +67,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 06-visual-refactor P02 | 8 | 1 tasks | 14 files |
 | Phase 06-visual-refactor P01 | 10 | 2 tasks | 7 files |
 | Phase 07-ui-redesign P02 | 525563 | 2 tasks | 4 files |
+| Phase 07-ui-redesign P03 | 7 | 2 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -113,6 +114,7 @@ Recent decisions affecting current work:
 - [Phase 06-visual-refactor]: Tailwind v4 @theme in index.css for color tokens — secondary=#5cbcae, tertiary=#eb894f
 - [Phase 07-ui-redesign]: MensagensView collapses/expands only — active list selection stays in ControlView chips
 - [Phase 07-ui-redesign]: Import sets lists.value directly with regenerated UUIDs
+- [Phase 07-ui-redesign]: SaveStatus in nav shows only Salvo flash; NÃO SALVO badge lives in MensagensView per CONTEXT
 
 ### Roadmap Evolution
 
@@ -136,6 +138,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-18T21:33:10.766Z
-Stopped at: Completed 07-ui-redesign-02-PLAN.md
+Last session: 2026-03-18T22:09:27.717Z
+Stopped at: Completed 07-ui-redesign-03-PLAN.md
 Resume file: None
