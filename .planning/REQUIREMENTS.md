@@ -3,7 +3,7 @@
 **Defined:** 2026-03-13
 **Core Value:** Comentários chegam na live de forma automática, com timing variável e seleção configurável, sem o usuário precisar fazer nada após iniciar.
 
-## v1 Requirements
+## v1 Requirements (v1.0 — Concluído)
 
 ### Scaffold
 
@@ -55,11 +55,31 @@
 
 - [x] **CTRL-01**: Usuário pode iniciar o envio automático pelo popup
 - [x] **CTRL-02**: Usuário pode parar o envio automático pelo popup
-- [ ] **CTRL-03**: Popup exibe status atual (rodando / parado)
-- [ ] **CTRL-04**: Popup exibe status de conexão com o chat (encontrado / não encontrado)
-- [ ] **CTRL-05**: Popup exibe preview da próxima mensagem a ser enviada
+- [x] **CTRL-03**: Popup exibe status atual (rodando / parado)
+- [x] **CTRL-04**: Popup exibe status de conexão com o chat (encontrado / não encontrado)
+- [x] **CTRL-05**: Popup exibe preview da próxima mensagem a ser enviada
 - [x] **CTRL-06**: Popup exibe aviso quando taxa de envio está acima do limiar seguro
-- [ ] **CTRL-07**: Usuário pode iniciar/parar com atalho de teclado (chrome.commands)
+
+## v1.1 Requirements — State & Multi-Tab
+
+### Multi-Tab
+
+- [ ] **TAB-01**: Content script armazena estado de execução por tab ID no storage (`tab_state_${tabId}`)
+- [ ] **TAB-02**: Config (msgs/min, variância, modo, lista ativa) é armazenada por tab ID no storage (`tab_config_${tabId}`)
+- [ ] **TAB-03**: Múltiplas tabs do YouTube Live podem rodar loops independentes simultaneamente sem conflito
+- [ ] **TAB-04**: Background script limpa estado do storage quando uma tab é fechada (chrome.tabs.onRemoved)
+- [ ] **TAB-05**: Listas de mensagens permanecem globais (não vinculadas a tab ID)
+
+### Popup Sync
+
+- [ ] **SYNC-01**: Popup lê estado rodando/parado do storage ao abrir, mostrando estado real da tab ativa
+- [ ] **SYNC-02**: Popup lê status do chat (encontrado/não encontrado) do storage ao abrir
+- [ ] **SYNC-03**: Popup escuta chrome.storage.onChanged para atualizar UI em tempo real enquanto aberto
+
+### Shortcut
+
+- [ ] **SHORT-01**: Usuário pode iniciar/parar o envio com atalho de teclado (chrome.commands)
+- [ ] **SHORT-02**: Atalho funciona com popup fechado (handler no background script)
 
 ## v2 Requirements
 
@@ -84,6 +104,7 @@
 | Loop no service worker | MV3 termina após ~30s — seria silencioso e quebraria tudo |
 | Múltiplas listas ativas simultâneas | UX ambíguo sem benefício claro |
 | Drag-and-drop para reordenar | Complexidade alta; up/down suficiente para v1 |
+| Popup listando todas as tabs ativas | UX desnecessariamente complexa; tab ativa é suficiente |
 
 ## Traceability
 
@@ -119,17 +140,26 @@
 | CONF-03 | Phase 3 | Complete |
 | CONF-04 | Phase 3 | Complete |
 | CONF-05 | Phase 3 | Complete |
-| CTRL-03 | Phase 3 | Pending |
-| CTRL-04 | Phase 3 | Pending |
-| CTRL-05 | Phase 3 | Pending |
+| CTRL-03 | Phase 3 | Complete |
+| CTRL-04 | Phase 3 | Complete |
+| CTRL-05 | Phase 3 | Complete |
 | CTRL-06 | Phase 3 | Complete |
-| CTRL-07 | Phase 3 | Pending |
+| TAB-01 | Phase 4 | Pending |
+| TAB-02 | Phase 4 | Pending |
+| TAB-03 | Phase 4 | Pending |
+| TAB-04 | Phase 4 | Pending |
+| TAB-05 | Phase 4 | Pending |
+| SYNC-01 | Phase 4 | Pending |
+| SYNC-02 | Phase 4 | Pending |
+| SYNC-03 | Phase 4 | Pending |
+| SHORT-01 | Phase 5 | Pending |
+| SHORT-02 | Phase 5 | Pending |
 
 **Coverage:**
-- v1 requirements: 34 total
-- Mapped to phases: 34
+- v1.1 requirements: 10 total
+- Mapped to phases: 10
 - Unmapped: 0 ✓
 
 ---
 *Requirements defined: 2026-03-13*
-*Last updated: 2026-03-13 after roadmap creation (coarse granularity: 7 research phases compressed to 3)*
+*Last updated: 2026-03-17 after v1.1 milestone definition*
