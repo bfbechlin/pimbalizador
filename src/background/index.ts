@@ -64,7 +64,10 @@ chrome.tabs.onUpdated.addListener((tabId, info) => {
 
 chrome.commands.onCommand.addListener(async (command) => {
   if (command !== 'toggle-sending') return;
-  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  const windows = await chrome.windows.getAll({ windowTypes: ['normal'] });
+  const focusedWindow = windows.find((w) => w.focused) ?? windows[0];
+  if (!focusedWindow?.id) return;
+  const [tab] = await chrome.tabs.query({ active: true, windowId: focusedWindow.id });
   if (!tab?.id) return;
   const tabId = tab.id;
 
