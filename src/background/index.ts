@@ -58,8 +58,8 @@ async function applyIcon(tabId: number, dotColor: string | null): Promise<void> 
 }
 
 function getDotColor(status: string, running: boolean): string | null {
-  if (running) return '#facc15';
-  if (status === 'active') return '#22c55e';
+  if (running) return '#5cbcae';
+  if (status === 'active') return '#9ca3af';
   return '#ef4444';
 }
 
