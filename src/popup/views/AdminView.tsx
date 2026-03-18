@@ -13,26 +13,26 @@ export function AdminView() {
 
   return (
     <div class="flex flex-col gap-4 p-4">
-      <p class="text-[10px] font-semibold uppercase tracking-wider text-gray-400">ADMINISTRAÇÃO</p>
+      <p class="text-[10px] font-semibold uppercase tracking-wider text-gray-500">ADMINISTRAÇÃO</p>
 
       <div class="flex flex-col gap-2">
         <div class="flex justify-between text-sm">
-          <span class="text-gray-400">Versão</span>
-          <span class="text-gray-200">{chrome.runtime.getManifest().version}</span>
+          <span class="text-gray-500">Versão</span>
+          <span class="text-gray-800">{chrome.runtime.getManifest().version}</span>
         </div>
         <div class="flex justify-between text-sm">
-          <span class="text-gray-400">Descrição</span>
-          <span class="text-gray-200 text-right max-w-[200px]">{chrome.runtime.getManifest().description || 'Pimbalizador'}</span>
+          <span class="text-gray-500">Descrição</span>
+          <span class="text-gray-800 text-right max-w-[200px]">{chrome.runtime.getManifest().description || 'Pimbalizador'}</span>
         </div>
       </div>
 
       <div class="flex items-center justify-between">
-        <span class="text-sm text-gray-300">Modo debug</span>
+        <span class="text-sm text-gray-700">Modo debug</span>
         <button
           type="button"
           onClick={() => { debugEnabled.value = !debugEnabled.value; }}
           class={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${
-            debugEnabled.value ? 'bg-secondary' : 'bg-zinc-600'
+            debugEnabled.value ? 'bg-secondary' : 'bg-gray-300'
           }`}
         >
           <span
@@ -46,7 +46,7 @@ export function AdminView() {
         <p class="text-xs text-secondary">Debug ativo — verifique o console</p>
       )}
 
-      <hr class="border-zinc-700" />
+      <hr class="border-gray-200" />
 
       <div class="flex flex-col gap-2">
         <button

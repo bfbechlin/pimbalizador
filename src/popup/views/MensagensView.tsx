@@ -14,10 +14,11 @@ export function MensagensView() {
 
   function submitNew() {
     const name = newListName.value.trim();
-    if (name) {
-      createList(name);
-      newListName.value = '';
-    }
+    if (!name) return;
+    const duplicate = allLists.some((l) => l.name.toLowerCase() === name.toLowerCase());
+    if (duplicate) return;
+    createList(name);
+    newListName.value = '';
   }
 
   function startRename(id: string, currentName: string) {
@@ -32,7 +33,11 @@ export function MensagensView() {
   }
 
   function handleExport() {
-    const json = JSON.stringify(lists.value, null, 2);
+    const data = lists.value.map(({ name, messages }) => ({
+      name,
+      messages: messages.map(({ text, weight }) => ({ text, weight })),
+    }));
+    const json = JSON.stringify(data, null, 2);
     const blob = new Blob([json], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -50,17 +55,23 @@ export function MensagensView() {
       try {
         const imported = JSON.parse(ev.target?.result as string);
         if (!Array.isArray(imported)) return;
+        const existingNames = new Set(lists.value.map((l) => l.name));
         lists.value = [
           ...lists.value,
-          ...imported.map((l: { name: string; messages: { text: string; weight?: number }[] }) => ({
-            id: crypto.randomUUID(),
-            name: l.name,
-            messages: (l.messages ?? []).map((m) => ({
+          ...imported.map((l: { name: string; messages: { text: string; weight?: number }[] }) => {
+            let name = l.name ?? 'Sem nome';
+            if (existingNames.has(name)) name = `${name} - imported`;
+            existingNames.add(name);
+            return {
               id: crypto.randomUUID(),
-              text: m.text,
-              weight: m.weight ?? 1,
-            })),
-          })),
+              name,
+              messages: (l.messages ?? []).map((m) => ({
+                id: crypto.randomUUID(),
+                text: m.text,
+                weight: m.weight ?? 1,
+              })),
+            };
+          }),
         ];
       } catch {}
     };
@@ -71,26 +82,26 @@ export function MensagensView() {
   return (
     <div class="flex flex-col">
       <div class="flex items-center justify-between px-4 pt-4 pb-2">
-        <p class="text-[10px] font-semibold uppercase tracking-wider text-gray-400">GERENCIADOR DE MENSAGENS</p>
+        <p class="text-[10px] font-semibold uppercase tracking-wider text-gray-500">GERENCIADOR DE MENSAGENS</p>
         {isDirty.value && <span class="text-[10px] font-semibold text-tertiary">• NÃO SALVO</span>}
       </div>
 
       <div class="flex flex-col gap-1 px-2">
         {allLists.length === 0 && (
-          <p class="text-xs text-gray-500 px-4 py-3">Nenhuma lista criada. Crie uma lista abaixo.</p>
+          <p class="text-xs text-gray-400 px-4 py-3">Nenhuma lista criada. Crie uma lista abaixo.</p>
         )}
         {allLists.map((list) => {
           const expanded = expandedId.value === list.id;
           return (
             <div key={list.id}>
               <div
-                class="flex items-center gap-2 px-3 py-2 cursor-pointer select-none bg-zinc-800 hover:bg-zinc-700 rounded"
+                class="flex items-center gap-2 px-3 py-2 cursor-pointer select-none bg-gray-100 hover:bg-gray-200 rounded"
                 onClick={() => { expandedId.value = expanded ? null : list.id; }}
               >
-                <span class="text-gray-500 text-xs">{expanded ? '▼' : '▶'}</span>
+                <span class="text-gray-400 text-xs">{expanded ? '▼' : '▶'}</span>
                 {renamingId.value === list.id ? (
                   <input
-                    class="flex-1 bg-zinc-700 border border-secondary rounded px-2 text-sm text-gray-200 outline-none"
+                    class="flex-1 bg-white border border-secondary rounded px-2 text-sm text-gray-900 outline-none"
                     value={renameValue.value}
                     onInput={(e) => (renameValue.value = (e.target as HTMLInputElement).value)}
                     onKeyDown={(e) => {
@@ -103,7 +114,7 @@ export function MensagensView() {
                   />
                 ) : (
                   <span
-                    class="flex-1 text-sm font-medium truncate text-gray-200"
+                    class="flex-1 text-sm font-medium truncate text-gray-800"
                     onDblClick={(e) => { e.stopPropagation(); startRename(list.id, list.name); }}
                   >
                     {list.name}
@@ -114,16 +125,16 @@ export function MensagensView() {
                 )}
                 {allLists.length > 1 && (
                   <button
-                    class="text-gray-600 hover:text-red-400 text-sm"
+                    class="text-gray-400 hover:text-red-500 text-sm leading-none"
                     onClick={(e) => { e.stopPropagation(); deleteList(list.id); }}
                   >×</button>
                 )}
               </div>
               {expanded && (
-                <div class="px-2 pb-2 flex flex-col gap-1 bg-zinc-800/50 rounded-b">
+                <div class="px-2 pb-2 flex flex-col gap-1 bg-gray-50 rounded-b border border-t-0 border-gray-200">
                   <div class="flex flex-col gap-1 max-h-40 overflow-y-auto">
                     {list.messages.length === 0 && (
-                      <p class="text-xs text-gray-500 py-2">Nenhuma mensagem nesta lista.</p>
+                      <p class="text-xs text-gray-400 py-2">Nenhuma mensagem nesta lista.</p>
                     )}
                     {list.messages.map((item, idx) => (
                       <MessageRow
@@ -143,23 +154,11 @@ export function MensagensView() {
         })}
       </div>
 
-      <div class="flex gap-2 px-4 pt-2">
-        <button
-          class="flex-1 px-3 py-1.5 text-sm bg-zinc-700 text-gray-300 rounded hover:bg-zinc-600"
-          onClick={handleExport}
-        >Exportar JSON</button>
-        <button
-          class="flex-1 px-3 py-1.5 text-sm bg-zinc-700 text-gray-300 rounded hover:bg-zinc-600"
-          onClick={() => fileInput.current?.click()}
-        >Importar JSON</button>
-        <input ref={fileInput} type="file" accept=".json" class="hidden" onChange={handleImport} />
-      </div>
-
-      <div class="px-4 pt-3 pb-4">
-        <p class="text-[10px] font-semibold uppercase tracking-wider text-gray-400 mb-2">CRIAR NOVA LISTA</p>
+      <div class="px-4 pt-3 pb-2">
+        <p class="text-[10px] font-semibold uppercase tracking-wider text-gray-500 mb-2">CRIAR NOVA LISTA</p>
         <div class="flex gap-2">
           <input
-            class="flex-1 bg-zinc-700 border border-zinc-600 rounded px-2 py-1.5 text-sm text-gray-200 placeholder-gray-500 outline-none focus:border-secondary"
+            class="flex-1 bg-white border border-gray-300 rounded px-2 py-1.5 text-sm text-gray-900 placeholder-gray-400 outline-none focus:border-secondary"
             placeholder="Nome da lista..."
             value={newListName.value}
             onInput={(e) => (newListName.value = (e.target as HTMLInputElement).value)}
@@ -169,10 +168,23 @@ export function MensagensView() {
             }}
           />
           <button
-            class="px-3 py-1.5 text-sm bg-secondary text-white rounded hover:bg-secondary/90"
+            class="px-3 py-1.5 text-sm bg-secondary text-white rounded hover:bg-secondary/90 disabled:opacity-40 disabled:cursor-not-allowed"
             onClick={submitNew}
+            disabled={!newListName.value.trim()}
           >Criar Lista</button>
         </div>
+      </div>
+
+      <div class="flex gap-2 px-4 pb-4">
+        <button
+          class="flex-1 px-3 py-1.5 text-sm bg-gray-100 text-gray-600 rounded hover:bg-gray-200 border border-gray-200"
+          onClick={handleExport}
+        >Exportar JSON</button>
+        <button
+          class="flex-1 px-3 py-1.5 text-sm bg-gray-100 text-gray-600 rounded hover:bg-gray-200 border border-gray-200"
+          onClick={() => fileInput.current?.click()}
+        >Importar JSON</button>
+        <input ref={fileInput} type="file" accept=".json" class="hidden" onChange={handleImport} />
       </div>
     </div>
   );
@@ -191,13 +203,17 @@ function AddMessageRow({ listId }: { listId: string }) {
   return (
     <div class="flex gap-2 mt-1">
       <input
-        class="flex-1 bg-zinc-700 border border-zinc-600 rounded px-2 py-1 text-sm text-gray-200 placeholder-gray-500 outline-none focus:border-secondary"
+        class="flex-1 bg-white border border-gray-300 rounded px-2 py-1 text-sm text-gray-900 placeholder-gray-400 outline-none focus:border-secondary"
         placeholder="Nova mensagem..."
         value={text}
         onInput={(e) => setText((e.target as HTMLInputElement).value)}
         onKeyDown={(e) => e.key === 'Enter' && handleAdd()}
       />
-      <button class="px-3 py-1 text-sm bg-secondary text-white rounded hover:bg-secondary/90" onClick={handleAdd}>
+      <button
+        class="px-3 py-1 text-sm bg-secondary text-white rounded hover:bg-secondary/90 disabled:opacity-40 disabled:cursor-not-allowed"
+        onClick={handleAdd}
+        disabled={!text.trim()}
+      >
         Adicionar
       </button>
     </div>

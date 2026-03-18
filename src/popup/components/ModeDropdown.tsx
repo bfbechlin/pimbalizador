@@ -9,7 +9,7 @@ interface ModeDropdownProps {
 }
 
 const OPTIONS = [
-  { value: 'random' as const, icon: '⊞', label: 'Aleatório' },
+  { value: 'random' as const, icon: '🔀', label: 'Aleatório' },
   { value: 'sequential' as const, icon: '↕', label: 'Sequencial' },
   { value: 'weighted' as const, icon: '⚖', label: 'Ponderado' },
 ];
@@ -35,18 +35,18 @@ export function ModeDropdown({ value, onChange, disabled }: ModeDropdownProps) {
     <div ref={ref} class="relative">
       <div
         onClick={() => { if (!disabled) open.value = !open.value; }}
-        class={`flex items-center gap-1.5 bg-zinc-700 rounded px-2 py-1 text-sm cursor-pointer select-none text-gray-200 hover:bg-zinc-600 ${disabled ? 'opacity-50 pointer-events-none' : ''}`}
+        class={`flex items-center gap-1.5 bg-gray-100 rounded px-2 py-1 text-sm cursor-pointer select-none text-gray-700 hover:bg-gray-200 ${disabled ? 'opacity-50 pointer-events-none' : ''}`}
       >
         <span>{current.icon}</span>
         <span>{current.label}</span>
       </div>
       {open.value && (
-        <ul class="absolute z-20 top-full left-0 mt-1 w-full bg-zinc-700 rounded shadow-lg overflow-hidden">
+        <ul class="absolute z-20 top-full left-0 mt-1 w-full bg-white border border-gray-200 rounded shadow-lg overflow-hidden">
           {OPTIONS.map((opt) => (
             <li
               key={opt.value}
               onClick={() => { onChange(opt.value); open.value = false; }}
-              class="flex items-center gap-1.5 px-2 py-1.5 text-sm text-gray-200 cursor-pointer hover:bg-zinc-600 select-none"
+              class="flex items-center gap-1.5 px-2 py-1.5 text-sm text-gray-700 cursor-pointer hover:bg-gray-100 select-none"
             >
               <span>{opt.icon}</span>
               <span>{opt.label}</span>
