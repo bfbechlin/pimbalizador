@@ -22,8 +22,8 @@
   "commands": {
     "toggle-sending": {
       "suggested_key": {
-        "default": "Ctrl+Shift+Y",
-        "mac": "Command+Shift+Y"
+        "default": "Alt+Shift+S",
+        "mac": "Command+Shift+S"
       },
       "description": "Start or stop automated sending"
     }
