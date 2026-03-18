@@ -3,32 +3,64 @@ import { tabStateKey, tabConfigKey, tabChatKey } from '../shared/types';
 import { getTabStorageKey, removeTabStorageKeys } from '../shared/storage';
 
 const tabStatus = new Map<number, string>();
-const iconCache = new Map<string, ImageData>();
+let baseBitmapCache: ImageBitmap | null = null;
 let lastActiveTabId: number | null = null;
 
 chrome.tabs.onActivated.addListener((info) => {
   lastActiveTabId = info.tabId;
+  chrome.tabs.get(info.tabId).then((tab) => {
+    if (!tab.url?.includes('youtube.com')) {
+      applyIcon(info.tabId, null);
+    }
+  }).catch(() => {});
 });
 chrome.tabs.onRemoved.addListener((tabId) => {
   if (lastActiveTabId === tabId) lastActiveTabId = null;
 });
 
-async function loadIcon(name: string): Promise<ImageData> {
-  if (iconCache.has(name)) return iconCache.get(name)!;
-  const url = chrome.runtime.getURL(`icons/${name}.ico`);
-  const blob = await fetch(url).then((r) => r.blob());
-  const bitmap = await createImageBitmap(blob);
-  const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
-  canvas.getContext('2d')!.drawImage(bitmap, 0, 0);
-  const data = canvas.getContext('2d')!.getImageData(0, 0, bitmap.width, bitmap.height);
-  iconCache.set(name, data);
-  return data;
+async function renderIconWithBadge(baseUrl: string, dotColor: string | null, size: number): Promise<ImageData> {
+  if (!baseBitmapCache) {
+    const blob = await fetch(baseUrl).then((r) => r.blob());
+    baseBitmapCache = await createImageBitmap(blob);
+  }
+  const bitmap = await createImageBitmap(baseBitmapCache, { resizeWidth: size, resizeHeight: size });
+  const canvas = new OffscreenCanvas(size, size);
+  const ctx = canvas.getContext('2d')!;
+  ctx.drawImage(bitmap, 0, 0, size, size);
+
+  if (dotColor !== null) {
+    const radius = Math.max(4, Math.floor(size * 0.22));
+    const x = size - radius - 1;
+    const y = size - radius - 1;
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, Math.PI * 2);
+    ctx.fillStyle = dotColor;
+    ctx.fill();
+    ctx.strokeStyle = 'white';
+    ctx.lineWidth = Math.max(1, Math.floor(size * 0.05));
+    ctx.stroke();
+  }
+
+  return ctx.getImageData(0, 0, size, size);
 }
 
-async function applyIcon(tabId: number, status: string, running: boolean): Promise<void> {
-  const name = running ? 'red' : status === 'active' ? 'green' : 'yellow';
-  const imageData = await loadIcon(name);
-  chrome.action.setIcon({ tabId, imageData: { '48': imageData } }).catch(console.error);
+async function applyIcon(tabId: number, dotColor: string | null): Promise<void> {
+  if (dotColor === null) {
+    chrome.action.setIcon({ tabId, path: { '16': 'icons/icon.ico', '48': 'icons/icon.ico' } }).catch(console.error);
+    return;
+  }
+  const baseUrl = chrome.runtime.getURL('icons/icon.ico');
+  const [img16, img48] = await Promise.all([
+    renderIconWithBadge(baseUrl, dotColor, 16),
+    renderIconWithBadge(baseUrl, dotColor, 48),
+  ]);
+  chrome.action.setIcon({ tabId, imageData: { '16': img16, '48': img48 } }).catch(console.error);
+}
+
+function getDotColor(status: string, running: boolean): string | null {
+  if (running) return '#facc15';
+  if (status === 'active') return '#22c55e';
+  return '#ef4444';
 }
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
@@ -41,7 +73,8 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (!tabId) return;
   tabStatus.set(tabId, msg.status);
   getTabStorageKey<string>(tabStateKey(tabId)).then((rs) => {
-    applyIcon(tabId, msg.status, rs === 'running');
+    const dotColor = getDotColor(msg.status, rs === 'running');
+    applyIcon(tabId, dotColor);
   });
 });
 
@@ -52,7 +85,8 @@ chrome.storage.onChanged.addListener((changes) => {
       const tabId = Number(match[1]);
       const running = changes[key].newValue === 'running';
       const status = tabStatus.get(tabId) ?? 'unknown';
-      applyIcon(tabId, status, running);
+      const dotColor = getDotColor(status, running);
+      applyIcon(tabId, dotColor);
     }
   }
 });

@@ -5,10 +5,10 @@
   "description": "Automated YouTube Live chat sender",
   "permissions": ["storage", "tabs", "scripting"],
   "host_permissions": ["*://*.youtube.com/*"],
-  "icons": { "16": "icons/icon-base-blue.png", "48": "icons/icon-base-blue.png" },
+  "icons": { "16": "icons/icon.ico", "48": "icons/icon.ico" },
   "action": {
     "default_popup": "popup/index.html",
-    "default_icon": { "16": "icons/icon-base-blue.png", "48": "icons/icon-base-blue.png" }
+    "default_icon": { "16": "icons/icon.ico", "48": "icons/icon.ico" }
   },
   "background": {
     "service_worker": "background/index.js",
