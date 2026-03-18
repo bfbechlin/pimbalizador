@@ -1,7 +1,7 @@
 import { findAnchorWithIframe } from './selector';
 import { insertText, submitMessage } from './sender';
 import { broadcastStatus, onContentMessage } from '../shared/messaging';
-import { startLoop, stopLoop } from './loop';
+import { startLoop, stopLoop, getLoopStatus } from './loop';
 import { getStorageKey, setTabStorageKey } from '../shared/storage';
 import { tabStateKey, tabChatKey } from '../shared/types';
 
@@ -85,6 +85,18 @@ document.addEventListener('yt-navigate-finish', () => {
 
 onContentMessage((msg) => {
   if (msg.type === 'PING') return { type: 'PONG' };
+  if (msg.type === 'GET_STATUS') {
+    const s = getLoopStatus();
+    if (s) {
+      broadcastStatus({
+        type: 'STATUS',
+        status: 'active',
+        next_send_at: s.next_send_at ?? undefined,
+        next_message: s.next_message ?? undefined,
+      });
+    }
+    return;
+  }
   if (msg.type === 'SEND_TEST') {
     if (!currentAnchor) {
       sendStatus('error', 'No anchor');

@@ -18,6 +18,7 @@ function makeChromeStub() {
     },
     tabs: {
       query: vi.fn(),
+      sendMessage: vi.fn().mockResolvedValue(undefined),
     },
   };
 }

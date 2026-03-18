@@ -18,6 +18,7 @@ interface LoopState {
   active: boolean;
   callbacks: LoopCallbacks;
   pendingMsg: MessageItem | null;
+  nextSendAt: number | null;
 }
 
 const RETRY_INTERVAL_MS = 2000;
@@ -66,7 +67,8 @@ function scheduleNextSend(s: LoopState): void {
   if (!s.active) return;
   const delay = calcInterval(s.config.msgsPerMin, s.config.variancePct);
   s.pendingMsg = selectMessage(s);
-  s.callbacks.onStatus({ type: 'STATUS', status: 'active', next_send_at: Date.now() + delay, next_message: s.pendingMsg.text });
+  s.nextSendAt = Date.now() + delay;
+  s.callbacks.onStatus({ type: 'STATUS', status: 'active', next_send_at: s.nextSendAt, next_message: s.pendingMsg.text });
   s.timer = setTimeout(() => runSendCycle(s), delay);
 }
 
@@ -156,10 +158,16 @@ export function startLoop(
     seqIndex: 0,
     active: true,
     pendingMsg: null,
+    nextSendAt: null,
     callbacks,
   };
 
   scheduleNextSend(state);
+}
+
+export function getLoopStatus(): { next_send_at: number | null; next_message: string | null } | null {
+  if (!state?.active) return null;
+  return { next_send_at: state.nextSendAt, next_message: state.pendingMsg?.text ?? null };
 }
 
 export function stopLoop(): void {

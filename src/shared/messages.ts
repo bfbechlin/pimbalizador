@@ -4,6 +4,7 @@ type StartPayload = { config: SendConfig; messages: MessageItem[]; mode: SendCon
 
 export type ToContent =
   | { type: 'PING' }
+  | { type: 'GET_STATUS' }
   | { type: 'SEND_TEST'; text: string }
   | { type: 'START'; payload: StartPayload }
   | { type: 'STOP' };

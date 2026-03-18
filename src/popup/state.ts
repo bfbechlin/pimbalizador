@@ -2,7 +2,7 @@ import { signal, computed, effect } from '@preact/signals';
 import type { MessageList, MessageItem, SendConfig, ChatStatus } from '../shared/types';
 import { tabStateKey, tabConfigKey, tabChatKey } from '../shared/types';
 import { getStorageKey, setStorageKey, getTabStorageKey, setTabStorageKey } from '../shared/storage';
-import { onStatusMessage } from '../shared/messaging';
+import { onStatusMessage, sendToContent } from '../shared/messaging';
 
 export const SAFE_MSGS_PER_MIN = 6;
 
@@ -101,6 +101,10 @@ export async function loadFromStorage(): Promise<void> {
   savedListsJson = JSON.stringify(lists.value);
   savedConfigJson = JSON.stringify(config.value);
   loaded = true;
+
+  if (runState.value === 'running') {
+    sendToContent({ type: 'GET_STATUS' });
+  }
 }
 
 chrome.storage.local.onChanged.addListener((changes: Record<string, chrome.storage.StorageChange>) => {
