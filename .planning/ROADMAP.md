@@ -121,7 +121,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
   2. Favicon shows colored dot badge (yellow=running, green=ready, red=error) via OffscreenCanvas
   3. Non-YouTube tabs show plain icon with no badge
   4. Only icon.ico and icon.png remain in public/icons/
-**Plans:** 1/2 plans executed
+**Plans:** 2/2 plans complete
 
 Plans:
 - [ ] 06-01-PLAN.md — Tailwind v4 @theme palette + popup component color refactor
