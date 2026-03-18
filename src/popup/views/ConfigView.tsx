@@ -16,15 +16,12 @@ function InfoBtn({ id, align = 'left' }: { id: string; align?: 'left' | 'center'
     align === 'center' ? 'left-1/2 -translate-x-1/2' :
     'left-0';
   return (
-    <span class="relative inline-block ml-1">
-      <button
-        class="text-gray-400 hover:text-gray-600 text-xs leading-none"
-        onClick={(e) => {
-          e.stopPropagation();
-          openPopover.value = openPopover.value === id ? null : id;
-        }}
-        type="button"
-      >ⓘ</button>
+    <span
+      class="relative inline-block ml-1"
+      onMouseEnter={() => { openPopover.value = id; }}
+      onMouseLeave={() => { openPopover.value = null; }}
+    >
+      <span class="text-gray-400 hover:text-gray-600 text-xs leading-none cursor-default">ⓘ</span>
       {openPopover.value === id && (
         <div class={`absolute z-20 top-5 w-48 bg-white border border-gray-200 rounded shadow-md text-xs text-gray-700 p-2 leading-snug ${posClass}`}>
           {POPOVERS[id]}
@@ -41,7 +38,7 @@ export function ConfigView() {
   const disabled = runState.value === 'running';
 
   return (
-    <div class="flex flex-col gap-2" onClick={() => { if (openPopover.value) openPopover.value = null; }}>
+    <div class="flex flex-col gap-2">
       <div class="flex gap-2 items-end">
         <div class="flex-1 min-w-0">
           <label class="text-xs text-gray-500">Velocidade<InfoBtn id="velocidade" /></label>
