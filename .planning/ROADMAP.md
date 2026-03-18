@@ -13,8 +13,8 @@ Three phases deliver the full v1 product. Phase 1 proves the extension loads and
 Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: Scaffold + DOM** - Working extension skeleton with proven YouTube chat interaction (completed 2026-03-14)
-- [ ] **Phase 2: Storage + Send Engine** - Typed storage schema and automated send loop
-- [ ] **Phase 3: Popup UI + Controls** - Complete user-facing popup with list management and controls
+- [x] **Phase 2: Storage + Send Engine** - Typed storage schema and automated send loop (completed 2026-03-16)
+- [x] **Phase 3: Popup UI + Controls** - Complete user-facing popup with list management and controls (completed 2026-03-17)
 
 ## Phase Details
 
@@ -30,9 +30,9 @@ Decimal phases appear between their surrounding integers in numeric order.
 **Plans**: 3 plans
 
 Plans:
-- [ ] 01-00-PLAN.md — Vitest scaffold + test stubs (selector, sender, index)
-- [ ] 01-01-PLAN.md — MV3 manifest + build pipeline (Vite, vite-plugin-web-extension, popup skeleton, background, shared types)
-- [ ] 01-02-PLAN.md — YouTube DOM modules (selector.ts, sender.ts, content/index.ts) + test implementations
+- [x] 01-00-PLAN.md — Vitest scaffold + test stubs (selector, sender, index)
+- [x] 01-01-PLAN.md — MV3 manifest + build pipeline (Vite, vite-plugin-web-extension, popup skeleton, background, shared types)
+- [x] 01-02-PLAN.md — YouTube DOM modules (selector.ts, sender.ts, content/index.ts) + test implementations
 
 ### Phase 2: Storage + Send Engine
 **Goal**: Automated message sending loop runs with correct timing and selection logic
@@ -46,8 +46,8 @@ Plans:
 **Plans**: 2 plans
 
 Plans:
-- [ ] 02-01-PLAN.md — Storage schema + shared types (StorageSchema, message union extensions, typed wrappers)
-- [ ] 02-02-PLAN.md — Send loop + message passing (setTimeout chain, selection algorithms, failure recovery, START/STOP wiring)
+- [x] 02-01-PLAN.md — Storage schema + shared types (StorageSchema, message union extensions, typed wrappers)
+- [x] 02-02-PLAN.md — Send loop + message passing (setTimeout chain, selection algorithms, failure recovery, START/STOP wiring)
 
 ### Phase 3: Popup UI + Controls
 **Goal**: Users can manage lists, configure settings, and control sending entirely through the popup
@@ -62,9 +62,9 @@ Plans:
 **Plans**: 3 plans
 
 Plans:
-- [ ] 03-01-PLAN.md — State layer: signals, all list/config mutations, computed values, storage sync + unit tests
-- [ ] 03-02-PLAN.md — Lists UI: ListsView, MessageRow, ListSelector (CRUD, reorder, import/export)
-- [ ] 03-03-PLAN.md — Config + Controls UI: ConfigView, ControlView, App.tsx routing, manifest commands, background handler + UAT
+- [x] 03-01-PLAN.md — State layer: signals, all list/config mutations, computed values, storage sync + unit tests
+- [x] 03-02-PLAN.md — Lists UI: ListsView, MessageRow, ListSelector (CRUD, reorder, import/export)
+- [x] 03-03-PLAN.md — Config + Controls UI: ConfigView, ControlView, App.tsx routing, manifest commands, background handler + UAT
 
 ## Progress
 
@@ -74,5 +74,5 @@ Phases execute in numeric order: 1 → 2 → 3
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Scaffold + DOM | 3/3 | Complete   | 2026-03-14 |
-| 2. Storage + Send Engine | 2/2 | Complete |  |
-| 3. Popup UI + Controls | 1/3 | In Progress|  |
+| 2. Storage + Send Engine | 2/2 | Complete | 2026-03-16 |
+| 3. Popup UI + Controls | 3/3 | Complete | 2026-03-17 |
