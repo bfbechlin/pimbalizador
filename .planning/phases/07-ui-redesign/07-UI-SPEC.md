@@ -54,11 +54,13 @@ Exceptions:
 |------|------|--------|-------------|
 | Body | 13px | 400 | 1.5 |
 | Label | 11px | 600 | 1.2 |
-| Heading (section, uppercase) | 10px | 700 | 1.2 |
-| Display (CTA button text) | 13px | 700 | 1.0 |
+| Heading (section, uppercase) | 10px | 600 | 1.2 |
+| Display (CTA button text) | 13px | 600 | 1.0 |
+
+Max 2 weights: 400 (body), 600 (all emphasis — label, heading, display).
 
 Notes:
-- Section headers (e.g. "PAINEL DE CONTROLE", "CONFIGURAÇÕES DO BOT") use Heading role: 10px, weight 700, uppercase, color `text-gray-400`
+- Section headers (e.g. "PAINEL DE CONTROLE", "CONFIGURAÇÕES DO BOT") use Heading role: 10px, weight 600, uppercase, color `text-gray-400`
 - All visible text to users must be in PT-BR (from STATE.md)
 - Source: CONTEXT.md decisions + popup width constraint (~380px)
 
@@ -126,7 +128,7 @@ No outer card wrapper — content renders directly in popup (no double container
 ### Aba "Mensagens"
 1. Section header: "GERENCIADOR DE MENSAGENS" + badge "• NÃO SALVO" when dirty (tertiary color)
 2. Collapsible lists: ▼/▶ toggle + list name + green dot (has messages)
-3. Message rows: [≡ drag handle — visual only] [message text] [↑][↓][🗑]
+3. Message rows: [≡ drag handle — visual only] [message text] [↑ aria-label="Mover para cima"][↓ aria-label="Mover para baixo"][🗑 aria-label="Remover mensagem"]
 4. "Nova mensagem..." input + "Adicionar" button (secondary color)
 5. Export / Import JSON buttons (this tab, not Admin)
 6. Section: "CRIAR NOVA LISTA": text input + "Criar Lista" button
