@@ -27,6 +27,7 @@ const MODE_LABEL: Record<SendConfig['mode'], string> = {
   sequential: 'Sequencial',
 };
 
+
 export function ControlView() {
   const running = runState.value === 'running';
   const activeListsVal = activeLists.value;
@@ -36,6 +37,26 @@ export function ControlView() {
   const warning = rateWarning.value;
   const cfg = config.value;
   const [countdown, setCountdown] = useState<number | null>(null);
+  const [shortcutLabel, setShortcutLabel] = useState<string | null>(null);
+
+  useEffect(() => {
+    try {
+      chrome.commands.getAll((cmds) => {
+        const cmd = cmds.find((c) => c.name === 'toggle-sending');
+        if (cmd?.shortcut) {
+          const parts = cmd.shortcut.split('+');
+          const formatted = parts.map((p) => {
+            if (p === 'Command') return '⌘';
+            if (p === 'Shift') return '⇧';
+            return p;
+          }).join('');
+          setShortcutLabel(formatted);
+        }
+      });
+    } catch {
+      // no-op
+    }
+  }, []);
 
   useEffect(() => {
     const t = nextSendAt.value;
@@ -109,6 +130,11 @@ export function ControlView() {
       >
         {running ? 'Parar' : 'Iniciar'}
       </button>
+      {shortcutLabel && (
+        <p class="text-xs text-gray-400 text-center">
+          ou pressione <kbd class="px-1 py-0.5 bg-gray-100 rounded text-gray-500 font-mono text-xs">{shortcutLabel}</kbd>
+        </p>
+      )}
     </div>
   );
 }
