@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: Roadmap ready, awaiting plan
-stopped_at: Completed 04-01-PLAN.md
-last_updated: "2026-03-18T02:17:06.163Z"
+stopped_at: "Completed 04-02-PLAN.md — checkpoint:human-verify Task 3 pending"
+last_updated: "2026-03-18T02:21:59.179Z"
 last_activity: 2026-03-17 — Roadmap created for v1.1 (Phases 4-5)
 progress:
   total_phases: 5
-  completed_phases: 3
+  completed_phases: 4
   total_plans: 10
-  completed_plans: 9
+  completed_plans: 10
   percent: 0
 ---
 
@@ -60,6 +60,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 03-popup-ui-controls P01 | 2 | 2 tasks | 2 files |
 | Phase 03-popup-ui-controls P02 | 8 | 2 tasks | 3 files |
 | Phase 04-multi-tab-state-popup-sync P01 | 3 | 2 tasks | 6 files |
+| Phase 04-multi-tab-state-popup-sync P02 | 187 | 2 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -94,6 +95,8 @@ Recent decisions affecting current work:
 - [v1.1 roadmap]: SHORT requirements isolated in Phase 5 — independent chrome.commands feature
 - [Phase 04-multi-tab-state-popup-sync]: StorageSchema trimmed to lists+debug only; config/runState become per-tab dynamic keys
 - [Phase 04-multi-tab-state-popup-sync]: Dynamic tab storage helpers use string keys (not keyof StorageSchema) for tab_state_N patterns
+- [Phase 04-multi-tab-state-popup-sync]: vi.doMock + vi.resetModules for content script test isolation (vi.mock hoists)
+- [Phase 04-multi-tab-state-popup-sync]: activeTabId exported as mutable let for synchronous key construction, not signal
 
 ### Pending Todos
 
@@ -112,6 +115,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-18T02:17:06.161Z
-Stopped at: Completed 04-01-PLAN.md
+Last session: 2026-03-18T02:21:59.178Z
+Stopped at: Completed 04-02-PLAN.md — checkpoint:human-verify Task 3 pending
 Resume file: None

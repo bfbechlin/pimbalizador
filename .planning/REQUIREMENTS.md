@@ -66,15 +66,15 @@
 
 - [x] **TAB-01**: Content script armazena estado de execução por tab ID no storage (`tab_state_${tabId}`)
 - [x] **TAB-02**: Config (msgs/min, variância, modo, lista ativa) é armazenada por tab ID no storage (`tab_config_${tabId}`)
-- [ ] **TAB-03**: Múltiplas tabs do YouTube Live podem rodar loops independentes simultaneamente sem conflito
+- [x] **TAB-03**: Múltiplas tabs do YouTube Live podem rodar loops independentes simultaneamente sem conflito
 - [x] **TAB-04**: Background script limpa estado do storage quando uma tab é fechada (chrome.tabs.onRemoved)
 - [x] **TAB-05**: Listas de mensagens permanecem globais (não vinculadas a tab ID)
 
 ### Popup Sync
 
-- [ ] **SYNC-01**: Popup lê estado rodando/parado do storage ao abrir, mostrando estado real da tab ativa
-- [ ] **SYNC-02**: Popup lê status do chat (encontrado/não encontrado) do storage ao abrir
-- [ ] **SYNC-03**: Popup escuta chrome.storage.onChanged para atualizar UI em tempo real enquanto aberto
+- [x] **SYNC-01**: Popup lê estado rodando/parado do storage ao abrir, mostrando estado real da tab ativa
+- [x] **SYNC-02**: Popup lê status do chat (encontrado/não encontrado) do storage ao abrir
+- [x] **SYNC-03**: Popup escuta chrome.storage.onChanged para atualizar UI em tempo real enquanto aberto
 
 ### Shortcut
 
@@ -146,12 +146,12 @@
 | CTRL-06 | Phase 3 | Complete |
 | TAB-01 | Phase 4 | Complete |
 | TAB-02 | Phase 4 | Complete |
-| TAB-03 | Phase 4 | Pending |
+| TAB-03 | Phase 4 | Complete |
 | TAB-04 | Phase 4 | Complete |
 | TAB-05 | Phase 4 | Complete |
-| SYNC-01 | Phase 4 | Pending |
-| SYNC-02 | Phase 4 | Pending |
-| SYNC-03 | Phase 4 | Pending |
+| SYNC-01 | Phase 4 | Complete |
+| SYNC-02 | Phase 4 | Complete |
+| SYNC-03 | Phase 4 | Complete |
 | SHORT-01 | Phase 5 | Pending |
 | SHORT-02 | Phase 5 | Pending |
 
