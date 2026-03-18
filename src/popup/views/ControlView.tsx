@@ -132,7 +132,7 @@ export function ControlView() {
       </button>
       {shortcutLabel && (
         <p class="text-xs text-gray-400 text-center">
-          ou pressione <kbd class="px-1 py-0.5 bg-gray-100 rounded text-gray-500 font-mono text-xs">{shortcutLabel}</kbd>
+          <kbd class="px-1 py-0.5 bg-gray-100 rounded text-gray-500 font-mono text-xs">{shortcutLabel}</kbd> inicia/para com o popup fechado
         </p>
       )}
     </div>
