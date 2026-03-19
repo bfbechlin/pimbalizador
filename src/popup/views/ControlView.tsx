@@ -55,9 +55,11 @@ const POPOVERS: Record<string, string> = {
 
 const openPopover = signal<string | null>(null);
 
-function InfoIcon({ id, align = 'left' }: { id: string; align?: 'left' | 'center' }) {
+function InfoIcon({ id, align = 'left' }: { id: string; align?: 'left' | 'center' | 'right' }) {
   const posClass = align === 'center'
     ? 'left-1/2 -translate-x-1/2'
+    : align === 'right'
+    ? 'right-0'
     : 'left-0';
   return (
     <span
@@ -169,7 +171,7 @@ export function ControlView() {
         </div>
         <div class="flex flex-col gap-1">
           <span class="text-[11px] font-semibold text-gray-500">
-            Modo <InfoIcon id="modo" />
+            Modo <InfoIcon id="modo" align="right" />
           </span>
           <ModeDropdown
             value={cfg.mode}
