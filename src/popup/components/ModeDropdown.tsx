@@ -9,9 +9,9 @@ interface ModeDropdownProps {
 }
 
 const OPTIONS = [
-  { value: 'random' as const, icon: '🔀', label: 'Aleatório' },
+  { value: 'random' as const, icon: '⇄', label: 'Aleatório' },
   { value: 'sequential' as const, icon: '↕', label: 'Sequencial' },
-  { value: 'weighted' as const, icon: '⚖', label: 'Ponderado' },
+  { value: 'weighted' as const, icon: '≡', label: 'Ponderado' },
 ];
 
 const open = signal(false);

@@ -159,7 +159,7 @@ export function MensagensView() {
                       class="text-gray-400 hover:text-gray-700 text-xs flex-shrink-0"
                       title="Renomear"
                       onClick={(e) => { e.stopPropagation(); startRename(list.id, list.name); }}
-                    >✏</button>
+                    >✎</button>
                     {allLists.length > 1 && (
                       <button
                         class="text-gray-400 hover:text-red-500 text-sm leading-none flex-shrink-0"
