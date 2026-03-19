@@ -8,6 +8,7 @@
     "build:dev": "vite build --mode development",
     "dev": "vite",
     "test": "vitest run",
+    "build:guide": "npx md-to-pdf docs/guia.md",
     "package:zip": "zsh scripts/package.sh"
   },
   "devDependencies": {

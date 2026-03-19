@@ -2,12 +2,13 @@
 set -e
 
 npm run build
+npm run build:guide
 
 rm -rf pimbalizador pimbalizador.zip
 mkdir -p pimbalizador/unpacked
 
 cp -r dist/. pimbalizador/unpacked/
-cp guia.pdf pimbalizador/guia.pdf
+cp docs/guia.pdf pimbalizador/guia.pdf
 
 zip -r pimbalizador.zip pimbalizador/
 
