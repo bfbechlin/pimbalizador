@@ -137,6 +137,7 @@ None yet.
 | # | Description | Date | Commit | Directory |
 |---|-------------|------|--------|-----------|
 | 1 | Fix unsaved trigger, single-row layout, list chips + admin tab | 2026-03-17 | 1482721 | [1-o-status-de-n-o-salvo-est-sendo-triggado](./quick/1-o-status-de-n-o-salvo-est-sendo-triggado/) |
+| 260319-119 | Footer with GitHub link (bfbechlin) visible on all popup tabs | 2026-03-19 | c139bb6 | [260319-119-footer-com-link-para-github-bfbechlin-em](./quick/260319-119-footer-com-link-para-github-bfbechlin-em/) |
 
 ## Session Continuity
 
