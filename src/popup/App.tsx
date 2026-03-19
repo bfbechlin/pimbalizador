@@ -128,7 +128,8 @@ export function App() {
       {!showPasswordInput.value && activeView.value === 'controle' && <ControlView />}
       {!showPasswordInput.value && activeView.value === 'mensagens' && <MensagensView />}
       {!showPasswordInput.value && activeView.value === 'admin' && adminAuthed.value && <AdminView />}
-      <footer class="flex justify-end px-2 py-1 border-t border-gray-100">
+      <footer class="flex justify-between px-2 py-1 border-t border-gray-100">
+        <span class="text-xs text-gray-400">Pimbalizador</span>
         <button
           type="button"
           class="text-xs text-gray-400 hover:text-gray-600"
