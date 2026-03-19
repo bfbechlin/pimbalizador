@@ -157,3 +157,6 @@ Plans:
   3. Next message preview (CTRL-05) is visible when bot is stopped (not only while running)
   4. StatusAvatar dead code removed
 **Plans:** 1 plan
+
+Plans:
+- [ ] 08-01-PLAN.md — Loop test coverage (slow mode + seqIndex reset), debug toggle storage fix, preview ungating, StatusAvatar cleanup
