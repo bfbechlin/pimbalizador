@@ -128,6 +128,15 @@ export function App() {
       {!showPasswordInput.value && activeView.value === 'controle' && <ControlView />}
       {!showPasswordInput.value && activeView.value === 'mensagens' && <MensagensView />}
       {!showPasswordInput.value && activeView.value === 'admin' && adminAuthed.value && <AdminView />}
+      <footer class="flex justify-end px-2 py-1 border-t border-gray-100">
+        <button
+          type="button"
+          class="text-xs text-gray-400 hover:text-gray-600"
+          onClick={() => chrome.tabs.create({ url: 'https://github.com/bfbechlin' })}
+        >
+          bfbechlin
+        </button>
+      </footer>
     </div>
   );
 }
