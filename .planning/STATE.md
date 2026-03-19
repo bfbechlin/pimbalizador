@@ -141,6 +141,7 @@ None yet.
 | 260319-247 | npm run package:zip — build + zip dist + guia.pdf into pimbalizador.zip | 2026-03-19 | 2d69e17 | [260319-247-script-para-zipar-extensao-publicada](./quick/260319-247-script-para-zipar-extensao-publicada/) |
 | 260319-2uk | Add "Pimbalizador" label on left side of footer | 2026-03-19 | 00c3d17 | [260319-2uk-adicionar-pimbalizador-no-lado-esquerdo-](./quick/260319-2uk-adicionar-pimbalizador-no-lado-esquerdo-/) |
 | 260319-317 | Disable start button when chatStatus !== active | 2026-03-19 | 8167c32 | [260319-317-bloquear-botao-ativar-para-estados-nao-a](./quick/260319-317-bloquear-botao-ativar-para-estados-nao-a/) |
+| 260319-3cw | Rename 8 screenshots + create docs/guia.md (PT-BR user guide) | 2026-03-19 | 4c17ecd | [260319-3cw-criar-guia-md-em-docs-com-instalacao-e-s](./quick/260319-3cw-criar-guia-md-em-docs-com-instalacao-e-s/) |
 
 ## Session Continuity
 
