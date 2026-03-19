@@ -55,7 +55,10 @@ const POPOVERS: Record<string, string> = {
 
 const openPopover = signal<string | null>(null);
 
-function InfoIcon({ id }: { id: string }) {
+function InfoIcon({ id, align = 'left' }: { id: string; align?: 'left' | 'center' }) {
+  const posClass = align === 'center'
+    ? 'left-1/2 -translate-x-1/2'
+    : 'left-0';
   return (
     <span
       class="relative inline-block ml-0.5"
@@ -64,7 +67,7 @@ function InfoIcon({ id }: { id: string }) {
     >
       <span class="text-gray-500 hover:text-gray-400 text-xs leading-none cursor-default">ⓘ</span>
       {openPopover.value === id && (
-        <div class="absolute z-20 top-5 left-0 w-48 bg-white border border-gray-200 rounded shadow-lg text-xs text-gray-600 p-2 leading-snug">
+        <div class={`absolute z-20 top-5 w-48 bg-white border border-gray-200 rounded shadow-lg text-xs text-gray-600 p-2 leading-snug ${posClass}`}>
           {POPOVERS[id]}
         </div>
       )}
@@ -154,7 +157,7 @@ export function ControlView() {
         </div>
         <div class="flex flex-col gap-1">
           <span class="text-[11px] font-semibold text-gray-500">
-            Variação % <InfoIcon id="variacao" />
+            Variação % <InfoIcon id="variacao" align="center" />
           </span>
           <StepperInput
             value={cfg.variancePct}

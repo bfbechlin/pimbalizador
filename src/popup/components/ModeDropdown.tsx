@@ -41,7 +41,7 @@ export function ModeDropdown({ value, onChange, disabled }: ModeDropdownProps) {
         <span>{current.label}</span>
       </div>
       {open.value && (
-        <ul class="absolute z-20 top-full left-0 mt-1 w-full bg-white border border-gray-200 rounded shadow-lg overflow-hidden">
+        <ul class="absolute z-20 top-full right-0 mt-1 w-full bg-white border border-gray-200 rounded shadow-lg overflow-hidden">
           {OPTIONS.map((opt) => (
             <li
               key={opt.value}
