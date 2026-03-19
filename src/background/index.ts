@@ -8,8 +8,12 @@ let lastActiveTabId: number | null = null;
 
 chrome.tabs.onActivated.addListener((info) => {
   lastActiveTabId = info.tabId;
-  chrome.tabs.get(info.tabId).then((tab) => {
-    if (!tab.url?.includes('youtube.com')) {
+  chrome.tabs.get(info.tabId).then(async (tab) => {
+    if (tab.url?.includes('youtube.com')) {
+      const status = tabStatus.get(info.tabId) ?? 'unknown';
+      const rs = await getTabStorageKey<string>(tabStateKey(info.tabId));
+      applyIcon(info.tabId, getDotColor(status, rs === 'running'));
+    } else {
       applyIcon(info.tabId, null);
     }
   }).catch(() => {});
@@ -56,7 +60,8 @@ async function applyIcon(tabId: number, dotColor: string | null): Promise<void> 
 function getDotColor(status: string, running: boolean): string | null {
   if (running) return '#5cbcae';
   if (status === 'active') return '#9ca3af';
-  return '#ef4444';
+  if (status === 'not-found' || status === 'error') return '#ef4444';
+  return null;
 }
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
@@ -97,7 +102,10 @@ chrome.tabs.onRemoved.addListener((tabId) => {
 });
 
 chrome.tabs.onUpdated.addListener((tabId, info) => {
-  if (info.status === 'loading') tabStatus.delete(tabId);
+  if (info.status === 'loading') {
+    tabStatus.delete(tabId);
+    applyIcon(tabId, null).catch(() => {});
+  }
 });
 
 chrome.commands.onCommand.addListener(async (command) => {

@@ -10,7 +10,7 @@ if (window.self !== window.top && !window.location.pathname.startsWith('/live_ch
 }
 
 const POLL_INTERVAL_MS = 500;
-const POLL_MAX_ATTEMPTS = 20;
+const POLL_MAX_ATTEMPTS = 8;
 
 let currentAnchor: Element | null = null;
 let currentDoc: Document | null = null;
