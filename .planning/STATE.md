@@ -139,6 +139,7 @@ None yet.
 | 1 | Fix unsaved trigger, single-row layout, list chips + admin tab | 2026-03-17 | 1482721 | [1-o-status-de-n-o-salvo-est-sendo-triggado](./quick/1-o-status-de-n-o-salvo-est-sendo-triggado/) |
 | 260319-119 | Footer with GitHub link (bfbechlin) visible on all popup tabs | 2026-03-19 | c139bb6 | [260319-119-footer-com-link-para-github-bfbechlin-em](./quick/260319-119-footer-com-link-para-github-bfbechlin-em/) |
 | 260319-247 | npm run package:zip — build + zip dist + guia.pdf into pimbalizador.zip | 2026-03-19 | 2d69e17 | [260319-247-script-para-zipar-extensao-publicada](./quick/260319-247-script-para-zipar-extensao-publicada/) |
+| 260319-2uk | Add "Pimbalizador" label on left side of footer | 2026-03-19 | 00c3d17 | [260319-2uk-adicionar-pimbalizador-no-lado-esquerdo-](./quick/260319-2uk-adicionar-pimbalizador-no-lado-esquerdo-/) |
 
 ## Session Continuity
 
