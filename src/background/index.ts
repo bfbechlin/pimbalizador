@@ -45,10 +45,6 @@ async function renderIconWithBadge(baseUrl: string, dotColor: string | null, siz
 }
 
 async function applyIcon(tabId: number, dotColor: string | null): Promise<void> {
-  if (dotColor === null) {
-    chrome.action.setIcon({ tabId, path: { '16': 'icons/icon.ico', '48': 'icons/icon.ico' } }).catch(console.error);
-    return;
-  }
   const baseUrl = chrome.runtime.getURL('icons/icon.ico');
   const [img16, img48] = await Promise.all([
     renderIconWithBadge(baseUrl, dotColor, 16),

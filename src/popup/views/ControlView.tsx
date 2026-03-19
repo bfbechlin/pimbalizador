@@ -87,6 +87,14 @@ export function ControlView() {
   const allLists = lists.value;
   const [countdown, setCountdown] = useState<number | null>(null);
   const [shortcutLabel, setShortcutLabel] = useState<string | null>(null);
+  const [onYoutube, setOnYoutube] = useState(true);
+
+  useEffect(() => {
+    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+      const url = tabs[0]?.url ?? '';
+      setOnYoutube(url.includes('youtube.com'));
+    });
+  }, []);
 
   useEffect(() => {
     try {
@@ -135,13 +143,22 @@ export function ControlView() {
     <div class="flex flex-col gap-4 p-4">
       <p class="text-[10px] font-semibold uppercase tracking-wider text-gray-500">PAINEL DE CONTROLE</p>
 
-      <div class="flex items-center gap-2">
-        <span class={`w-2.5 h-2.5 rounded-full flex-shrink-0 ${dotColor}`} />
-        <span class="text-xs font-semibold text-gray-700">{statusWord}</span>
-        <span class="flex-1" />
-        <span class="text-xs text-gray-500">{CHAT_STATUS_LABEL[status]}</span>
-        <span class="text-gray-400 cursor-default text-xs" title={CHAT_STATUS_TOOLTIP[status]}>ⓘ</span>
-      </div>
+      {!onYoutube ? (
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full flex-shrink-0 bg-yellow-400" />
+          <span class="text-xs font-semibold text-gray-700">FORA</span>
+          <span class="flex-1" />
+          <span class="text-xs text-gray-500">Abra o YouTube para usar</span>
+        </div>
+      ) : (
+        <div class="flex items-center gap-2">
+          <span class={`w-2.5 h-2.5 rounded-full flex-shrink-0 ${dotColor}`} />
+          <span class="text-xs font-semibold text-gray-700">{statusWord}</span>
+          <span class="flex-1" />
+          <span class="text-xs text-gray-500">{CHAT_STATUS_LABEL[status]}</span>
+          <span class="text-gray-400 cursor-default text-xs" title={CHAT_STATUS_TOOLTIP[status]}>ⓘ</span>
+        </div>
+      )}
 
       <p class="text-[10px] font-semibold uppercase tracking-wider text-gray-500">CONFIGURAÇÕES DO BOT</p>
 
