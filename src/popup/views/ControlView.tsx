@@ -270,20 +270,22 @@ export function ControlView() {
         {running ? 'PARAR BOT (DESATIVAR)' : 'INICIAR BOT (ATIVAR)'}
       </button>
 
-      {running && (
+      {hasActiveLists && preview !== null && (
         <div class="bg-gray-100 rounded p-3 flex flex-col gap-1 text-xs text-gray-500">
-          <div>
-            <span>Lista: </span>
-            <span class="text-gray-700 font-medium">{activeListsVal.map((l) => l.name).join(', ') || '—'}</span>
-            <span> · </span>
-            <span>{cfg.msgsPerMin} msgs/min</span>
-            <span> · </span>
-            <span>{MODE_LABEL[cfg.mode]}</span>
-          </div>
+          {running && (
+            <div>
+              <span>Lista: </span>
+              <span class="text-gray-700 font-medium">{activeListsVal.map((l) => l.name).join(', ') || '—'}</span>
+              <span> · </span>
+              <span>{cfg.msgsPerMin} msgs/min</span>
+              <span> · </span>
+              <span>{MODE_LABEL[cfg.mode]}</span>
+            </div>
+          )}
           <div>
             <span>Próxima: </span>
             <span class="text-gray-700 font-medium truncate">{preview ?? '—'}</span>
-            {countdown !== null && (
+            {running && countdown !== null && (
               <span> · em {countdown}s</span>
             )}
           </div>

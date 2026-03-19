@@ -1,5 +1,6 @@
 import { signal } from '@preact/signals';
 import { loadFromStorage } from '../state';
+import { setStorageKey } from '../../shared/storage';
 
 const debugEnabled = signal(false);
 
@@ -30,7 +31,7 @@ export function AdminView() {
         <span class="text-sm text-gray-700">Modo debug</span>
         <button
           type="button"
-          onClick={() => { debugEnabled.value = !debugEnabled.value; }}
+          onClick={async () => { const next = !debugEnabled.value; debugEnabled.value = next; await setStorageKey('debug', next); }}
           class={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${
             debugEnabled.value ? 'bg-secondary' : 'bg-gray-300'
           }`}
