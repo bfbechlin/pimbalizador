@@ -209,3 +209,53 @@ describe('DOM failure retries', () => {
     expect(send.mock.calls.length).toBe(sendCountBeforeStop);
   });
 });
+
+describe('loop integration', () => {
+  it('enters slow mode wait then resumes when slow mode ends', async () => {
+    const anchor = document.createElement('div');
+    const getAnchor = vi.fn().mockReturnValue({ anchor, doc: document });
+    const send = vi.fn().mockReturnValue(true);
+    const onStatus = vi.fn();
+    const isSlowMode = vi.fn().mockReturnValueOnce(true).mockReturnValue(false);
+
+    startLoop(
+      { config: { ...baseConfig, msgsPerMin: 60, variancePct: 0 }, messages: [makeMsg('a')], mode: 'random' },
+      { getAnchor, send, onStatus, isSlowMode },
+    );
+
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(send).not.toHaveBeenCalled();
+    expect(onStatus).toHaveBeenCalledWith(expect.objectContaining({ status: 'slow-mode-wait' }));
+
+    await vi.advanceTimersByTimeAsync(3000 + 1000);
+    expect(send).toHaveBeenCalledTimes(1);
+  });
+
+  it('resets seqIndex to 0 on startLoop restart', async () => {
+    const msgs = [makeMsg('a'), makeMsg('b'), makeMsg('c')];
+    const anchor = document.createElement('div');
+    const getAnchor = vi.fn().mockReturnValue({ anchor, doc: document });
+    const send = vi.fn().mockReturnValue(true);
+    const onStatus = vi.fn();
+    const isSlowMode = vi.fn().mockReturnValue(false);
+
+    startLoop(
+      { config: { ...baseConfig, msgsPerMin: 60, variancePct: 0 }, messages: msgs, mode: 'sequential' },
+      { getAnchor, send, onStatus, isSlowMode },
+    );
+
+    await vi.advanceTimersByTimeAsync(1000);
+    await vi.advanceTimersByTimeAsync(1000);
+
+    stopLoop();
+    send.mockClear();
+
+    startLoop(
+      { config: { ...baseConfig, msgsPerMin: 60, variancePct: 0 }, messages: msgs, mode: 'sequential' },
+      { getAnchor, send, onStatus, isSlowMode },
+    );
+
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(send.mock.calls[0][0].id).toBe('a');
+  });
+});
