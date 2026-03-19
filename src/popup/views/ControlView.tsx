@@ -260,7 +260,7 @@ export function ControlView() {
 
       <button
         onClick={handleToggle}
-        disabled={!hasActiveLists}
+        disabled={!hasActiveLists || (!running && status !== 'active')}
         class={`w-full py-3 font-semibold rounded text-[13px] text-white disabled:opacity-50 disabled:cursor-not-allowed ${
           running
             ? 'bg-red-500 hover:bg-red-600'
