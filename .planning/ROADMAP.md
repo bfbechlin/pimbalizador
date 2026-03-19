@@ -145,3 +145,15 @@ Plans:
 - [ ] 07-01-PLAN.md — ControlView rewrite + StepperInput, ModeDropdown, StatusAvatar components + delete ConfigView
 - [ ] 07-02-PLAN.md — MensagensView (rename ListsView) + MessageRow dark theme + export/import JSON
 - [ ] 07-03-PLAN.md — App.tsx dark theme + tab rename + AdminView refresh + badge colors + dead code cleanup
+
+### Phase 8: Tech Debt Cleanup
+**Goal:** Close functional gaps identified by v1.0 audit — missing test coverage, broken debug toggle, and next-message preview visible in stopped state
+**Depends on:** Phase 7
+**Gap Closure:** Closes gaps from v1.0-MILESTONE-AUDIT.md
+**Requirements**: LOOP-02, LOOP-05, CTRL-05
+**Success Criteria** (what must be TRUE):
+  1. Slow mode detection and sequential seqIndex reset have test coverage in loop.test.ts
+  2. Admin debug toggle writes to chrome.storage.local so content script receives it
+  3. Next message preview (CTRL-05) is visible when bot is stopped (not only while running)
+  4. StatusAvatar dead code removed
+**Plans:** 1 plan
