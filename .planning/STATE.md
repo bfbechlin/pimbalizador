@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: Roadmap ready, awaiting plan
-stopped_at: Completed 07-ui-redesign-03-PLAN.md
-last_updated: "2026-03-18T22:09:27.719Z"
+stopped_at: Completed 08-tech-debt-cleanup-01-PLAN.md
+last_updated: "2026-03-19T02:41:02.127Z"
 last_activity: 2026-03-17 — Roadmap created for v1.1 (Phases 4-5)
 progress:
-  total_phases: 7
-  completed_phases: 7
-  total_plans: 16
-  completed_plans: 16
+  total_phases: 8
+  completed_phases: 8
+  total_plans: 17
+  completed_plans: 17
   percent: 0
 ---
 
@@ -68,6 +68,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 06-visual-refactor P01 | 10 | 2 tasks | 7 files |
 | Phase 07-ui-redesign P02 | 525563 | 2 tasks | 4 files |
 | Phase 07-ui-redesign P03 | 7 | 2 tasks | 4 files |
+| Phase 08-tech-debt-cleanup P01 | 7 | 2 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -115,6 +116,7 @@ Recent decisions affecting current work:
 - [Phase 07-ui-redesign]: MensagensView collapses/expands only — active list selection stays in ControlView chips
 - [Phase 07-ui-redesign]: Import sets lists.value directly with regenerated UUIDs
 - [Phase 07-ui-redesign]: SaveStatus in nav shows only Salvo flash; NÃO SALVO badge lives in MensagensView per CONTEXT
+- [Phase 08-tech-debt-cleanup]: pollForSlowModeEnd resolves then scheduleNextSend fires (1000ms delay) — slow mode test must advance POLL+interval ms to see send
 
 ### Roadmap Evolution
 
@@ -138,6 +140,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-18T22:09:27.717Z
-Stopped at: Completed 07-ui-redesign-03-PLAN.md
+Last session: 2026-03-19T02:41:02.124Z
+Stopped at: Completed 08-tech-debt-cleanup-01-PLAN.md
 Resume file: None

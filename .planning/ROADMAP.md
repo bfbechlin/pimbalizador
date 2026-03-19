@@ -156,7 +156,7 @@ Plans:
   2. Admin debug toggle writes to chrome.storage.local so content script receives it
   3. Next message preview (CTRL-05) is visible when bot is stopped (not only while running)
   4. StatusAvatar dead code removed
-**Plans:** 1 plan
+**Plans:** 1/1 plans complete
 
 Plans:
 - [ ] 08-01-PLAN.md — Loop test coverage (slow mode + seqIndex reset), debug toggle storage fix, preview ungating, StatusAvatar cleanup
