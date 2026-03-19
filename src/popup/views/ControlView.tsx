@@ -81,6 +81,7 @@ export function ControlView() {
   const running = runState.value === 'running';
   const activeListsVal = activeLists.value;
   const hasActiveLists = activeListsVal.length > 0;
+  const hasMessages = activeListsVal.some((l) => l.messages.length > 0);
   const preview = nextMessagePreview.value;
   const warning = rateWarning.value;
   const cfg = config.value;
@@ -260,7 +261,7 @@ export function ControlView() {
 
       <button
         onClick={handleToggle}
-        disabled={!hasActiveLists || (!running && status !== 'active')}
+        disabled={!hasActiveLists || !hasMessages || (!running && status !== 'active')}
         class={`w-full py-3 font-semibold rounded text-[13px] text-white disabled:opacity-50 disabled:cursor-not-allowed ${
           running
             ? 'bg-red-500 hover:bg-red-600'
