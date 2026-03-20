@@ -1,8 +1,9 @@
 import { signal } from '@preact/signals';
 import { loadFromStorage } from '../state';
-import { setStorageKey } from '../../shared/storage';
+import { getStorageKey, setStorageKey } from '../../shared/storage';
 
 const debugEnabled = signal(false);
+getStorageKey('debug').then(v => { debugEnabled.value = v ?? false; });
 
 export function AdminView() {
   async function handleReset() {

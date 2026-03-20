@@ -144,8 +144,8 @@ effect(() => {
   }
 });
 
-export function createList(name: string): void {
-  lists.value = [...lists.value, { id: crypto.randomUUID(), name, messages: [] }];
+export function createList(name: string, id = crypto.randomUUID()): void {
+  lists.value = [...lists.value, { id, name, messages: [] }];
 }
 
 export function renameList(id: string, name: string): void {

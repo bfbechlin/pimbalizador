@@ -17,14 +17,14 @@ import {
 import { sendToContent } from '../../shared/messaging';
 import type { SendConfig, MessageItem } from '../../shared/types';
 
-type StartPayload = { config: SendConfig; messages: MessageItem[]; mode: SendConfig['mode'] };
+type StartPayload = { config: SendConfig; messages: MessageItem[]; mode: SendConfig['mode']; activeListName?: string };
 
 function buildStartPayload(): StartPayload | null {
   const als = activeLists.value;
   const cfg = config.value;
   if (als.length === 0) return null;
   const messages = als.flatMap((l) => l.messages);
-  return { config: cfg, messages, mode: cfg.mode };
+  return { config: cfg, messages, mode: cfg.mode, activeListName: als.map((l) => l.name).join(', ') };
 }
 
 const CHAT_STATUS_LABEL: Record<typeof chatStatus.value, string> = {

@@ -39,22 +39,30 @@ describe('buildPayload', () => {
 describe('sendEvent', () => {
   beforeEach(() => mockFetch.mockClear());
 
-  it('POSTs to production endpoint when debug=false', () => {
+  it('POSTs to /mp/collect when debug=false', () => {
     sendEvent(config, 'uuid', 1711000000000, 'pimb_test', {});
     expect(mockFetch).toHaveBeenCalledWith(
       expect.stringContaining('/mp/collect'),
       expect.objectContaining({ method: 'POST' })
     );
-    expect(mockFetch).toHaveBeenCalledWith(
-      expect.not.stringContaining('/debug/mp/collect'),
-      expect.anything()
-    );
   });
 
-  it('POSTs to debug endpoint when debug=true', () => {
+  it('does not include debug_mode when debug=false', () => {
+    sendEvent(config, 'uuid', 1711000000000, 'pimb_test', {});
+    const body = JSON.parse((mockFetch.mock.calls[0][1] as RequestInit).body as string);
+    expect(body.events[0].params.debug_mode).toBeUndefined();
+  });
+
+  it('includes debug_mode: 1 in event params when debug=true', () => {
+    sendEvent({ ...config, debug: true }, 'uuid', 1711000000000, 'pimb_test', {});
+    const body = JSON.parse((mockFetch.mock.calls[0][1] as RequestInit).body as string);
+    expect(body.events[0].params.debug_mode).toBe(1);
+  });
+
+  it('still POSTs to /mp/collect when debug=true', () => {
     sendEvent({ ...config, debug: true }, 'uuid', 1711000000000, 'pimb_test', {});
     expect(mockFetch).toHaveBeenCalledWith(
-      expect.stringContaining('/debug/mp/collect'),
+      expect.stringContaining('/mp/collect'),
       expect.objectContaining({ method: 'POST' })
     );
   });

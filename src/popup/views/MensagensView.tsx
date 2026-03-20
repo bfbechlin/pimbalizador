@@ -1,9 +1,10 @@
 import { signal } from '@preact/signals';
-import { useRef, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { lists, isDirty, createList, renameList, deleteList, addMessage } from '../state';
 import { MessageRow } from '../components/MessageRow';
 
 const expandedId = signal<string | null>(null);
+const focusListId = signal<string | null>(null);
 const newListName = signal('');
 const renamingId = signal<string | null>(null);
 const renameValue = signal('');
@@ -19,8 +20,11 @@ export function MensagensView() {
 
   function submitNew() {
     if (newNameEmpty || newNameDuplicate) return;
-    createList(newListName.value.trim());
+    const id = crypto.randomUUID();
+    createList(newListName.value.trim(), id);
     newListName.value = '';
+    expandedId.value = id;
+    focusListId.value = id;
   }
 
   function startRename(id: string, currentName: string) {
@@ -231,32 +235,50 @@ export function MensagensView() {
   );
 }
 
+const YOUTUBE_COMMENT_LIMIT = 200;
+
 function AddMessageRow({ listId }: { listId: string }) {
   const [text, setText] = useState('');
+  const overLimit = text.length > YOUTUBE_COMMENT_LIMIT;
+  const ref = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    if (focusListId.value === listId) {
+      ref.current?.focus();
+      focusListId.value = null;
+    }
+  }, [listId]);
 
   function handleAdd() {
     const t = text.trim();
+    setText('');
     if (!t) return;
     addMessage(listId, t);
-    setText('');
   }
 
   return (
-    <div class="flex gap-2 mt-1">
-      <input
-        class="flex-1 bg-white border border-gray-300 rounded px-2 py-1 text-sm text-gray-900 placeholder-gray-400 outline-none focus:border-secondary"
+    <div class="flex flex-col gap-1 mt-1">
+      <textarea
+        ref={ref}
+        class="w-full bg-white border border-gray-300 rounded px-2 py-1 text-sm text-gray-900 placeholder-gray-400 outline-none focus:border-secondary resize-none"
         placeholder="Nova mensagem..."
+        rows={3}
         value={text}
-        onInput={(e) => setText((e.target as HTMLInputElement).value)}
-        onKeyDown={(e) => e.key === 'Enter' && handleAdd()}
+        onInput={(e) => setText((e.target as HTMLTextAreaElement).value)}
       />
-      <button
-        class="px-3 py-1 text-sm bg-secondary text-white rounded hover:bg-secondary/90 disabled:opacity-40 disabled:cursor-not-allowed"
-        onClick={handleAdd}
-        disabled={!text.trim()}
-      >
-        Adicionar
-      </button>
+      <div class="flex items-center justify-between">
+        <span class={`text-xs ${overLimit ? 'text-red-500' : 'text-gray-400'}`}>
+          {text.length}/{YOUTUBE_COMMENT_LIMIT}
+          {overLimit && ' — comentários do YouTube têm limite de 200 caracteres'}
+        </span>
+        <button
+          class="px-3 py-1 text-sm bg-secondary text-white rounded hover:bg-secondary/90 disabled:opacity-40 disabled:cursor-not-allowed"
+          onClick={handleAdd}
+          disabled={!text.trim()}
+        >
+          Adicionar
+        </button>
+      </div>
     </div>
   );
 }
