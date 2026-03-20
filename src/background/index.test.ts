@@ -19,6 +19,8 @@ class MockOffscreenCanvas {
 const chromeMock = {
   runtime: {
     onMessage: { addListener: vi.fn() },
+    onInstalled: { addListener: vi.fn() },
+    onStartup: { addListener: vi.fn() },
     sendMessage: vi.fn(),
     getURL: vi.fn((p: string) => `chrome-extension://id/${p}`),
     lastError: undefined,
@@ -49,6 +51,7 @@ vi.stubGlobal('chrome', chromeMock);
 vi.stubGlobal('fetch', vi.fn(() => Promise.resolve({ blob: () => Promise.resolve(new Blob()) })));
 vi.stubGlobal('createImageBitmap', vi.fn(() => Promise.resolve({ width: 48, height: 48 })));
 vi.stubGlobal('OffscreenCanvas', MockOffscreenCanvas);
+vi.stubGlobal('crypto', { randomUUID: vi.fn(() => 'test-uuid-1234') });
 
 await import('../background/index');
 
@@ -77,7 +80,7 @@ describe('background onRemoved cleanup', () => {
     const onRemoved = getListener(chromeMock.tabs.onRemoved.addListener, 1);
     onRemoved(42);
     expect(chromeMock.storage.local.remove).toHaveBeenCalledWith(
-      ['tab_state_42', 'tab_config_42', 'tab_chat_42'],
+      ['tab_state_42', 'tab_config_42', 'tab_chat_42', 'tab_session_42'],
       expect.any(Function)
     );
   });
@@ -97,6 +100,38 @@ describe('background onChanged per-tab icon', () => {
     });
     const onChanged = getListener(chromeMock.storage.onChanged.addListener);
     expect(() => onChanged({ tab_state_42: { newValue: 'running', oldValue: 'stopped' } })).not.toThrow();
+  });
+});
+
+describe('background initClientId', () => {
+  it('generates client_id on onInstalled when none exists', async () => {
+    vi.mocked(chromeMock.storage.local.get).mockImplementation((_key, cb) => {
+      (cb as ((r: Record<string, unknown>) => void) | undefined)?.({});
+    });
+    vi.mocked(chromeMock.storage.local.set).mockImplementation((_obj, cb) => {
+      (cb as (() => void) | undefined)?.();
+    });
+    const onInstalled = getListener(chromeMock.runtime.onInstalled.addListener);
+    onInstalled();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(chromeMock.storage.local.set).toHaveBeenCalledWith(
+      expect.objectContaining({ ga_client_id: 'test-uuid-1234' }),
+      expect.any(Function)
+    );
+  });
+
+  it('skips set when client_id already exists', async () => {
+    vi.mocked(chromeMock.storage.local.get).mockImplementation((_key, cb) => {
+      (cb as ((r: Record<string, unknown>) => void) | undefined)?.({ ga_client_id: 'existing-uuid' });
+    });
+    vi.mocked(chromeMock.storage.local.set).mockClear();
+    const onInstalled = getListener(chromeMock.runtime.onInstalled.addListener);
+    onInstalled();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(chromeMock.storage.local.set).not.toHaveBeenCalledWith(
+      expect.objectContaining({ ga_client_id: expect.anything() }),
+      expect.any(Function)
+    );
   });
 });
 

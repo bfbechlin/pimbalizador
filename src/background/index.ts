@@ -1,10 +1,19 @@
 import type { MessageList, SendConfig } from '../shared/types';
-import { tabStateKey, tabConfigKey, tabChatKey } from '../shared/types';
-import { getTabStorageKey, removeTabStorageKeys } from '../shared/storage';
+import { tabStateKey, tabConfigKey, tabChatKey, tabSessionKey } from '../shared/types';
+import { getTabStorageKey, setTabStorageKey, removeTabStorageKeys } from '../shared/storage';
 
 const tabStatus = new Map<number, string>();
 let baseBitmapCache: ImageBitmap | null = null;
 let lastActiveTabId: number | null = null;
+
+async function initClientId(): Promise<void> {
+  const existing = await getTabStorageKey<string>('ga_client_id');
+  if (existing) return;
+  await setTabStorageKey('ga_client_id', crypto.randomUUID());
+}
+
+chrome.runtime.onInstalled.addListener(() => { initClientId(); });
+chrome.runtime.onStartup.addListener(() => { initClientId(); });
 
 chrome.tabs.onActivated.addListener((info) => {
   lastActiveTabId = info.tabId;
@@ -98,6 +107,7 @@ chrome.tabs.onRemoved.addListener((tabId) => {
     tabStateKey(tabId),
     tabConfigKey(tabId),
     tabChatKey(tabId),
+    tabSessionKey(tabId),
   ]);
 });
 
