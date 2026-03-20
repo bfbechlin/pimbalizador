@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: Not started
-stopped_at: Completed 10-01-PLAN.md
-last_updated: "2026-03-20T20:21:42.891Z"
+stopped_at: Completed 10-02-PLAN.md
+last_updated: "2026-03-20T20:25:07.409Z"
 last_activity: 2026-03-20 — Roadmap created for v1.1 GA (phases 9-10)
 progress:
   total_phases: 10
-  completed_phases: 9
+  completed_phases: 10
   total_plans: 21
-  completed_plans: 20
+  completed_plans: 21
   percent: 0
 ---
 
@@ -72,6 +72,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 09-analytics-foundation P01 | 64 | 1 tasks | 4 files |
 | Phase 09-analytics-foundation P02 | 5 | 2 tasks | 5 files |
 | Phase 10-analytics-events-adminview P01 | 8 | 2 tasks | 5 files |
+| Phase 10-analytics-events-adminview P02 | 8 | 1 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -130,6 +131,7 @@ Recent decisions affecting current work:
 - [Phase 10-analytics-events-adminview]: onMessageSent index: sequential uses (seqIndex-1+len)%len; random uses indexOf(msg)
 - [Phase 10-analytics-events-adminview]: ANALYTICS_EVENT handler: fire-and-forget, guards on clientId, ensureSessionId lazy-creates per tab
 - [Phase 10-analytics-events-adminview]: Tab-close pimb_session_stop: best-effort (duration_ms=0), Promise.all then finally for cleanup ordering
+- [Phase 10-analytics-events-adminview]: sendAnalytics calls sendMessage without callback (fire-and-forget); test mock updated to optional cb
 
 ### Roadmap Evolution
 
@@ -162,6 +164,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-20T20:21:35.477Z
-Stopped at: Completed 10-01-PLAN.md
+Last session: 2026-03-20T20:25:07.406Z
+Stopped at: Completed 10-02-PLAN.md
 Resume file: None
