@@ -99,10 +99,10 @@
 
 ### Analytics — Eventos
 
-- [ ] **ANLX-06**: Evento `pimb_session_start` é disparado ao iniciar o envio com parâmetros: `msgs_per_min`, `variance_pct`, `mode`, `active_list_name`
-- [ ] **ANLX-07**: Evento `pimb_session_stop` é disparado ao parar o envio (popup, shortcut ou tab close) com parâmetros: `duration_ms`, `messages_sent_count`
-- [ ] **ANLX-08**: Evento `pimb_message_sent` é disparado após cada mensagem enviada com sucesso com parâmetros: `message_text` (truncado 96 chars), `mode`, `message_index`
-- [ ] **ANLX-09**: Evento `pimb_error` é disparado em falhas do loop com parâmetro: `error_type` (valores: `dom_not_found`, `send_failed`, `slow_mode`, `max_retries_exceeded`)
+- [x] **ANLX-06**: Evento `pimb_session_start` é disparado ao iniciar o envio com parâmetros: `msgs_per_min`, `variance_pct`, `mode`, `active_list_name`
+- [x] **ANLX-07**: Evento `pimb_session_stop` é disparado ao parar o envio (popup, shortcut ou tab close) com parâmetros: `duration_ms`, `messages_sent_count`
+- [x] **ANLX-08**: Evento `pimb_message_sent` é disparado após cada mensagem enviada com sucesso com parâmetros: `message_text` (truncado 96 chars), `mode`, `message_index`
+- [x] **ANLX-09**: Evento `pimb_error` é disparado em falhas do loop com parâmetro: `error_type` (valores: `dom_not_found`, `send_failed`, `slow_mode`, `max_retries_exceeded`)
 
 ## v2 Requirements
 
@@ -185,10 +185,10 @@
 | ANLX-03 | Phase 9 | Complete |
 | ANLX-04 | Phase 9 | Complete |
 | ANLX-05 | Phase 9 | Complete |
-| ANLX-06 | Phase 10 | Pending |
-| ANLX-07 | Phase 10 | Pending |
-| ANLX-08 | Phase 10 | Pending |
-| ANLX-09 | Phase 10 | Pending |
+| ANLX-06 | Phase 10 | Complete |
+| ANLX-07 | Phase 10 | Complete |
+| ANLX-08 | Phase 10 | Complete |
+| ANLX-09 | Phase 10 | Complete |
 
 **Coverage:**
 - v1.0 requirements: 35 total — mapped: 35 ✓

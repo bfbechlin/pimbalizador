@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: Not started
-stopped_at: Completed 09-02-PLAN.md
-last_updated: "2026-03-20T19:55:36.425Z"
+stopped_at: Completed 10-01-PLAN.md
+last_updated: "2026-03-20T20:21:42.891Z"
 last_activity: 2026-03-20 — Roadmap created for v1.1 GA (phases 9-10)
 progress:
   total_phases: 10
   completed_phases: 9
-  total_plans: 19
-  completed_plans: 19
+  total_plans: 21
+  completed_plans: 20
   percent: 0
 ---
 
@@ -71,6 +71,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 08-tech-debt-cleanup P01 | 7 | 2 tasks | 4 files |
 | Phase 09-analytics-foundation P01 | 64 | 1 tasks | 4 files |
 | Phase 09-analytics-foundation P02 | 5 | 2 tasks | 5 files |
+| Phase 10-analytics-events-adminview P01 | 8 | 2 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -126,6 +127,9 @@ Recent decisions affecting current work:
 - [Phase 09-analytics-foundation]: analytics.ts zero imports — purity contract (ANLX-04)
 - [Phase 09-analytics-foundation]: initClientId on onInstalled+onStartup ensures client_id persists across install/restart
 - [Phase 09-analytics-foundation]: ANALYTICS_EVENT added to ToBackground now for Phase 10 typed contract
+- [Phase 10-analytics-events-adminview]: onMessageSent index: sequential uses (seqIndex-1+len)%len; random uses indexOf(msg)
+- [Phase 10-analytics-events-adminview]: ANALYTICS_EVENT handler: fire-and-forget, guards on clientId, ensureSessionId lazy-creates per tab
+- [Phase 10-analytics-events-adminview]: Tab-close pimb_session_stop: best-effort (duration_ms=0), Promise.all then finally for cleanup ordering
 
 ### Roadmap Evolution
 
@@ -158,6 +162,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-20T19:51:17.542Z
-Stopped at: Completed 09-02-PLAN.md
+Last session: 2026-03-20T20:21:35.477Z
+Stopped at: Completed 10-01-PLAN.md
 Resume file: None
