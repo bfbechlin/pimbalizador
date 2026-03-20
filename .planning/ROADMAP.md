@@ -6,6 +6,8 @@ Three phases deliver the full v1.0 product. Phase 1 proves the extension loads a
 
 v1.1 adds two phases: Phase 4 refactors state to be keyed by tab ID and fixes popup sync, enabling true multi-tab operation. Phase 5 adds keyboard shortcut control, completing the milestone.
 
+v1.1 GA adds two phases: Phase 9 builds the analytics infrastructure (module, IDs, routing, manifest). Phase 10 wires all four GA4 events and the AdminView credential UI.
+
 ## Phases
 
 **Phase Numbering:**
@@ -19,6 +21,11 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 3: Popup UI + Controls** - Complete user-facing popup with list management and controls (completed 2026-03-17)
 - [x] **Phase 4: Multi-Tab State + Popup Sync** - State keyed by tab ID; popup reads real state on open (completed 2026-03-18)
 - [x] **Phase 5: Keyboard Shortcut** - Start/stop via chrome.commands, works with popup closed (completed 2026-03-18)
+- [x] **Phase 6: Visual Refactor** - New color palette + runtime favicon badge via OffscreenCanvas
+- [x] **Phase 7: UI Redesign** - Complete dark-theme visual overhaul matching mockup
+- [x] **Phase 8: Tech Debt Cleanup** - Loop test coverage, debug toggle fix, preview ungating
+- [ ] **Phase 9: Analytics Foundation** - GA4 module, IDs, routing architecture, manifest permissions
+- [ ] **Phase 10: Analytics Events + AdminView** - All four GA4 events wired; credential UI in AdminView
 
 ## Phase Details
 
@@ -98,19 +105,6 @@ Plans:
 Plans:
 - [ ] 05-01-PLAN.md — Shortcut hint in ControlView (chrome.commands.getAll, platform-formatted label)
 
-## Progress
-
-**Execution Order:**
-Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7
-
-| Phase | Plans Complete | Status | Completed |
-|-------|----------------|--------|-----------|
-| 1. Scaffold + DOM | 3/3 | Complete | 2026-03-14 |
-| 2. Storage + Send Engine | 2/2 | Complete | 2026-03-16 |
-| 3. Popup UI + Controls | 3/3 | Complete | 2026-03-17 |
-| 4. Multi-Tab State + Popup Sync | 2/2 | Complete   | 2026-03-18 |
-| 5. Keyboard Shortcut | 1/1 | Complete   | 2026-03-18 |
-
 ### Phase 6: Visual Refactor
 
 **Goal:** Apply new color palette + runtime favicon badge compositing for a cohesive visual identity
@@ -160,3 +154,44 @@ Plans:
 
 Plans:
 - [ ] 08-01-PLAN.md — Loop test coverage (slow mode + seqIndex reset), debug toggle storage fix, preview ungating, StatusAvatar cleanup
+
+### Phase 9: Analytics Foundation
+**Goal**: GA4 plumbing exists — module built and tested, IDs persisted, all GA4 calls routed through background, manifest permits the network
+**Depends on**: Phase 8
+**Requirements**: ANLX-01, ANLX-02, ANLX-03, ANLX-04, ANLX-05
+**Success Criteria** (what must be TRUE):
+  1. Extension loads with `host_permissions` for google-analytics.com and no manifest validation errors
+  2. `client_id` is generated once and survives extension restarts (same value on repeated opens)
+  3. `session_id` is generated per session per tab and persists across service worker restarts mid-session
+  4. Content script never calls `fetch()` to google-analytics.com — all GA4 outbound goes through background
+  5. `analytics.ts` pure module passes Vitest unit tests with mocked fetch
+**Plans**: TBD
+
+### Phase 10: Analytics Events + AdminView
+**Goal**: All four GA4 events fire at the right moments and the user can configure credentials in AdminView
+**Depends on**: Phase 9
+**Requirements**: ANLX-06, ANLX-07, ANLX-08, ANLX-09
+**Success Criteria** (what must be TRUE):
+  1. Starting a session fires `pimb_session_start` with correct config params visible in GA4 DebugView
+  2. Stopping a session (popup, shortcut, or tab close) fires `pimb_session_stop` with `duration_ms` and `messages_sent_count`
+  3. Each successful message send fires `pimb_message_sent` with `message_text` truncated to 96 chars
+  4. A loop failure fires `pimb_error` with the correct `error_type` value from the enum
+**Plans**: TBD
+
+## Progress
+
+**Execution Order:**
+Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9 → 10
+
+| Phase | Plans Complete | Status | Completed |
+|-------|----------------|--------|-----------|
+| 1. Scaffold + DOM | 3/3 | Complete | 2026-03-14 |
+| 2. Storage + Send Engine | 2/2 | Complete | 2026-03-16 |
+| 3. Popup UI + Controls | 3/3 | Complete | 2026-03-17 |
+| 4. Multi-Tab State + Popup Sync | 2/2 | Complete   | 2026-03-18 |
+| 5. Keyboard Shortcut | 1/1 | Complete   | 2026-03-18 |
+| 6. Visual Refactor | 2/2 | Complete | 2026-03-19 |
+| 7. UI Redesign | 3/3 | Complete | 2026-03-19 |
+| 8. Tech Debt Cleanup | 1/1 | Complete | 2026-03-20 |
+| 9. Analytics Foundation | 0/? | Not started | - |
+| 10. Analytics Events + AdminView | 0/? | Not started | - |

@@ -180,16 +180,22 @@
 | VIS-01 | Phase 6 | Complete |
 | VIS-02 | Phase 6 | Complete |
 | VIS-03 | Phase 6 | Complete |
+| ANLX-01 | Phase 9 | Pending |
+| ANLX-02 | Phase 9 | Pending |
+| ANLX-03 | Phase 9 | Pending |
+| ANLX-04 | Phase 9 | Pending |
+| ANLX-05 | Phase 9 | Pending |
+| ANLX-06 | Phase 10 | Pending |
+| ANLX-07 | Phase 10 | Pending |
+| ANLX-08 | Phase 10 | Pending |
+| ANLX-09 | Phase 10 | Pending |
 
 **Coverage:**
-- v1.1 requirements: 13 total
-- Mapped to phases: 13
+- v1.0 requirements: 35 total — mapped: 35 ✓
+- v1.1 requirements: 13 total — mapped: 13 ✓
+- v1.1 GA requirements: 9 total — mapped: 9 ✓
 - Unmapped: 0 ✓
-
-**v1.1 GA coverage:**
-- v1.1 GA requirements: 9 total (ANLX-01..09)
-- Mapped to phases: TBD (roadmap pending)
 
 ---
 *Requirements defined: 2026-03-13*
-*Last updated: 2026-03-20 after v1.1 GA milestone definition*
+*Last updated: 2026-03-20 after v1.1 GA roadmap creation (phases 9-10)*

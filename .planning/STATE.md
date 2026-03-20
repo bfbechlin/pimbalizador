@@ -2,12 +2,12 @@
 gsd_state_version: 1.0
 milestone: v1.1 GA
 milestone_name: GA
-status: Defining requirements
-stopped_at: —
+status: Roadmap ready
+stopped_at: Phase 9
 last_updated: "2026-03-20T00:00:00.000Z"
-last_activity: 2026-03-20 — Milestone v1.1 GA started
+last_activity: 2026-03-20 — Roadmap created for v1.1 GA (phases 9-10)
 progress:
-  total_phases: 0
+  total_phases: 2
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -23,14 +23,14 @@ See: .planning/PROJECT.md (updated 2026-03-13)
 **UI Language:** PT-BR — todo texto visível ao usuário deve estar em Português (Brasil).
 
 **Core value:** Comentários chegam na live de forma automática, com timing variável e seleção configurável, sem o usuário precisar fazer nada após iniciar.
-**Current focus:** Phase 4 — Multi-Tab State + Popup Sync
+**Current focus:** Phase 9 — Analytics Foundation
 
 ## Current Position
 
-Phase: Not started (defining requirements)
+Phase: 9 — Analytics Foundation
 Plan: —
-Status: Defining requirements
-Last activity: 2026-03-20 — Milestone v1.1 GA started
+Status: Not started
+Last activity: 2026-03-20 — Roadmap created for v1.1 GA (phases 9-10)
 
 Progress: [░░░░░░░░░░] 0%
 
@@ -117,11 +117,16 @@ Recent decisions affecting current work:
 - [Phase 07-ui-redesign]: Import sets lists.value directly with regenerated UUIDs
 - [Phase 07-ui-redesign]: SaveStatus in nav shows only Salvo flash; NÃO SALVO badge lives in MensagensView per CONTEXT
 - [Phase 08-tech-debt-cleanup]: pollForSlowModeEnd resolves then scheduleNextSend fires (1000ms delay) — slow mode test must advance POLL+interval ms to see send
+- [v1.1 GA roadmap]: All GA4 outbound exclusively in background service worker — content script sends ANALYTICS_EVENT message, never fetch()
+- [v1.1 GA roadmap]: ANLX-01 is hardcoded ga-config.ts; ANLX-02/03 are ID persistence; ANLX-04/05 are architecture + manifest — all grouped in Phase 9
+- [v1.1 GA roadmap]: Four events (ANLX-06..09) + AdminView credential UI (implicit in ANLX-01 per PROJECT.md) grouped in Phase 10
 
 ### Roadmap Evolution
 
 - Phase 6 added: Visual Refactor (shadcn UI, color palette, favicon status indicators)
 - Phase 7 added: UI Redesign (complete visual overhaul with mockup reference)
+- Phase 9 added: Analytics Foundation (GA4 module, IDs, routing, manifest)
+- Phase 10 added: Analytics Events + AdminView (four GA4 events, credential UI)
 
 ### Pending Todos
 
@@ -131,6 +136,8 @@ None yet.
 
 - [Phase 1]: execCommand('insertText') deprecation — functional as of mid-2025, verify at implementation time; have InputEvent fallback ready
 - [Phase 1]: YouTube DOM selectors need runtime validation against a live stream before committing
+- [Phase 9]: session_id format ambiguity (string vs number) — validate via GA4 DebugView at implementation time
+- [Phase 10]: DebugView endpoint must not appear in production code paths — use chrome.management.getSelf().installType at runtime
 
 ### Quick Tasks Completed
 
@@ -145,6 +152,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-19T02:41:02.124Z
-Stopped at: Completed 08-tech-debt-cleanup-01-PLAN.md
+Last session: 2026-03-20T00:00:00.000Z
+Stopped at: Roadmap created for v1.1 GA — ready to plan Phase 9
 Resume file: None
