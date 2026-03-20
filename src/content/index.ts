@@ -17,6 +17,9 @@ let currentDoc: Document | null = null;
 let pollTimer: ReturnType<typeof setTimeout> | null = null;
 let debugEnabled = false;
 
+let sessionStartMs: number | null = null;
+let messagesSentCount = 0;
+
 let myTabId: number | null = null;
 let tabIdReady: Promise<number | null>;
 
@@ -26,6 +29,10 @@ tabIdReady = new Promise((resolve) => {
     resolve(myTabId);
   });
 });
+
+function sendAnalytics(eventName: string, params: Record<string, unknown>): void {
+  chrome.runtime.sendMessage({ type: 'ANALYTICS_EVENT', eventName, params });
+}
 
 getStorageKey('debug').then(v => { debugEnabled = v ?? false; });
 
@@ -58,6 +65,14 @@ function cleanup() {
   if (pollTimer !== null) {
     clearTimeout(pollTimer);
     pollTimer = null;
+  }
+  if (sessionStartMs !== null) {
+    sendAnalytics('pimb_session_stop', {
+      duration_ms: Date.now() - sessionStartMs,
+      messages_sent_count: messagesSentCount,
+    });
+    sessionStartMs = null;
+    messagesSentCount = 0;
   }
   currentAnchor = null;
   currentDoc = null;
@@ -126,11 +141,36 @@ onContentMessage((msg) => {
           const btn = doc.querySelector('#send-button') as HTMLButtonElement | null;
           return btn?.disabled === true;
         },
+        onMessageSent: (item, mode, messageIndex) => {
+          messagesSentCount++;
+          sendAnalytics('pimb_message_sent', {
+            message_text: item.text.slice(0, 96),
+            mode,
+            message_index: messageIndex,
+          });
+        },
+        onError: (errorType) => {
+          sendAnalytics('pimb_error', { error_type: errorType });
+        },
       });
+      sendAnalytics('pimb_session_start', {
+        msgs_per_min: payload.config.msgsPerMin,
+        variance_pct: payload.config.variancePct,
+        mode: payload.mode,
+        active_list_name: payload.activeListName ?? '',
+      });
+      sessionStartMs = Date.now();
+      messagesSentCount = 0;
       if (myTabId) setTabStorageKey(tabStateKey(myTabId), 'running').catch(() => {});
     });
   }
   if (msg.type === 'STOP') {
+    sendAnalytics('pimb_session_stop', {
+      duration_ms: sessionStartMs ? Date.now() - sessionStartMs : 0,
+      messages_sent_count: messagesSentCount,
+    });
+    sessionStartMs = null;
+    messagesSentCount = 0;
     stopLoop();
     if (myTabId) setTabStorageKey(tabStateKey(myTabId), 'stopped').catch(() => {});
     broadcastStatus({ type: 'STATUS', status: 'active' });
