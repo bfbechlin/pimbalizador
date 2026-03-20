@@ -1,6 +1,8 @@
 import type { MessageList, SendConfig } from '../shared/types';
 import { tabStateKey, tabConfigKey, tabChatKey, tabSessionKey } from '../shared/types';
-import { getTabStorageKey, setTabStorageKey, removeTabStorageKeys } from '../shared/storage';
+import { getTabStorageKey, setTabStorageKey, removeTabStorageKeys, getStorageKey } from '../shared/storage';
+import { sendEvent } from '../shared/analytics';
+import { GA_CONFIG } from '../shared/ga-config';
 
 const tabStatus = new Map<number, string>();
 let baseBitmapCache: ImageBitmap | null = null;
@@ -10,6 +12,15 @@ async function initClientId(): Promise<void> {
   const existing = await getTabStorageKey<string>('ga_client_id');
   if (existing) return;
   await setTabStorageKey('ga_client_id', crypto.randomUUID());
+}
+
+async function ensureSessionId(tabId: number): Promise<number> {
+  const key = tabSessionKey(tabId);
+  const existing = await getTabStorageKey<number>(key);
+  if (existing) return existing;
+  const id = Date.now();
+  await setTabStorageKey(key, id);
+  return id;
 }
 
 chrome.runtime.onInstalled.addListener(() => { initClientId(); });
@@ -78,6 +89,19 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     sendResponse({ tabId: sender.tab?.id });
     return true;
   }
+  if (msg.type === 'ANALYTICS_EVENT') {
+    const tabId = sender.tab?.id;
+    if (!tabId) return;
+    Promise.all([
+      getTabStorageKey<string>('ga_client_id'),
+      ensureSessionId(tabId),
+      getStorageKey('debug'),
+    ]).then(([clientId, sessionId, debug]) => {
+      if (!clientId) return;
+      sendEvent({ ...GA_CONFIG, debug: debug ?? false }, clientId, sessionId, msg.eventName, msg.params);
+    });
+    return;
+  }
   if (msg.type !== 'STATUS') return;
   const tabId = sender.tab?.id;
   if (!tabId) return;
@@ -103,12 +127,30 @@ chrome.storage.onChanged.addListener((changes) => {
 
 chrome.tabs.onRemoved.addListener((tabId) => {
   tabStatus.delete(tabId);
-  removeTabStorageKeys([
-    tabStateKey(tabId),
-    tabConfigKey(tabId),
-    tabChatKey(tabId),
-    tabSessionKey(tabId),
-  ]);
+  Promise.all([
+    getTabStorageKey<string>(tabStateKey(tabId)),
+    getTabStorageKey<string>('ga_client_id'),
+    getTabStorageKey<number>(tabSessionKey(tabId)),
+  ]).then(([runState, clientId, sessionId]) => {
+    if (runState === 'running' && clientId && sessionId) {
+      getStorageKey('debug').then((debug) => {
+        sendEvent(
+          { ...GA_CONFIG, debug: debug ?? false },
+          clientId,
+          sessionId,
+          'pimb_session_stop',
+          { duration_ms: 0, messages_sent_count: 0 },
+        );
+      });
+    }
+  }).finally(() => {
+    removeTabStorageKeys([
+      tabStateKey(tabId),
+      tabConfigKey(tabId),
+      tabChatKey(tabId),
+      tabSessionKey(tabId),
+    ]);
+  });
 });
 
 chrome.tabs.onUpdated.addListener((tabId, info) => {
@@ -145,7 +187,7 @@ chrome.commands.onCommand.addListener(async (command) => {
     if (!activeList) return;
     chrome.tabs.sendMessage(tabId, {
       type: 'START',
-      payload: { config: tabConfig, messages: activeList.messages, mode: tabConfig.mode },
+      payload: { config: tabConfig, messages: activeList.messages, mode: tabConfig.mode, activeListName: activeList.name },
     }).catch(() => {});
   }
 });

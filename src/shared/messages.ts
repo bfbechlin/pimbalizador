@@ -1,6 +1,6 @@
 import type { SendConfig, MessageItem } from './types';
 
-type StartPayload = { config: SendConfig; messages: MessageItem[]; mode: SendConfig['mode'] };
+type StartPayload = { config: SendConfig; messages: MessageItem[]; mode: SendConfig['mode']; activeListName?: string };
 
 export type ToContent =
   | { type: 'PING' }

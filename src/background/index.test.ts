@@ -71,14 +71,18 @@ describe('background GET_TAB_ID handler', () => {
 
 describe('background onRemoved cleanup', () => {
   beforeEach(() => {
+    vi.mocked(chromeMock.storage.local.get).mockImplementation((_key, cb) => {
+      (cb as ((r: Record<string, unknown>) => void) | undefined)?.({});
+    });
     vi.mocked(chromeMock.storage.local.remove).mockImplementation((_keys, cb) => {
       (cb as (() => void) | undefined)?.();
     });
   });
 
-  it('removes per-tab storage keys', () => {
+  it('removes per-tab storage keys', async () => {
     const onRemoved = getListener(chromeMock.tabs.onRemoved.addListener, 1);
     onRemoved(42);
+    await new Promise((r) => setTimeout(r, 0));
     expect(chromeMock.storage.local.remove).toHaveBeenCalledWith(
       ['tab_state_42', 'tab_config_42', 'tab_chat_42', 'tab_session_42'],
       expect.any(Function)
@@ -170,6 +174,7 @@ describe('background commands toggle', () => {
         config: mockConfig,
         messages: mockLists[0].messages,
         mode: 'random',
+        activeListName: 'Test',
       },
     });
   });
@@ -179,5 +184,101 @@ describe('background commands toggle', () => {
     const onCommand = getListener(chromeMock.commands.onCommand.addListener);
     await (onCommand as (cmd: string) => Promise<void>)('some-other-command');
     expect(chromeMock.tabs.sendMessage).not.toHaveBeenCalled();
+  });
+});
+
+describe('background ANALYTICS_EVENT handler', () => {
+  it('calls sendEvent with client_id and session_id from storage', async () => {
+    vi.mocked(chromeMock.storage.local.get).mockImplementation((key, cb) => {
+      const k = Array.isArray(key) ? key[0] : key;
+      const results: Record<string, unknown> = {
+        ga_client_id: 'client-abc',
+        tab_session_42: 99999,
+        debug: false,
+      };
+      (cb as ((r: Record<string, unknown>) => void) | undefined)?.({ [k as string]: results[k as string] });
+    });
+    vi.mocked(chromeMock.storage.local.set).mockImplementation((_obj, cb) => {
+      (cb as (() => void) | undefined)?.();
+    });
+
+    const sendEventMock = vi.fn();
+    vi.doMock('../shared/analytics', () => ({ sendEvent: sendEventMock }));
+
+    const fetchMock = vi.mocked(globalThis.fetch as ReturnType<typeof vi.fn>);
+    fetchMock.mockClear();
+
+    const onMessage = getListener(chromeMock.runtime.onMessage.addListener);
+    onMessage(
+      { type: 'ANALYTICS_EVENT', eventName: 'pimb_session_start', params: { list_name: 'MyList' } },
+      { tab: { id: 42 } },
+      vi.fn(),
+    );
+    await new Promise((r) => setTimeout(r, 0));
+    expect(fetchMock).toHaveBeenCalled();
+  });
+
+  it('does not call sendEvent when no tabId on sender', async () => {
+    const fetchMock = vi.mocked(globalThis.fetch as ReturnType<typeof vi.fn>);
+    fetchMock.mockClear();
+
+    const onMessage = getListener(chromeMock.runtime.onMessage.addListener);
+    onMessage(
+      { type: 'ANALYTICS_EVENT', eventName: 'test', params: {} },
+      {},
+      vi.fn(),
+    );
+    await new Promise((r) => setTimeout(r, 0));
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+describe('background pimb_session_stop on tab close', () => {
+  it('fires pimb_session_stop when runState is running', async () => {
+    vi.mocked(chromeMock.storage.local.get).mockImplementation((key, cb) => {
+      const k = Array.isArray(key) ? key[0] : key;
+      const results: Record<string, unknown> = {
+        tab_state_55: 'running',
+        ga_client_id: 'client-xyz',
+        tab_session_55: 123456,
+        debug: false,
+      };
+      (cb as ((r: Record<string, unknown>) => void) | undefined)?.({ [k as string]: results[k as string] });
+    });
+    vi.mocked(chromeMock.storage.local.remove).mockImplementation((_keys, cb) => {
+      (cb as (() => void) | undefined)?.();
+    });
+
+    const fetchMock = vi.mocked(globalThis.fetch as ReturnType<typeof vi.fn>);
+    fetchMock.mockClear();
+
+    const onRemoved = getListener(chromeMock.tabs.onRemoved.addListener, 1);
+    onRemoved(55);
+    await new Promise((r) => setTimeout(r, 0));
+    const [, fetchOptions] = fetchMock.mock.calls[0] as [string, { body: string }];
+    expect(JSON.parse(fetchOptions.body).events[0].name).toBe('pimb_session_stop');
+  });
+
+  it('does not fire pimb_session_stop when runState is stopped', async () => {
+    vi.mocked(chromeMock.storage.local.get).mockImplementation((key, cb) => {
+      const k = Array.isArray(key) ? key[0] : key;
+      const results: Record<string, unknown> = {
+        tab_state_66: 'stopped',
+        ga_client_id: 'client-xyz',
+        tab_session_66: 123456,
+      };
+      (cb as ((r: Record<string, unknown>) => void) | undefined)?.({ [k as string]: results[k as string] });
+    });
+    vi.mocked(chromeMock.storage.local.remove).mockImplementation((_keys, cb) => {
+      (cb as (() => void) | undefined)?.();
+    });
+
+    const fetchMock = vi.mocked(globalThis.fetch as ReturnType<typeof vi.fn>);
+    fetchMock.mockClear();
+
+    const onRemoved = getListener(chromeMock.tabs.onRemoved.addListener, 1);
+    onRemoved(66);
+    await new Promise((r) => setTimeout(r, 0));
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });
