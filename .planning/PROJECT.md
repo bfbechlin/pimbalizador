@@ -22,12 +22,11 @@ Comentários chegam na live de forma automática, com timing variável e seleç�
 
 ### Active
 
-<!-- Current Milestone: v1.1 State & Multi-Tab -->
+<!-- Current Milestone: v1.1 GA -->
 
-- [ ] Extensão opera de forma independente em múltiplas tabs do YouTube Live simultaneamente
-- [ ] Config (msgs/min, modo, variância, lista ativa) é salva por tab ID no storage
-- [ ] Popup sincroniza estado real (rodando/parado, chat status) ao abrir
-- [ ] Usuário pode iniciar/parar com atalho de teclado
+- [ ] Extensão envia eventos de analytics (start, stop, erros, configuração, mensagens enviadas) via GA4 Measurement Protocol
+- [ ] Eventos incluem conteúdo das mensagens enviadas e duração da sessão
+- [ ] measurement_id e api_secret são configuráveis pelo usuário (AdminView)
 
 ### Out of Scope
 
@@ -51,14 +50,14 @@ Comentários chegam na live de forma automática, com timing variável e seleç�
 - **Armazenamento**: chrome.storage.local apenas — sem servidor
 - **Target**: YouTube Live chat únicamente
 
-## Current Milestone: v1.1 State & Multi-Tab
+## Current Milestone: v1.1 GA
 
-**Goal:** Refatorar estado para ser keyed por tab ID, corrigir popup stale e adicionar keyboard shortcut.
+**Goal:** Adicionar integração com GA4 Measurement Protocol para tracking granular de uso da extensão.
 
 **Target features:**
-- Multi-tab: estado de execução + config por tab ID; listas globais
-- Popup sync: re-lê estado do storage ao abrir (running/stopped + chat status)
-- Keyboard shortcut: iniciar/parar via chrome.commands
+- Analytics: events de start/stop, erros, config usada, mensagens enviadas, duração de sessão
+- Setup: measurement_id + api_secret configuráveis via AdminView (chrome.storage.local)
+- Client ID persistido para identificar sessões únicas
 
 ## Key Decisions
 
@@ -71,4 +70,4 @@ Comentários chegam na live de forma automática, com timing variável e seleç�
 | Listas globais, config por tab | Listas são ativos do usuário; config/estado é contexto da tab | — Pending |
 
 ---
-*Last updated: 2026-03-17 after v1.1 milestone start*
+*Last updated: 2026-03-20 after v1.1 GA milestone start*
