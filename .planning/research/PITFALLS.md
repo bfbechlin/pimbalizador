@@ -244,3 +244,194 @@
 - YouTube Live chat DOM behavior based on well-documented community findings (contenteditable + React/Polymer pattern) — MEDIUM confidence; YouTube can change selectors at any time
 - `yt-navigate-finish` event is a community-documented pattern, not an official YouTube API — MEDIUM confidence, validate in testing
 - `execCommand('insertText')` deprecation status: deprecated per W3C but functional in Chrome content scripts as of mid-2025 — verify against current Chrome version before shipping
+
+---
+
+---
+
+# GA4 Measurement Protocol Pitfalls (v1.1 GA Milestone)
+
+**Domain:** GA4 Measurement Protocol added to existing MV3 Chrome Extension
+**Researched:** 2026-03-20
+
+---
+
+## Critical Pitfalls
+
+### GA Pitfall 1: Fetch from Content Script Blocked by YouTube's Page CSP
+
+**What goes wrong:** Content scripts inherit the CSP of the host page (YouTube). YouTube sets a strict `connect-src` directive that does not include `www.google-analytics.com`. Any `fetch()` call to the GA4 Measurement Protocol endpoint from the content script is blocked silently by the browser — no error in GA4, no thrown exception visible to the user.
+
+**Why it happens:** In MV3, content scripts execute within the page's CSP context, not the extension's context. The extension's own `manifest.json` CSP only applies to extension pages (popup, service worker).
+
+**Consequences:** All events fired from the content script (where automation actually runs: message sends, errors, timing) never reach GA4. Developer sees zero data and may assume the implementation is working because no exceptions surface.
+
+**Prevention:** Route ALL GA4 fetch calls through the service worker. Content script sends event payloads via `chrome.runtime.sendMessage` to the background service worker, which performs the actual `fetch` to `https://www.google-analytics.com/mp/collect`. The service worker fetch is not subject to the page's CSP.
+
+**Detection:** Open DevTools on the YouTube Live tab, Network tab, filter for `google-analytics.com`. If requests appear there, they come from content script context and will be blocked. All GA4 traffic should originate from the service worker (not visible in page DevTools — check the extension service worker DevTools panel instead).
+
+---
+
+### GA Pitfall 2: Missing `host_permissions` for `google-analytics.com` Causes Silent Fetch Failure
+
+**What goes wrong:** Without `"https://www.google-analytics.com/*"` in `host_permissions`, the service worker's fetch to the GA4 endpoint fails with a generic network error. The failure produces no user-visible feedback and no event in GA4.
+
+**Why it happens:** MV3 requires explicit `host_permissions` for every external fetch target. There is no blanket fallback. The `fetch()` call does not produce a descriptive error indicating the permission is the cause.
+
+**Consequences:** The integration appears functional (no crashes, no alerts) but zero events are recorded. Can go undetected for an entire release cycle if DebugView is not checked during development.
+
+**Prevention:** Add to `manifest.json` before writing any GA4 code:
+```json
+"host_permissions": ["*://*.youtube.com/*", "https://www.google-analytics.com/*"]
+```
+Verify this is present before running any tests.
+
+**Detection:** Service worker console shows `net::ERR_BLOCKED_BY_CLIENT`, `ERR_BLOCKED_BY_ADMINISTRATOR`, or `TypeError: Failed to fetch` with no HTTP status code. If the `fetch` call returns a `TypeError` without a response object, the cause is almost always a missing host permission.
+
+---
+
+### GA Pitfall 3: Debug Endpoint Left in Production Code
+
+**What goes wrong:** During development, the validation endpoint (`/debug/mp/collect`) is used to verify payloads. It returns a JSON validation response but does NOT store events in GA4 — nothing appears in reports or DebugView.
+
+**Why it happens:** Developer uses debug endpoint, confirms HTTP 200 + validation JSON (looks like it works), and ships without switching back to the production endpoint (`/mp/collect`).
+
+**Consequences:** Extension ships to users, all installs produce zero GA4 data forever. The code looks correct in review.
+
+**Prevention:** Use a build-time flag or detect environment via `chrome.management.getSelf().installType` (`'development'` vs `'normal'`) to select the endpoint at runtime. Never hardcode the debug URL in a production code path.
+
+**Detection:** GA4 property shows zero Measurement Protocol events after multi-device installation. Inspect the service worker source for the endpoint URL.
+
+---
+
+### GA Pitfall 4: Service Worker Termination Loses Session State
+
+**What goes wrong:** The service worker is terminated by Chrome after ~30 seconds of inactivity. Any in-memory state — session start time, accumulated event counts, queued payloads — is wiped. On the next activation, the worker has no memory of the ongoing session.
+
+**Why it happens:** MV3 service workers have no persistent runtime state. Module-level variables reset on every activation. The 30-second inactivity timer resets when messages arrive or Chrome APIs are called, but gaps between automation cycles (especially at low msgs/min rates) can exceed this window.
+
+**Consequences:** Session duration events miscalculate (start time is gone). Batched events send with stale context. In worst case, a second `pimb_session_start` event fires mid-session, creating phantom sessions in GA4.
+
+**Prevention:**
+- Persist `session_id`, `session_start_time`, and `client_id` to `chrome.storage.local` immediately on generation.
+- At the top of every service worker message handler, read these values from storage — never from module-level variables.
+- Never queue GA4 events in memory. Send immediately or persist to storage first.
+
+**Detection:** Restart Chrome or let it idle for 2+ minutes mid-automation session, then trigger an event — verify session duration and session ID remain consistent in GA4 DebugView.
+
+---
+
+## Moderate Pitfalls
+
+### GA Pitfall 5: `client_id` Regenerated on Every Service Worker Restart
+
+**What goes wrong:** `client_id` (UUID) is generated at module initialization in the service worker. After termination and restart, a new UUID is generated — creating a new phantom user in GA4 for every session gap.
+
+**Prevention:** Generate `client_id` once. On first run, write it to `chrome.storage.local`. On every subsequent service worker activation, read it from storage before sending any event. Only generate a new UUID if storage returns empty (first install).
+
+---
+
+### GA Pitfall 6: Reserved or Invalid Event Names Are Silently Dropped
+
+**What goes wrong:** GA4 silently drops or rejects events whose names:
+- Use reserved prefixes: `ga_`, `google_`, `firebase_`
+- Are reserved names: `session_start`, `first_visit`, `app_remove`, `in_app_purchase`, etc.
+- Contain invalid characters (spaces, hyphens, special chars)
+- Start with a number
+- Exceed 40 characters
+
+No error is returned. HTTP 204 is returned regardless.
+
+**Prevention:** Use prefixed snake_case custom names: `pimb_session_start`, `pimb_message_sent`, `pimb_error`, `pimb_stop`. Validate new event names against GA4 naming rules before adding them. Test each new name via the debug endpoint (`/debug/mp/collect`) and inspect the JSON response body — a `200` status does NOT mean the event is valid; check `validationMessages` in the body.
+
+**Detection:** Send via debug endpoint, parse `validationMessages` in the response JSON. An empty array means the payload is valid. A non-empty array contains the reason for rejection.
+
+---
+
+### GA Pitfall 7: `session_id` Absent Causes Events to Appear as Unassigned
+
+**What goes wrong:** Without `session_id` in event params, GA4 cannot attribute events to sessions. Events appear in DebugView but show as "Unassigned Channel" in standard reports and contribute nothing to session metrics. This is a silent data quality failure — no error, just wrong attribution.
+
+**Why it happens:** `session_id` is an optional event parameter with no validation error when absent. Its impact on report attribution is not obvious during testing.
+
+**Prevention:** Include `session_id` (Unix timestamp in seconds as a string, at session start) in every event's `params` object. Store it alongside `session_start_time` in `chrome.storage.local`. A consistent pattern:
+```json
+"params": {
+  "session_id": "1711000000",
+  "engagement_time_msec": "100"
+}
+```
+
+---
+
+### GA Pitfall 8: `timestamp_micros` Outside 72-Hour Window Causes Silent Drop
+
+**What goes wrong:** GA4 silently discards events with `timestamp_micros` older than 72 hours from the moment the API call is made. If a retry mechanism holds events for too long (e.g., due to offline conditions), they are dropped with no error.
+
+**Prevention:** For this use case (real-time automation tracking), always send events immediately — no retry queue beyond a few minutes. If retry logic is implemented, check event age before resending and discard events older than 1 hour rather than risk silent drops.
+
+---
+
+### GA Pitfall 9: `measurement_id` in POST Body Instead of Query Parameter
+
+**What goes wrong:** GA4 Measurement Protocol requires `measurement_id` and `api_secret` as URL query parameters, NOT in the JSON body. Placing them in the body causes the request to be rejected or events to be silently dropped.
+
+**Prevention:** Construct the URL correctly:
+```
+https://www.google-analytics.com/mp/collect?measurement_id=G-XXXXXXXX&api_secret=SECRET
+```
+The JSON body contains only `client_id`, `events`, and optional top-level fields (`user_id`, `timestamp_micros`, `user_properties`).
+
+---
+
+### GA Pitfall 10: Event Parameter Values of Wrong Type
+
+**What goes wrong:** GA4 parameter values must be strings or numbers. Passing booleans, arrays, objects, or `undefined` as parameter values causes the parameter to be silently ignored or the event to be dropped.
+
+**Prevention:** Serialize explicitly before sending: booleans as `1`/`0` or `"true"`/`"false"`, complex types as JSON strings truncated to 100 characters (GA4 string value limit). Never pass raw JS objects as parameter values.
+
+---
+
+## Minor Pitfalls
+
+### GA Pitfall 11: High-Frequency Events Exceed 25-Event Batch Limit
+
+**What goes wrong:** GA4 Measurement Protocol accepts a maximum of 25 events per request. At high automation rates, sending one request per message sent creates unnecessary overhead and may approach rate limits. At very high rates, individual event fetches may back up in the service worker message queue.
+
+**Prevention:** Batch low-priority events (`pimb_message_sent` count increments) into a single request using the `events` array. Send critical events (`pimb_session_start`, `pimb_stop`, `pimb_error`) immediately as single-event calls.
+
+---
+
+### GA Pitfall 12: `api_secret` Stored in Plaintext in `chrome.storage.local`
+
+**What goes wrong:** The `api_secret` configured in AdminView is stored in `chrome.storage.local` — readable by anyone with DevTools access to the extension's storage. This is an architectural constraint (no backend), not a bug, but if the user doesn't understand this, they may treat the credential as more secure than it is.
+
+**Prevention:** Display a warning in the AdminView UI that credentials are stored locally and are visible in extension storage. Do not log the secret in console output or error messages. This is acceptable given the no-server constraint but must be a documented, conscious decision — not an oversight.
+
+---
+
+## GA4 Phase-Specific Warnings
+
+| Phase Topic | Likely Pitfall | Mitigation |
+|-------------|----------------|------------|
+| Initial wiring | Missing `host_permissions` + debug endpoint confusion | Add `google-analytics.com` to manifest first; use env flag for endpoint URL |
+| Content script events | CSP blocks fetch from page context | All GA4 calls go through service worker via `chrome.runtime.sendMessage` |
+| Session tracking | Worker restart loses `session_id` and start time | Persist both to `chrome.storage.local` immediately on session start |
+| AdminView credential input | Wrong `api_secret` or `measurement_id` causes silent failure | Validate against debug endpoint before saving; surface error in UI |
+| Message send tracking | High-frequency events; wrong param types | Batch `pimb_message_sent`; stringify all params explicitly |
+| Error event tracking | Error objects passed as params | Stringify error message/code to string before sending |
+| Production release | Debug endpoint left in code | Runtime endpoint selection via `chrome.management.getSelf().installType` |
+
+---
+
+## GA4 Sources
+
+- [GA4 Measurement Protocol Reference](https://developers.google.com/analytics/devguides/collection/protocol/ga4/reference) — MEDIUM confidence (official docs, accessed via search; could not fetch directly)
+- [GA4 Measurement Protocol Troubleshooting](https://developers.google.com/analytics/devguides/collection/protocol/ga4/troubleshooting) — MEDIUM confidence
+- [GA4 Measurement Protocol Sending Events](https://developers.google.com/analytics/devguides/collection/protocol/ga4/sending-events) — MEDIUM confidence
+- [MV3 Service Worker Lifecycle](https://developer.chrome.com/docs/extensions/develop/concepts/service-workers/lifecycle) — HIGH confidence (official Chrome docs)
+- [MV3 Google Analytics CSP discussion — chromium-extensions group](https://groups.google.com/a/chromium.org/g/chromium-extensions/c/0mPEDNJA0XM) — MEDIUM confidence (Google-hosted forum, corroborated by multiple threads)
+- [DebugView With GA4 Measurement Protocol — Simo Ahava](https://www.simoahava.com/analytics/debugview-with-ga4-measurement-protocol/) — MEDIUM confidence (well-known GA4 community expert)
+- [GA4 Event Naming Rules](https://support.google.com/analytics/answer/13316687) — HIGH confidence (official, updated 2026-02-17)
+- [Resolving CSP Issues in MV3 — Medium](https://medium.com/@python-javascript-php-html-css/resolving-content-security-policy-issues-in-chrome-extension-manifest-v3-4ab8ee6b3275) — LOW confidence (community article)
+- [73% of GA4 Implementations Have Silent Misconfigurations — seresa.io](https://seresa.io/blog/data-quality-validation/73-of-ga4-implementations-have-silent-misconfigurations) — LOW confidence (single source)

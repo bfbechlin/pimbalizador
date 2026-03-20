@@ -1,174 +1,160 @@
 # Project Research Summary
 
-**Project:** Pimbalizador — YouTube Live Chat Automator Chrome Extension
-**Domain:** Chrome Extension MV3, browser automation, DOM interaction
-**Researched:** 2026-03-13
-**Confidence:** MEDIUM (MV3 APIs HIGH; YouTube DOM MEDIUM — fragile by nature)
+**Project:** Pimbalizador — Chrome Extension MV3, YouTube Live chat automation
+**Domain:** Browser extension with GA4 Measurement Protocol analytics integration
+**Researched:** 2026-03-20
+**Confidence:** HIGH
 
 ## Executive Summary
 
-Pimbalizador is a Chrome Extension MV3 that automates sending messages to YouTube Live chat. Experts build this class of extension with a strict separation: the popup owns UI and config; the content script owns the loop and DOM interaction; chrome.storage.local is the single source of truth. No backend, no service worker loop. The critical constraint is that MV3 service workers terminate after ~30s of inactivity — any scheduling loop placed there will silently die. The loop must live in the content script, tied to the YouTube tab's lifetime.
+Pimbalizador is a YouTube Live chat automation Chrome Extension built on MV3. The v1.1 milestone adds GA4 Measurement Protocol analytics. The extension already has a working 3-layer architecture (popup → content script → background service worker) and all infrastructure required for GA4 is present: `fetch()` in service workers, `crypto.randomUUID()`, and `chrome.storage.local`. No new npm dependencies are needed — GA4 integration is purely additive: a new `src/shared/analytics.ts` module, message routing additions, manifest `host_permissions` update, and UI fields in AdminView.
 
-The recommended stack is: TypeScript + Preact + Tailwind in the popup, Vite + vite-plugin-web-extension for bundling, and raw chrome.* APIs for storage and messaging. No library abstractions are needed — the Chrome API surface is small and well-typed. The YouTube DOM interaction is the highest-risk component: chat uses a React/Polymer contenteditable div that rejects direct value assignment and must be driven via `execCommand` or synthetic InputEvents. Selectors break without notice on YouTube deployments.
+The recommended approach is to centralize all GA4 outbound calls in the background service worker. The content script must NOT call `fetch()` to google-analytics.com directly — YouTube's page CSP blocks it silently with no error. The content script sends an `ANALYTICS_EVENT` message to the background, which owns the actual fetch. Session state (`client_id`, `session_id`, session start timestamp) must be persisted to `chrome.storage.local` immediately, not held in service worker module scope — the worker can be killed at any time.
 
-The main risks are YouTube DOM fragility (selectors breaking on updates) and the MV3 service worker trap. Both are well-understood and preventable: isolate DOM selectors in one module, test DOM interaction before building everything on top of it, and never put the interval in the service worker. Rate limiting is a user-risk concern — the popup must warn when msgs/min exceeds safe thresholds.
+The critical risks are all silent failures: missing `host_permissions` produces zero GA4 data with no error; using a reserved event name like `session_start` (instead of `pimb_session_start`) causes silent drops; leaving the debug endpoint in production code means zero data is ever stored. All three risks are detectable only via the GA4 DebugView validation endpoint during development — making DebugView testing mandatory before release.
 
 ## Key Findings
 
 ### Recommended Stack
 
-TypeScript throughout, Preact (3KB vs React's 45KB) for popup UI, Tailwind v3 for styling, Vite with `vite-plugin-web-extension` for multi-entry bundling. `@crxjs/vite-plugin` is rejected — it has been in unstable beta for too long. All scheduling uses `setTimeout` chains in the content script (not `setInterval`, not `chrome.alarms` — alarms have a 1-minute minimum). Storage is `chrome.storage.local` only — `chrome.storage.sync` has an 8KB per-item quota that phrase lists will exceed.
+The existing stack (TypeScript, Vite + vite-plugin-web-extension, Preact + signals, Tailwind, chrome.storage.local, Vitest) requires no changes for GA4. The integration adds zero new npm dependencies. GA4 uses a raw `fetch()` POST — no SDK, no library. `crypto.randomUUID()` handles `client_id` generation natively in MV3 service workers.
 
 **Core technologies:**
-- TypeScript ~5.4: type-checked chrome.* APIs and discriminated union message types prevent silent runtime failures
-- Preact ~10.x + Signals: React-compatible DX at 3KB; popup is ~300 lines of UI, React overhead unjustified
-- Vite ~5.x + vite-plugin-web-extension ~3.x: handles multi-entry (popup, content, background), more stable than crxjs
-- Tailwind CSS ~3.x: zero naming overhead, purged CSS, well-worn Vite path for extension popups
-- chrome.storage.local: native MV3, async, survives service worker restarts, no per-item quota limit
-- Vitest ~1.x: zero-setup unit tests for timing logic and selection algorithms (no browser needed for pure functions)
+- Chrome Extension MV3: runtime contract — required, non-negotiable
+- TypeScript ~5.4: catches message shape mismatches at compile time — critical for popup↔content↔background comms
+- Vite + vite-plugin-web-extension: multi-entry bundling for popup/content/background — simpler than webpack
+- Preact ~10.x + signals: popup UI — 3KB vs React's 45KB, identical API
+- chrome.storage.local: persists `client_id`, `session_id`, `session_start_time`, `ga_measurement_id`, `ga_api_secret` — no per-item quota issue
+- fetch() (native): GA4 Measurement Protocol POSTs from service worker — no library needed
+- Vitest: unit tests for pure analytics module with mocked fetch
 
 ### Expected Features
 
-**Must have (table stakes):**
-- Message list CRUD + named lists — core product; nothing works without this
-- Start/stop toggle + visual status indicator — user needs immediate control and feedback
-- Sequential, random, and weighted selection modes — all three are in active requirements; weighted needs per-message weight field
-- Configurable msgs/min + timing variance — rate without jitter is obviously a bot
-- Content script DOM injection into YouTube Live chat — core mechanism
-- Aggressive rate warning in popup — protects users from accidental bans
+**Must have (table stakes — GA4 useless without these):**
+- `client_id` generated once via `crypto.randomUUID()`, persisted in `chrome.storage.local` permanently
+- `session_id` (Unix ms timestamp at session start), stored in `chrome.storage.local` as `tab_session_start_N`
+- `engagement_time_msec` in every event params — required for Realtime and engagement reports
+- `pimb_session_start` event with config snapshot (msgs_per_min, variance_pct, mode, list)
+- `pimb_session_stop` event with `duration_ms` and `messages_sent_count`
+- `pimb_message_sent` event with `message_text` (truncated to 96 chars), `session_id`, `mode`
+- `pimb_error` event with `error_type` enum
+- AdminView fields for `measurement_id` + `api_secret` saved to chrome.storage.local
+- `host_permissions` for `https://www.google-analytics.com/*` in manifest.json
 
-**Should have (differentiators, defer until core loop validated):**
-- Message reordering (up/down buttons, defer drag-and-drop) — improves sequential mode utility
-- Live preview of next message — low effort, reduces user anxiety in sequential/weighted modes
-- Import/export lists (JSON) — power user escape hatch for cross-machine sharing
-- Connection status detection ("no chat found") — eliminates "why isn't it working?" support loop
-- Keyboard shortcut to toggle start/stop — cheap win via chrome.commands API
+**Should have (differentiators):**
+- Validation against debug endpoint (`/debug/mp/collect`) before saving credentials in AdminView
+- `message_index` param on `pimb_message_sent` for sequential mode analysis
+- `selection_mode` and `active_list_name` on `pimb_session_start`
+- Runtime endpoint selection (`installType === 'development'` → debug endpoint)
+- Warning in AdminView that `api_secret` is stored in plaintext in local storage
 
 **Defer (v2+):**
-- Response/reaction to incoming messages — different product, high fragility
-- Multi-platform support (Twitch, TikTok) — each platform is a separate DOM maintenance burden
-- Backend/cloud sync — out of scope by project constraint
-- Clock-time scheduling — niche, interval-based is sufficient
+- `pimb_config_saved` event — session_start already captures config at run time; low signal
+- Batching `pimb_message_sent` events — current automation rates don't justify the complexity
 
 ### Architecture Approach
 
-Two-component architecture: popup + content script, both reading/writing chrome.storage.local directly. No background service worker needed beyond possibly relaying optional messages. Popup sends START/STOP/RELOAD_CONFIG commands via `chrome.tabs.sendMessage`; content script owns the `setTimeout` chain, reads config from storage on each command, and drives the YouTube chat DOM. Storage is the single source of truth — popup reads `config.running` from storage to determine running state, not from a background process.
+GA4 integrates as a pure-function module (`src/shared/analytics.ts`) imported by the background service worker. The background already coordinates all state transitions (START/STOP, tab close) making it the natural single point for analytics. Content script sends `ANALYTICS_EVENT` messages to background; background owns all outbound network. This isolates the content script from network concerns and avoids YouTube page CSP interference.
 
 **Major components:**
-1. Popup (popup.js) — list CRUD, config editing, start/stop commands, rate warning, tab detection
-2. Content Script (content.js) — send loop (setTimeout chain), YouTube DOM interaction, message listener
-3. chrome.storage.local — persists lists, config, running state; shared read/write between popup and content script
+1. `src/shared/analytics.ts` (NEW) — pure functions: `buildPayload()`, `sendEvent()`, `generateClientId()`; no Chrome API imports; fully unit-testable in Vitest
+2. `src/background/index.ts` (MODIFIED) — init `client_id` on startup; handle `ANALYTICS_EVENT` messages; fire start/stop/error events on existing state transitions; own all GA4 `fetch()` calls
+3. `src/content/index.ts` (MODIFIED) — send `ANALYTICS_EVENT` message after successful loop iteration and on error path; never calls fetch directly
+4. `src/popup/views/AdminView.tsx` (MODIFIED) — add `measurement_id` + `api_secret` fields with optional DebugView validation
+5. `src/shared/types.ts` + `src/shared/messages.ts` (MODIFIED) — add `GaConfig` to `StorageSchema`, add `ANALYTICS_EVENT` to message union
+
+**Build order:** types.ts → messages.ts → analytics.ts → background → content → AdminView → manifest
 
 ### Critical Pitfalls
 
-1. **MV3 service worker terminates after ~30s** — loop MUST live in content script, not service worker; implement from the start, never move it
-2. **YouTube contenteditable rejects direct value assignment** — use `document.execCommand('insertText', false, text)` or synthetic `InputEvent`; validate this early, before building the full UI loop
-3. **YouTube chat in an iframe** — set `"all_frames": true` in manifest and guard with `window.location` check in content script; also test `iframe.contentDocument` fallback approach
-4. **YouTube DOM selectors break without notice** — isolate all selectors in one `selector.ts` module; prefer semantic attributes (`[contenteditable]`, `#input`, aria roles) over class names; layer fallbacks
-5. **Sending faster than YouTube slowmode** — warn at >20 msgs/min; check for YouTube error toast after submit; the interval can only be as fast as the streamer's slowmode setting allows
+1. **Content script fetch blocked by YouTube CSP** — all GA4 calls must go through service worker via `chrome.runtime.sendMessage`; never call `fetch('google-analytics.com')` from content script
+2. **Missing `host_permissions` for google-analytics.com causes silent failure** — add to manifest before writing any GA4 code; `TypeError: Failed to fetch` (no HTTP status) is the detection signal
+3. **Debug endpoint left in production** — use `chrome.management.getSelf().installType` at runtime to select endpoint; never hardcode debug URL in a production code path
+4. **Service worker termination loses session state** — persist `session_id`, `session_start_time`, `client_id` to `chrome.storage.local` immediately; read from storage in every handler, not module variables
+5. **Reserved GA4 event names silently dropped** — prefix all custom events with `pimb_` (e.g., `pimb_session_start`, not `session_start`); validate each new name via debug endpoint
 
 ## Implications for Roadmap
 
-Based on research, suggested phase structure:
+Based on research, the v1.1 GA4 milestone has clear dependencies that dictate a single implementation phase with ordered build steps. All phases have standard, well-documented patterns — no phase requires external research.
 
-### Phase 1: Project Scaffold + Manifest
-**Rationale:** Everything depends on a correct MV3 manifest and build setup. Wrong permissions or missing `all_frames` silently breaks everything downstream. Validate the build pipeline before writing any business logic.
-**Delivers:** Working extension skeleton that loads in Chrome with correct permissions; popup renders; content script injects into YouTube.
-**Addresses:** Pitfalls 3 (iframe), 8 (under-declared permissions), 9 (CSP inline scripts)
-**Key decisions:** Declare `storage`, `tabs`, `scripting`; `host_permissions: *://*.youtube.com/*`; `all_frames: true`; `run_at: document_idle`
+### Phase 1: Foundation — Manifest + Types + Analytics Module
 
-### Phase 2: YouTube DOM Interaction (Content Script Core)
-**Rationale:** This is the highest-risk item. Validate that text can be inserted and submitted in YouTube Live chat before building the loop, UI, and all other logic on top of it. If this fails, the product cannot exist.
-**Delivers:** Proof-of-concept: content script finds chat input, inserts text, submits. Isolated in `selector.ts` + `sender.ts`.
-**Addresses:** Pitfalls 1 (service worker trap — loop goes here), 2 (contenteditable), 3 (iframe boundary), 4 (selector fragility), 10 (isolated world)
-**Research flag:** NEEDS VERIFICATION — selectors must be tested against live YouTube page; `execCommand` deprecation status should be verified on current Chrome
+**Rationale:** `host_permissions` and type definitions are prerequisites for everything else. The pure analytics module can be built and tested in isolation before any wiring. Doing this first ensures unit test coverage exists before integration.
+**Delivers:** `host_permissions` in manifest; `GaConfig` in `StorageSchema`; `ANALYTICS_EVENT` in message union; `analytics.ts` pure module with Vitest tests
+**Addresses:** `client_id` persistence, `buildPayload()`, `sendEvent()` functions
+**Avoids:** GA Pitfall 2 (missing host_permissions), GA Pitfall 6 (reserved event names caught at design time)
 
-### Phase 3: Storage Schema + Shared Types
-**Rationale:** Both popup and content script read storage. Define the schema and typed wrappers once before building either UI or the send loop, to avoid inconsistency.
-**Delivers:** `shared/storage.ts`, `shared/types.ts`, `shared/messages.ts` — typed `StorageSchema`, discriminated union message types, chrome.storage wrappers with error handling.
-**Addresses:** Pitfall 6 (storage quota errors — handle rejections), Pitfall 7 (message race — define protocol)
+### Phase 2: Background Wiring
 
-### Phase 4: Send Loop + Message Passing
-**Rationale:** With DOM interaction verified and storage schema defined, wire the content script loop and popup command protocol. This is the core automation engine.
-**Delivers:** Content script `setTimeout` chain; START/STOP/RELOAD_CONFIG handling; sequential, random, weighted selection; rate + variance computation.
-**Addresses:** Pitfall 1 (loop in content script), Pitfall 11 (setTimeout drift — use recursive setTimeout not setInterval), Pitfall 12 (SPA navigation — listen for `yt-navigate-finish`)
-**Standard patterns:** setTimeout scheduling is well-documented; no additional research needed
+**Rationale:** Background owns all GA4 outbound calls. Once the analytics module exists, wiring start/stop events to existing state transitions is low-risk additive work. `client_id` lazy-init happens here.
+**Delivers:** `client_id` init on background startup; `ANALYTICS_EVENT` handler; `pimb_session_start` and `pimb_session_stop` fired on existing state transitions; `tab_session_start_N` persisted to storage
+**Avoids:** GA Pitfall 4 (SW terminates, loses session state), GA Pitfall 5 (client_id regenerated on restart)
 
-### Phase 5: Popup UI — List Management + Config
-**Rationale:** With the engine working, build the UI to manage what it sends and how fast.
-**Delivers:** Preact popup with list CRUD (named lists, messages, weights), config panel (msgs/min, variance %, mode selector), chrome.storage persistence.
-**Uses:** Preact + Signals, Tailwind, `shared/storage.ts`
-**Standard patterns:** Preact + Vite is well-documented; no research needed
+### Phase 3: Content Script Wiring
 
-### Phase 6: Start/Stop Wiring + Status + Rate Warning
-**Rationale:** Connect popup controls to content script, close the feedback loop, and add user protection.
-**Delivers:** Start/stop toggle with status indicator; active tab detection with "not on YouTube Live" error; aggressive rate warning (>20 msgs/min threshold).
-**Addresses:** Pitfall 5 (rate limiting), Pitfall 7 (message race on tab load), Pattern 3 (graceful no-tab handling)
+**Rationale:** Content script changes are isolated to sending messages — no network I/O, no storage. Depends on background handler existing. Straightforward once message type is defined.
+**Delivers:** `pimb_message_sent` sent after each successful loop iteration; `pimb_error` sent on error path
+**Avoids:** GA Pitfall 1 (content script fetch blocked by YouTube CSP) — by design, content script never calls fetch
 
-### Phase 7: Differentiators (Post-Core Validation)
-**Rationale:** Validate core loop works before spending time on polish. These features improve UX but are not required for the automation to function.
-**Delivers:** Message reordering, live preview of next message, import/export JSON, connection status detection, keyboard shortcut.
-**Standard patterns:** All are low-complexity additions; no research needed
+### Phase 4: AdminView + Credential Validation
+
+**Rationale:** User-facing credential configuration. Depends on storage keys being defined (Phase 1) and background reading them (Phase 2). Validation endpoint call is a differentiator — add after core flow works.
+**Delivers:** `measurement_id` + `api_secret` fields in AdminView; storage read/write; optional DebugView validation call; plaintext storage warning
+**Avoids:** GA Pitfall 3 (debug endpoint in production), GA Pitfall 9 (measurement_id in POST body instead of query param)
 
 ### Phase Ordering Rationale
 
-- Phases 1-2 are ordered by risk: scaffold must exist before testing DOM, and DOM test must pass before building anything on top.
-- Phase 3 before 4: typed storage contract prevents divergence between popup and content script implementations.
-- Phase 4 before 5: proves the engine works with a minimal test harness before building full UI.
-- Phase 6 after 5: start/stop wiring requires the popup UI to exist.
-- Phase 7 deferred: all differentiators depend on the core loop functioning and validated.
+- Analytics module first ensures unit tests exist before integration, catching event naming/payload issues early
+- Background before content script — content script sends messages, background must receive them first
+- AdminView last — credentials are optional (analytics disabled when absent), allowing phases 1-3 to be tested with hardcoded dev credentials
+- DebugView validation at the end of Phase 4 serves as the final acceptance test for the entire integration
 
 ### Research Flags
 
-Phases needing deeper research during planning:
-- **Phase 2 (YouTube DOM):** Verify `execCommand('insertText')` still works in current Chrome; verify actual selectors against a live YouTube stream; test iframe vs. main-frame detection. This MUST be done before planning the full implementation.
+Phases with well-documented patterns (skip research-phase):
+- **All phases:** GA4 Measurement Protocol is fully documented via official Google docs. MV3 service worker patterns are stable and well-understood. No phase requires deeper external research.
 
-Phases with standard patterns (skip research-phase):
-- **Phase 1:** MV3 manifest structure is fully documented and stable.
-- **Phase 3:** TypeScript types and chrome.storage wrappers are straightforward.
-- **Phase 4:** setTimeout scheduling and selection algorithms are standard CS.
-- **Phase 5:** Preact + Vite + Tailwind is a well-documented combination.
-- **Phase 6:** Message passing patterns are covered in MV3 docs.
-- **Phase 7:** All differentiators are low-complexity UI additions.
+Phases requiring validation during implementation (not research, but manual testing):
+- **Phase 2:** Verify session state survives service worker restart — let Chrome idle 2+ min mid-session, confirm session_id and duration remain consistent in DebugView
+- **Phase 4:** Validate every event name via debug endpoint before closing milestone; confirm `session_id` attribution in standard GA4 reports (not just DebugView)
 
 ## Confidence Assessment
 
 | Area | Confidence | Notes |
 |------|------------|-------|
-| Stack | HIGH | MV3 constraints are stable; Preact/Vite/Tailwind are well-established; plugin choice (vite-plugin-web-extension) should be verified on GitHub for current maintenance status |
-| Features | MEDIUM | Requirements from PROJECT.md are clear; no competitor feature analysis was performed (WebSearch unavailable) — gaps unlikely to matter for v1 scope |
-| Architecture | HIGH | Two-component popup+content pattern is the correct MV3 approach; storage schema is well-reasoned; message protocol is minimal and correct |
-| Pitfalls | HIGH (MV3) / MEDIUM (YouTube DOM) | MV3 lifecycle and permission pitfalls are well-documented; YouTube-specific findings (selectors, `yt-navigate-finish`) are community-sourced and need runtime validation |
+| Stack | HIGH | Official Chrome docs + official GA4 docs; no external library needed confirmed by Chrome's own GA4 extension tutorial |
+| Features | HIGH | GA4 Measurement Protocol limits/requirements from official Google docs; event schema from official reference |
+| Architecture | HIGH | Based on existing codebase inspection + official MV3 service worker docs; routing pattern confirmed by Chrome docs |
+| Pitfalls | HIGH (MV3) / MEDIUM (GA4) | MV3 pitfalls: official docs, stable since 2023. GA4 pitfalls: some sourced from community (Simo Ahava), corroborated by official docs |
 
-**Overall confidence:** MEDIUM-HIGH
+**Overall confidence:** HIGH
 
 ### Gaps to Address
 
-- **YouTube selector verification:** Selectors in ARCHITECTURE.md and PITFALLS.md need validation against a live YouTube stream before Phase 2 implementation is locked in. Do this in an exploratory content script before committing to the send logic.
-- **`execCommand` deprecation:** `document.execCommand('insertText')` is deprecated per W3C but functional in Chrome content scripts as of mid-2025. Verify it still works in the current Chrome version at implementation time. Have the `InputEvent` approach ready as fallback.
-- **`yt-navigate-finish` event:** Community-documented, not an official YouTube API. Validate it fires on SPA navigation in testing. Fallback: use `chrome.webNavigation` to detect tab URL changes in the service worker.
-- **vite-plugin-web-extension maintenance:** Check GitHub issues/commit frequency before project start to confirm it's still actively maintained.
-- **Competitor analysis gap:** No competitive research was performed (tool limitation). Not blocking for v1 — the requirements are explicit and self-contained.
+- **GA4 `session_id` format:** official docs are ambiguous on string vs number type; Simo Ahava recommends Unix timestamp in seconds as string — validate via DebugView to confirm correct session attribution in reports
+- **YouTube DOM selector stability (pre-existing):** `execCommand('insertText')` is deprecated per W3C but functional in Chrome as of mid-2025 — verify at implementation time; not a GA4 concern but affects overall extension stability
+- **`yt-navigate-finish` event (pre-existing):** community-documented, not official YouTube API — validate in testing; fallback is `chrome.webNavigation` tab URL change detection
 
 ## Sources
 
 ### Primary (HIGH confidence)
-- Chrome Developers — Manifest V3 overview: https://developer.chrome.com/docs/extensions/mv3/intro/
-- Chrome Developers — Service workers: https://developer.chrome.com/docs/extensions/mv3/service_workers/
-- Chrome Developers — chrome.storage API: https://developer.chrome.com/docs/extensions/reference/storage/
-- Chrome Developers — chrome.alarms API (minimum 1-min interval): https://developer.chrome.com/docs/extensions/reference/alarms/
+- [Use Google Analytics 4 — Chrome Extensions](https://developer.chrome.com/docs/extensions/how-to/integrate/google-analytics-4) — client_id strategy, SW routing, host_permissions
+- [GA4 Measurement Protocol Reference](https://developers.google.com/analytics/devguides/collection/protocol/ga4/reference) — payload schema, reserved names, limits
+- [GA4 Measurement Protocol Sending Events](https://developers.google.com/analytics/devguides/collection/protocol/ga4/sending-events) — engagement_time_msec + session_id for Realtime
+- [GA4 Validating Events](https://developers.google.com/analytics/devguides/collection/protocol/ga4/validating-events) — debug endpoint behavior
+- [GA4 Event Collection Limits](https://support.google.com/analytics/answer/9267744) — 25 events/request, 25 params/event, 8192 byte limit, 100-char value limit
+- [GA4 Event Naming Rules](https://support.google.com/analytics/answer/13316687) — reserved prefixes, character limits
+- [Declare Permissions — Chrome Extensions](https://developer.chrome.com/docs/extensions/develop/concepts/declare-permissions) — host_permissions requirement
+- [MV3 Service Worker Lifecycle](https://developer.chrome.com/docs/extensions/develop/concepts/service-workers/lifecycle) — termination behavior
 
 ### Secondary (MEDIUM confidence)
-- vite-plugin-web-extension: https://vite-plugin-web-extension.aklinker1.io/
-- YouTube Live chat DOM structure (contenteditable + Polymer pattern) — community-documented, stable pattern
-- `yt-navigate-finish` SPA navigation event — community-documented, not official API
+- [Session Attribution With GA4 Measurement Protocol — Simo Ahava](https://www.simoahava.com/analytics/session-attribution-with-ga4-measurement-protocol/) — session_id strategy, engagement_time_msec semantics
+- [DebugView With GA4 Measurement Protocol — Simo Ahava](https://www.simoahava.com/analytics/debugview-with-ga4-measurement-protocol/) — debug endpoint validation workflow
+- [GA4 + MV3 — chromium-extensions group](https://groups.google.com/a/chromium.org/g/chromium-extensions/c/qe_vHkOtwkQ) — CSP interference from content script context
 
-### Tertiary (LOW confidence / verify before use)
-- `document.execCommand('insertText')` deprecation status — functional as of mid-2025, verify at implementation time
-- crxjs GitHub (rejected): https://github.com/crxjs/chrome-extension-tools
-
-*Note: WebSearch and WebFetch were unavailable during this research session. All findings are from training data (cutoff August 2025). Verify current versions and maintenance status before installing.*
+### Tertiary (LOW confidence)
+- Community article on MV3 CSP resolution — corroborated by official docs; use official docs as authoritative source
 
 ---
-*Research completed: 2026-03-13*
+*Research completed: 2026-03-20*
 *Ready for roadmap: yes*

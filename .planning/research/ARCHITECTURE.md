@@ -1,335 +1,398 @@
 # Architecture Patterns
 
 **Domain:** Chrome Extension MV3 — YouTube Live chat automator
-**Researched:** 2026-03-13
-**Confidence:** HIGH (Chrome MV3 APIs are stable; YouTube DOM patterns MEDIUM — subject to change)
+**Researched:** 2026-03-20 (v1.1 GA4 analytics integration update)
+**Confidence:** HIGH (GA4 Measurement Protocol + Chrome APIs are stable)
 
-## Recommended Architecture
+---
+
+## Current Architecture (v1.0)
 
 ```
-┌─────────────────────────────────────┐
-│           POPUP (popup.html/js)     │
-│  - UI: lists, config, start/stop    │
-│  - Reads/writes chrome.storage.local│
-│  - Sends commands to content script │
-└────────────────┬────────────────────┘
-                 │ chrome.tabs.sendMessage()
-                 ▼
-┌─────────────────────────────────────┐
-│     CONTENT SCRIPT (content.js)     │
-│  - Injected into youtube.com/live   │
-│  - Owns the sending loop (setInterval)│
-│  - Finds chat input, simulates typing│
-│  - Reads config from storage directly│
-└─────────────────────────────────────┘
-                 │ both access
-                 ▼
-┌─────────────────────────────────────┐
-│      chrome.storage.local           │
-│  - lists: { [name]: Message[] }     │
-│  - activeList: string               │
-│  - config: { msgsPerMin, variance,  │
-│              mode, running }        │
-└─────────────────────────────────────┘
+┌─────────────────────────────────────────────────────┐
+│                POPUP (popup.html)                   │
+│  Preact + signals, TabConfig per tab in storage     │
+│  Views: ControlView / MensagensView / AdminView     │
+└──────────────────┬──────────────────────────────────┘
+                   │ chrome.tabs.sendMessage()
+                   ▼
+┌─────────────────────────────────────────────────────┐
+│             CONTENT SCRIPT (content/index.ts)       │
+│  Injected into *.youtube.com/*                      │
+│  Owns send loop (loop.ts), DOM interaction          │
+│  Sends STATUS messages back to popup/background     │
+└───────┬─────────────────────┬───────────────────────┘
+        │ chrome.runtime       │ chrome.storage.local
+        │ .sendMessage()       │ tab_state_N / tab_chat_N
+        ▼                      │
+┌─────────────────┐            │
+│   BACKGROUND    │◄───────────┘
+│  (service worker│  chrome.storage.onChanged
+│  background/    │  Manages icon, handles toggle
+│  index.ts)      │  command, cleans up on tab close
+└─────────────────┘
+        │ all contexts read/write
+        ▼
+┌─────────────────────────────────────────────────────┐
+│              chrome.storage.local                   │
+│  lists: MessageList[]                               │
+│  tab_state_N: 'running' | 'stopped'                 │
+│  tab_config_N: SendConfig                           │
+│  tab_chat_N: ChatStatus                             │
+│  debug: boolean                                     │
+└─────────────────────────────────────────────────────┘
 ```
 
-No service worker / background script needed. The content script owns the timer loop and runs inside the tab context. The popup issues commands synchronously via message passing.
+---
+
+## GA4 Integration: Where the Module Lives
+
+**Decision: analytics module lives in the background service worker.**
+
+Rationale:
+
+1. **fetch() works in service workers.** MV3 service workers support `fetch()` natively. POST to `https://www.google-analytics.com/mp/collect` from background is valid and does not require remote code execution — only data transmission. This is Measurement Protocol, not gtag.js or Firebase Analytics (both incompatible with service workers).
+
+2. **Background is already the coordination point.** The background already listens to START/STOP commands (via `chrome.commands`), observes `chrome.storage.onChanged` for state transitions, and handles tab lifecycle. These are exactly the events that need GA4 tracking.
+
+3. **Content script should not own network requests.** The content script runs in the YouTube page context. Adding outbound fetch() to google-analytics.com from there would require adding `https://www.google-analytics.com/*` to `host_permissions` and would mix page-interacting code with analytics concerns.
+
+4. **Popup should not own analytics.** Popup is ephemeral — it closes after user interaction. Events that need tracking (message_sent, session_stop on tab close) happen when the popup is not open.
+
+5. **Service worker termination is acceptable.** The concern about service worker termination does not apply here — analytics calls are fire-and-forget. The background does not need to stay alive for the send loop (loop lives in content script). If a GA4 call fires and the worker terminates before the response, the cost is one dropped event. This is acceptable for analytics.
+
+---
+
+## Updated Architecture with GA4
+
+```
+┌─────────────────────────────────────────────────────┐
+│                POPUP (popup.html)                   │
+│  AdminView gains: measurement_id + api_secret fields│
+│  Saves to chrome.storage.local on change            │
+└──────────────────┬──────────────────────────────────┘
+                   │
+                   ▼
+┌─────────────────────────────────────────────────────┐
+│             CONTENT SCRIPT (content/index.ts)       │
+│  Sends new message: ANALYTICS_EVENT to background   │
+│  Fires on: message_sent (per message in loop)       │
+│  Fires on: error (retryCount exceeded)              │
+│  Provides: message text, tabId, loop config         │
+└───────────────────────┬─────────────────────────────┘
+                        │ chrome.runtime.sendMessage
+                        │ { type: 'ANALYTICS_EVENT', ... }
+                        ▼
+┌─────────────────────────────────────────────────────┐
+│         BACKGROUND SERVICE WORKER                   │
+│  NEW: analytics.ts module                           │
+│  - Reads ga_config from storage (measurement_id,    │
+│    api_secret, client_id)                           │
+│  - Fires GA4 events via fetch()                     │
+│  Existing triggers that now also fire GA4:          │
+│  - chrome.commands toggle → start/stop events       │
+│  - chrome.storage.onChanged tab_state_N transitions │
+│  - chrome.tabs.onRemoved → session_end event        │
+└──────┬──────────────────────┬───────────────────────┘
+       │ fetch() POST          │ read
+       ▼                       ▼
+┌──────────────────┐  ┌────────────────────────────┐
+│ GA4 Measurement  │  │   chrome.storage.local      │
+│ Protocol API     │  │  + ga_client_id (new)       │
+│ /mp/collect      │  │  + ga_measurement_id (new)  │
+└──────────────────┘  │  + ga_api_secret (new)      │
+                      └────────────────────────────┘
+```
+
+---
 
 ### Component Boundaries
 
 | Component | Responsibility | Communicates With |
 |-----------|---------------|-------------------|
-| Popup (popup.js) | UI, list CRUD, config editing, start/stop commands | content script via chrome.tabs.sendMessage; storage directly |
-| Content Script (content.js) | Owns send loop, DOM interaction with YouTube chat | popup (receives commands); storage (reads config) |
-| chrome.storage.local | Persists lists, config, running state | popup (read/write); content script (read) |
+| `src/shared/analytics.ts` (NEW) | `AnalyticsEvent` type, `buildPayload()`, `sendEvent()` — pure functions, no Chrome API imports | background (imported) |
+| `src/background/index.ts` (MODIFIED) | Import analytics module; fire events on state transitions; read ga_config from storage | analytics.ts, chrome.storage.local, GA4 API |
+| `src/content/index.ts` (MODIFIED) | Send `ANALYTICS_EVENT` message to background after successful send, on error | background via chrome.runtime.sendMessage |
+| `src/shared/messages.ts` (MODIFIED) | Add `ToBackground` message type for `ANALYTICS_EVENT` | content, background |
+| `src/shared/types.ts` (MODIFIED) | Add `GaConfig` interface; add `ga_client_id`, `ga_measurement_id`, `ga_api_secret` to `StorageSchema` | all contexts |
+| `src/popup/views/AdminView.tsx` (MODIFIED) | Add `measurement_id` + `api_secret` input fields; save to storage | chrome.storage.local |
 
-### No Background Service Worker
+---
 
-MV3 service workers are ephemeral — they terminate after ~30s of inactivity. An ongoing chat loop running in a service worker would be killed by Chrome. The content script runs inside the active tab, survives as long as the tab is open, and is the correct place for the `setInterval` loop.
-
-Consequence: if the popup needs to know whether the loop is running, it reads `config.running` from storage, not from a background process.
-
-## Data Flow
-
-### Start Sending Flow
+## Data Flow: message_sent Event
 
 ```
-Popup
-  └─ user clicks "Start"
-  └─ chrome.tabs.sendMessage(tabId, { type: "START" })
-       └─ content script receives message
-       └─ reads config + active list from storage
-       └─ starts setInterval loop
-       └─ each tick: pick message → find input → dispatch events → submit
-       └─ writes { running: true } to storage (popup reads this to update UI)
+content/loop.ts: send() returns true
+  └─ content/index.ts: send callback succeeds
+  └─ chrome.runtime.sendMessage({
+       type: 'ANALYTICS_EVENT',
+       eventName: 'message_sent',
+       params: { message_text: item.text, mode: payload.mode, tab_id: myTabId }
+     })
+       └─ background/index.ts: onMessage handler
+       └─ reads ga_config from storage (measurement_id, api_secret, client_id)
+       └─ if ga_config incomplete: no-op (analytics not configured)
+       └─ analytics.sendEvent(ga_config, 'message_sent', params)
+             └─ fetch('https://www.google-analytics.com/mp/collect?...', {
+                  method: 'POST',
+                  body: JSON.stringify({ client_id, session_id, events: [...] })
+                })
+             └─ fire-and-forget (no await needed)
 ```
 
-### Stop Sending Flow
+## Data Flow: start/stop Events
 
 ```
-Popup
-  └─ user clicks "Stop"
-  └─ chrome.tabs.sendMessage(tabId, { type: "STOP" })
-       └─ content script clears interval
-       └─ writes { running: false } to storage
+background/index.ts: chrome.commands toggle or chrome.storage.onChanged
+  └─ state transitions: stopped→running (start), running→stopped (stop)
+  └─ reads ga_config + session start time from storage
+  └─ analytics.sendEvent(ga_config, 'session_start' | 'session_stop', {
+       tab_id, duration_ms (for stop), config snapshot
+     })
 ```
 
-### Config/List Edit Flow
+---
+
+## client_id Persistence
+
+**Location:** `chrome.storage.local` key `ga_client_id`
+
+**Generation:** UUID v4, generated once on first analytics event if absent. Background generates it, stores it, then reuses on all subsequent calls.
 
 ```
-Popup
-  └─ user edits list or config
-  └─ chrome.storage.local.set(...)
-  └─ if loop running: send { type: "RELOAD_CONFIG" } to content script
-       └─ content script restarts interval with new timing
+background startup or first analytics call:
+  └─ chrome.storage.local.get('ga_client_id')
+  └─ if undefined: generate crypto.randomUUID()
+  └─ chrome.storage.local.set({ ga_client_id: uuid })
+  └─ use uuid as client_id in all GA4 payloads
 ```
 
-### Popup Open (state sync)
+`crypto.randomUUID()` is available in MV3 service workers (Web Crypto API). No external library needed.
+
+**Do NOT use tab ID as client_id.** Tab IDs are ephemeral and reset across sessions. client_id must survive extension restarts to identify the same installation across sessions.
+
+---
+
+## session_id Management
+
+**Definition:** One session = one continuous START→STOP cycle on a tab.
+
+**Location:** In-memory in background service worker. Also written to `chrome.storage.local` as `tab_session_start_N` (Unix ms timestamp) so it survives brief service worker restarts.
+
+**session_id value:** Unix timestamp (ms) of session start. Simple, no collision risk within a single installation.
 
 ```
-Popup opens
-  └─ chrome.storage.local.get(["config", "lists", "activeList"])
-  └─ renders current state
-  └─ queries active tab to check if content script is alive
-       └─ chrome.tabs.sendMessage(tabId, { type: "PING" })
-       └─ if no response: content script not injected → show warning
+START event fires:
+  └─ session_id = Date.now()
+  └─ chrome.storage.local.set({ [`tab_session_start_${tabId}`]: session_id })
+
+STOP event fires:
+  └─ reads tab_session_start_N from storage
+  └─ duration_ms = Date.now() - session_start
+  └─ clears tab_session_start_N from storage
+  └─ includes session_id and duration_ms in session_stop event
 ```
 
-## YouTube Live Chat DOM Interaction
+GA4 requires `session_id` and `engagement_time_msec` for events to appear in Realtime and standard reports. Include both in every event payload.
 
-**Confidence: MEDIUM** — YouTube is a SPA that changes its DOM. Strategy is correct; exact selectors need runtime verification.
+---
 
-### Chat Input Location
+## GA4 Event Taxonomy
 
-YouTube Live chat runs inside an iframe (`ytd-live-chat-frame`) on the main page. The content script must handle two cases:
+| Event Name | Fired By | Key Parameters |
+|------------|----------|----------------|
+| `session_start` | background (START transition) | `tab_id`, `msgs_per_min`, `variance_pct`, `mode`, `list_id` |
+| `session_stop` | background (STOP transition or tab close) | `tab_id`, `session_id`, `duration_ms`, `messages_sent_count` |
+| `message_sent` | content → background | `tab_id`, `session_id`, `message_text`, `mode` |
+| `send_error` | content → background | `tab_id`, `session_id`, `error_detail`, `retry_count` |
+| `config_changed` | background (storage.onChanged) | changed fields |
 
-1. **Chat in same document** (embedded layout): `document.querySelector('#input.yt-live-chat-text-input-field-renderer')` or `div[contenteditable][id="input"]` inside `yt-live-chat-text-input-field-renderer`.
-2. **Chat in iframe**: `document.querySelector('iframe#chatframe')` → access `iframe.contentDocument` — only possible because both the page and iframe are on `www.youtube.com` (same origin).
+The `messages_sent_count` for session_stop requires the background to maintain a per-tab counter, reset on START, incremented on each `ANALYTICS_EVENT` message from content.
 
-### Simulating Input (the critical pattern)
+---
 
-YouTube chat uses React/Polymer with synthetic event handling. Setting `.value` or `.textContent` directly will not trigger the framework's state update. The correct approach:
+## Manifest Changes Required
 
-```javascript
-function sendMessage(text) {
-  const input = findChatInput();
-  if (!input) return false;
-
-  input.focus();
-
-  // For contenteditable div (YouTube's actual element):
-  input.textContent = text;
-
-  // Dispatch input event so framework registers the text
-  input.dispatchEvent(new Event('input', { bubbles: true }));
-
-  // Find and click the send button, or dispatch Enter keydown
-  const sendBtn = document.querySelector('#send-button button')
-               || document.querySelector('yt-button-renderer#send-button button');
-  if (sendBtn) {
-    sendBtn.click();
-  } else {
-    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', keyCode: 13, bubbles: true }));
-    input.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter', keyCode: 13, bubbles: true }));
-  }
-
-  return true;
-}
+Add to `host_permissions`:
+```json
+"https://www.google-analytics.com/*"
 ```
 
-**Known issue:** YouTube sometimes requires `document.execCommand('insertText', false, text)` instead of `textContent =` assignment for contenteditable, because React intercepts the native `input` event differently. Both approaches should be tried at runtime.
+Without this, `fetch()` to GA4 from the service worker will be blocked by the extension's CSP. No additional `permissions` entries are needed — `storage` is already declared.
 
-### Finding the Input (with iframe fallback)
+**Note:** This host permission will be visible to users in Chrome's permission review. It is the only viable approach for Measurement Protocol from a service worker.
 
-```javascript
-function findChatInput() {
-  // Try main document first
-  let input = document.querySelector(
-    'yt-live-chat-text-input-field-renderer #input'
-  );
-  if (input) return input;
+---
 
-  // Try iframe
-  const iframe = document.querySelector('iframe#chatframe');
-  if (iframe && iframe.contentDocument) {
-    input = iframe.contentDocument.querySelector(
-      'yt-live-chat-text-input-field-renderer #input'
-    );
-  }
-  return input || null;
-}
-```
+## New Module: `src/shared/analytics.ts`
 
-The content script manifest must declare `"all_frames": false` (default) — it runs in the top frame and accesses the iframe via `iframe.contentDocument`, not by injecting into the iframe separately.
+Pure module (no Chrome API calls). Importable by background and testable in Node.
 
-## Message Protocol (Popup ↔ Content Script)
+Responsibilities:
+- Define `GaEvent` type
+- `buildPayload(clientId, sessionId, eventName, params)` → GA4 request body
+- `sendEvent(config, clientId, sessionId, eventName, params)` → calls fetch, fire-and-forget
+- `generateClientId()` → `crypto.randomUUID()`
 
-```typescript
-type MessageType =
-  | { type: "PING" }
-  | { type: "START" }
-  | { type: "STOP" }
-  | { type: "RELOAD_CONFIG" }
+The background owns storage I/O (reading client_id, session_id, ga_config). analytics.ts receives values as arguments — it does not call `chrome.storage` directly.
 
-type ResponseType =
-  | { ok: true }
-  | { ok: false; reason: string }
-```
+---
 
-All messages from popup use `chrome.tabs.sendMessage(tabId, msg)`. Content script responds synchronously via the `sendResponse` callback. The popup must get the active tab ID first:
-
-```javascript
-const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-chrome.tabs.sendMessage(tab.id, { type: "START" });
-```
-
-Content script must declare `chrome.runtime.onMessage.addListener` and return `true` only if responding asynchronously (not needed for this project — all responses are sync).
-
-## Storage Schema
+## Storage Schema Additions
 
 ```typescript
 interface StorageSchema {
-  lists: {
-    [listName: string]: Array<{
-      id: string;
-      text: string;
-      weight?: number; // used only in "weighted" mode
-    }>;
-  };
-  activeList: string;          // key into lists
-  config: {
-    msgsPerMin: number;        // base rate
-    variancePct: number;       // ±% applied to interval
-    mode: "random" | "weighted" | "sequential";
-    running: boolean;
-    sequentialIndex?: number;  // persisted so reload resumes position
-  };
+  // existing
+  lists: MessageList[];
+  debug: boolean;
+
+  // new (v1.1)
+  ga_client_id: string;           // UUID, generated once, never changes
+  ga_measurement_id: string;      // user-configured, e.g. "G-XXXXXXXXXX"
+  ga_api_secret: string;          // user-configured, from GA4 admin
 }
+
+// tab-scoped keys (not in typed schema, use getTabStorageKey)
+// tab_session_start_N: number  (Unix ms, session start timestamp)
+// tab_messages_sent_N: number  (counter, reset on each START)
 ```
 
-Both popup and content script access storage directly. No relay through a background script needed.
+---
 
-## Patterns to Follow
+## Build Order (v1.1 additions)
 
-### Pattern 1: Content Script as Loop Owner
-
-The content script holds `setInterval` and all loop state. The popup only sends commands. This avoids MV3 service worker termination issues and keeps DOM access co-located with loop execution.
-
-### Pattern 2: Storage as Single Source of Truth
-
-Popup writes config → content script reads it on `RELOAD_CONFIG`. No in-memory state shared between components. This survives popup close/reopen without state loss.
-
-### Pattern 3: Graceful No-Tab Handling
-
-Popup must handle the case where the active tab is not a YouTube Live page (content script not injected). Query the tab URL before sending messages. Show a clear "open a YouTube Live tab" message rather than letting `sendMessage` silently fail.
-
-```javascript
-const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-if (!tab.url?.includes('youtube.com/live') && !tab.url?.includes('youtube.com/watch')) {
-  showError("Open a YouTube Live tab first.");
-  return;
-}
+```
+1. types.ts — add GaConfig fields to StorageSchema
+      ↓
+2. messages.ts — add ANALYTICS_EVENT to ToBackground union
+      ↓
+3. shared/analytics.ts (NEW) — pure functions, write tests
+      ↓
+4. background/index.ts — read/write client_id on init; handle
+   ANALYTICS_EVENT messages; fire start/stop/error events
+   on existing state transitions
+      ↓
+5. content/index.ts — send ANALYTICS_EVENT after successful
+   send in loop callback; send on error path
+      ↓
+6. popup/views/AdminView.tsx — add measurement_id + api_secret
+   fields, read/write from storage
+      ↓
+7. manifest.json — add google-analytics.com host_permission
 ```
 
-### Pattern 4: Interval Timing with Variance
+Steps 3 and 4 are independent of content script and popup changes. Analytics module can be developed and tested (with mocked fetch) before wiring content script changes.
 
-```javascript
-function nextInterval(msgsPerMin, variancePct) {
-  const baseMs = (60 / msgsPerMin) * 1000;
-  const delta = baseMs * (variancePct / 100);
-  return baseMs + (Math.random() * 2 - 1) * delta;
-}
-
-function scheduleNext() {
-  const delay = nextInterval(config.msgsPerMin, config.variancePct);
-  timer = setTimeout(() => {
-    sendNextMessage();
-    scheduleNext();
-  }, delay);
-}
-```
-
-`setTimeout` chain rather than `setInterval` — allows dynamic re-scheduling after each send (variable delay). `setInterval` would lock to a fixed rate.
+---
 
 ## Anti-Patterns to Avoid
 
-### Anti-Pattern 1: Loop in Service Worker
+### Anti-Pattern 1: Analytics in Content Script
 
-**What:** Putting `setInterval` in `background.js` (service worker)
-**Why bad:** MV3 service workers terminate after ~30s of inactivity. Chrome will kill the loop. There is no reliable way to keep a service worker alive continuously.
-**Instead:** Loop lives in the content script, inside the YouTube tab.
+**What:** Calling fetch() to GA4 directly from content script
+**Why bad:** Requires adding google-analytics.com to host_permissions AND mixing page-interaction code with network I/O; content script context is noisier and harder to test
+**Instead:** Content script sends a message to background; background owns all outbound network
 
-### Anti-Pattern 2: Setting `textContent` Without Dispatching Events
+### Anti-Pattern 2: Blocking on GA4 Response
 
-**What:** `input.textContent = text` with no events
-**Why bad:** YouTube's Polymer/LitElement framework does not detect DOM mutations without the synthetic `input` event. The send button stays disabled or ignores the text.
-**Instead:** Always dispatch `new Event('input', { bubbles: true })` after setting text.
+**What:** `await sendEvent(...)` in the hot path (after each message send)
+**Why bad:** Adds latency to the send loop; GA4 call failure should never block message sending
+**Instead:** Fire-and-forget — `sendEvent()` calls `fetch()` without awaiting; errors are swallowed silently or logged to console when debug=true
 
-### Anti-Pattern 3: Direct DOM Access Across Extension Contexts
+### Anti-Pattern 3: Hardcoded measurement_id / api_secret
 
-**What:** Popup trying to access `document` of the YouTube tab
-**Why bad:** Popup runs in its own extension context — it cannot access the page DOM.
-**Instead:** Only the content script can touch the page DOM. Popup delegates via messages.
+**What:** Baking credentials into source code
+**Why bad:** Extension is distributed to end users who may want their own GA4 property; credentials in code are visible to anyone who unpacks the CRX
+**Instead:** Both values stored in chrome.storage.local, configurable via AdminView; empty string = analytics disabled
 
-### Anti-Pattern 4: Aggressive Rates Without Warnings
+### Anti-Pattern 4: Using Tab ID as client_id
 
-**What:** Allowing 60+ msgs/min without user warning
-**Why bad:** YouTube rate-limits chat senders and may shadow-ban or block the account.
-**Instead:** Popup shows a warning (as specified in requirements) when rate exceeds a threshold (suggest: > 10 msgs/min as a sensible warning boundary).
+**What:** `client_id = tabId.toString()`
+**Why bad:** Tab IDs reset every browser session; GA4 will see each browser restart as a new user
+**Instead:** Generate UUID once per installation, persist in chrome.storage.local
 
-## Build Order (Dependencies)
+### Anti-Pattern 5: Sending events when ga_config is incomplete
+
+**What:** Calling fetch with undefined measurement_id or api_secret
+**Why bad:** GA4 will reject the request (400); creates noise in error logs
+**Instead:** Guard in background — if `ga_measurement_id` or `ga_api_secret` is falsy, skip all analytics calls silently
+
+---
+
+## Patterns to Follow
+
+### Pattern 1: Fire-and-Forget Analytics
+
+```typescript
+function sendEvent(...) {
+  fetch(endpoint, { method: 'POST', body: JSON.stringify(payload) })
+    .catch(() => {});
+}
+```
+
+No await. Errors absorbed. Send loop is not affected by GA4 availability.
+
+### Pattern 2: Lazy client_id Init
+
+```typescript
+async function getClientId(): Promise<string> {
+  const stored = await getStorageKey('ga_client_id');
+  if (stored) return stored;
+  const id = crypto.randomUUID();
+  await setStorageKey('ga_client_id', id);
+  return id;
+}
+```
+
+Called once in background at startup. Result cached in background module scope.
+
+### Pattern 3: Guard Before Every Outbound Call
+
+```typescript
+async function tryTrack(eventName: string, params: Record<string, unknown>) {
+  const [measurementId, apiSecret] = await Promise.all([
+    getStorageKey('ga_measurement_id'),
+    getStorageKey('ga_api_secret'),
+  ]);
+  if (!measurementId || !apiSecret) return;
+  sendEvent(measurementId, apiSecret, clientId, sessionId, eventName, params);
+}
+```
+
+---
+
+## GA4 Measurement Protocol Endpoint
 
 ```
-1. Manifest + project scaffolding
-      ↓
-2. chrome.storage schema + helpers (shared by popup and content script)
-      ↓
-3. Content script — YouTube DOM interaction (findChatInput, sendMessage)
-      ↓ (verify DOM approach works before building UI around it)
-4. Content script — message listener + send loop
-      ↓
-5. Popup UI — list management (CRUD on storage)
-      ↓
-6. Popup UI — config panel (rate, variance, mode)
-      ↓
-7. Popup — start/stop wiring + active tab detection
-      ↓
-8. Popup — rate warning UI
-```
+POST https://www.google-analytics.com/mp/collect
+  ?measurement_id={G-XXXXXXXXXX}
+  &api_secret={secret}
 
-Step 3 is the highest-risk item (YouTube DOM). Validate DOM selectors and event dispatch early, before building the full loop and UI on top of it.
+Content-Type: application/json
 
-## Scalability Considerations
-
-| Concern | Current scope | If extended to more platforms |
-|---------|--------------|-------------------------------|
-| DOM selectors | Hardcoded for YouTube | Abstract `PlatformAdapter` interface, one per platform |
-| Message protocol | Simple string types | Stays same, add message types |
-| Storage schema | Flat lists | Add per-platform config if needed |
-| Loop owner | Content script | Same pattern per platform |
-
-## Manifest Permissions Required
-
-```json
 {
-  "manifest_version": 3,
-  "permissions": ["storage", "activeTab", "scripting"],
-  "host_permissions": ["https://www.youtube.com/*"],
-  "action": { "default_popup": "popup.html" },
-  "content_scripts": [{
-    "matches": ["https://www.youtube.com/*"],
-    "js": ["content.js"],
-    "run_at": "document_idle"
+  "client_id": "{uuid}",
+  "events": [{
+    "name": "{event_name}",
+    "params": {
+      "session_id": "{unix_ms_string}",
+      "engagement_time_msec": 100,
+      "{custom_param}": "{value}"
+    }
   }]
 }
 ```
 
-`activeTab` is needed so popup can query the current tab ID. `scripting` is included for optional programmatic injection if the declarative content script hasn't loaded yet (e.g., user installs extension on an already-open YouTube tab).
+`engagement_time_msec` must be present for events to appear in Realtime reports. Use a nominal value (100ms) for non-page-view events.
+
+Debug endpoint (for development): `https://www.google-analytics.com/debug/mp/collect` — returns validation response body. Switch via `debug` flag from existing `StorageSchema.debug`.
+
+---
 
 ## Sources
 
-- Chrome Extensions MV3 documentation (developer.chrome.com) — HIGH confidence, knowledge cutoff Aug 2025
-- chrome.storage API — HIGH confidence, stable API
-- chrome.tabs.sendMessage / chrome.runtime.onMessage — HIGH confidence, stable API
-- YouTube Live chat DOM selectors — MEDIUM confidence; selectors derived from known YouTube Polymer structure but YouTube updates its DOM and selectors may need runtime adjustment
-- MV3 service worker lifecycle (30s termination) — HIGH confidence, well-documented Chrome behavior
+- [Use Google Analytics 4 — Chrome Extensions](https://developer.chrome.com/docs/extensions/how-to/integrate/google-analytics-4) — HIGH confidence, official Chrome docs
+- [GA4 Measurement Protocol Reference](https://developers.google.com/analytics/devguides/collection/protocol/ga4/reference) — HIGH confidence, official Google docs
+- [GA4 Measurement Protocol Overview](https://developers.google.com/analytics/devguides/collection/protocol/ga4) — HIGH confidence, official Google docs
+- [session_id in GA4 Measurement Protocol](https://trackingchef.com/google-analytics/how-to-add-session-id-to-ga4-measurement-protocol-events/) — MEDIUM confidence, community source
+- Existing codebase (`src/background/index.ts`, `src/content/index.ts`, `src/shared/`) — HIGH confidence, direct inspection
