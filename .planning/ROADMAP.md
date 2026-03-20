@@ -6,7 +6,7 @@ Three phases deliver the full v1.0 product. Phase 1 proves the extension loads a
 
 v1.1 adds two phases: Phase 4 refactors state to be keyed by tab ID and fixes popup sync, enabling true multi-tab operation. Phase 5 adds keyboard shortcut control, completing the milestone.
 
-v1.1 GA adds two phases: Phase 9 builds the analytics infrastructure (module, IDs, routing, manifest). Phase 10 wires all four GA4 events and the AdminView credential UI.
+v1.1 GA adds two phases: Phase 9 builds the analytics infrastructure (module, IDs, routing, manifest). Phase 10 wires all four GA4 events.
 
 ## Phases
 
@@ -25,7 +25,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 7: UI Redesign** - Complete dark-theme visual overhaul matching mockup
 - [x] **Phase 8: Tech Debt Cleanup** - Loop test coverage, debug toggle fix, preview ungating
 - [x] **Phase 9: Analytics Foundation** - GA4 module, IDs, routing architecture, manifest permissions (completed 2026-03-20)
-- [ ] **Phase 10: Analytics Events + AdminView** - All four GA4 events wired; credential UI in AdminView
+- [ ] **Phase 10: Analytics Events** - All four GA4 events wired and validated via DebugView
 
 ## Phase Details
 
@@ -168,11 +168,11 @@ Plans:
 **Plans**: 2 plans
 
 Plans:
-- [ ] 09-01-PLAN.md — Pure GA4 analytics module + ga-config (ANLX-01, ANLX-04)
-- [ ] 09-02-PLAN.md — Background client_id init, session cleanup, manifest permissions (ANLX-02, ANLX-03, ANLX-05)
+- [x] 09-01-PLAN.md — Pure GA4 analytics module + ga-config (ANLX-01, ANLX-04)
+- [x] 09-02-PLAN.md — Background client_id init, session cleanup, manifest permissions (ANLX-02, ANLX-03, ANLX-05)
 
-### Phase 10: Analytics Events + AdminView
-**Goal**: All four GA4 events fire at the right moments and the user can configure credentials in AdminView
+### Phase 10: Analytics Events
+**Goal**: All four GA4 events fire at the right moments; validation via GA4 DebugView
 **Depends on**: Phase 9
 **Requirements**: ANLX-06, ANLX-07, ANLX-08, ANLX-09
 **Success Criteria** (what must be TRUE):
@@ -183,8 +183,8 @@ Plans:
 **Plans**: 2 plans
 
 Plans:
-- [ ] 09-01-PLAN.md — Pure GA4 analytics module + ga-config (ANLX-01, ANLX-04)
-- [ ] 09-02-PLAN.md — Background client_id init, session cleanup, manifest permissions (ANLX-02, ANLX-03, ANLX-05)
+- [ ] 10-01-PLAN.md — Loop callbacks + ANALYTICS_EVENT background handler + StartPayload activeListName (ANLX-06, ANLX-07, ANLX-08, ANLX-09)
+- [ ] 10-02-PLAN.md — Wire all 4 GA4 events in content/index.ts (ANLX-06, ANLX-07, ANLX-08, ANLX-09)
 
 ## Progress
 
@@ -202,4 +202,4 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 →
 | 7. UI Redesign | 3/3 | Complete | 2026-03-19 |
 | 8. Tech Debt Cleanup | 1/1 | Complete | 2026-03-20 |
 | 9. Analytics Foundation | 2/2 | Complete   | 2026-03-20 |
-| 10. Analytics Events + AdminView | 0/? | Not started | - |
+| 10. Analytics Events | 0/2 | Not started | - |
