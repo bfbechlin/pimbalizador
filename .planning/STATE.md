@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: Not started
-stopped_at: Completed 09-analytics-foundation-09-01-PLAN.md
-last_updated: "2026-03-20T19:49:44.783Z"
+stopped_at: Completed 09-02-PLAN.md
+last_updated: "2026-03-20T19:51:17.545Z"
 last_activity: 2026-03-20 — Roadmap created for v1.1 GA (phases 9-10)
 progress:
   total_phases: 10
-  completed_phases: 8
+  completed_phases: 9
   total_plans: 19
-  completed_plans: 18
+  completed_plans: 19
   percent: 0
 ---
 
@@ -70,6 +70,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 07-ui-redesign P03 | 7 | 2 tasks | 4 files |
 | Phase 08-tech-debt-cleanup P01 | 7 | 2 tasks | 4 files |
 | Phase 09-analytics-foundation P01 | 64 | 1 tasks | 4 files |
+| Phase 09-analytics-foundation P02 | 5 | 2 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -123,6 +124,8 @@ Recent decisions affecting current work:
 - [v1.1 GA roadmap]: Four events (ANLX-06..09) + AdminView credential UI (implicit in ANLX-01 per PROJECT.md) grouped in Phase 10
 - [Phase 09-analytics-foundation]: engagement_time_msec fixed at 100ms per event
 - [Phase 09-analytics-foundation]: analytics.ts zero imports — purity contract (ANLX-04)
+- [Phase 09-analytics-foundation]: initClientId on onInstalled+onStartup ensures client_id persists across install/restart
+- [Phase 09-analytics-foundation]: ANALYTICS_EVENT added to ToBackground now for Phase 10 typed contract
 
 ### Roadmap Evolution
 
@@ -155,6 +158,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-20T19:49:44.781Z
-Stopped at: Completed 09-analytics-foundation-09-01-PLAN.md
+Last session: 2026-03-20T19:51:17.542Z
+Stopped at: Completed 09-02-PLAN.md
 Resume file: None
