@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "description": "Automated YouTube Live chat sender",
   "permissions": ["storage", "tabs", "scripting"],
-  "host_permissions": ["*://*.youtube.com/*"],
+  "host_permissions": ["*://*.youtube.com/*", "https://www.google-analytics.com/*"],
   "icons": { "16": "icons/icon48.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
   "action": {
     "default_popup": "popup/index.html",

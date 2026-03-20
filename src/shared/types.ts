@@ -27,3 +27,4 @@ export type ChatStatus = 'active' | 'not-found' | 'error' | 'unknown';
 export function tabStateKey(tabId: number): string { return `tab_state_${tabId}`; }
 export function tabConfigKey(tabId: number): string { return `tab_config_${tabId}`; }
 export function tabChatKey(tabId: number): string { return `tab_chat_${tabId}`; }
+export function tabSessionKey(tabId: number): string { return `tab_session_${tabId}`; }
