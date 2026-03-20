@@ -6,6 +6,8 @@ export interface LoopCallbacks {
   send: (msg: MessageItem, anchor: Element, doc: Document) => boolean;
   onStatus: (s: ToPopup) => void;
   isSlowMode: (anchor: Element, doc: Document) => boolean;
+  onMessageSent?: (msg: MessageItem, mode: SendConfig['mode'], messageIndex: number) => void;
+  onError?: (errorType: 'dom_not_found' | 'send_failed' | 'slow_mode' | 'max_retries_exceeded') => void;
 }
 
 interface LoopState {
@@ -109,6 +111,7 @@ function runSendCycle(s: LoopState): void {
   const result = s.callbacks.getAnchor();
   if (!result) {
     s.callbacks.onStatus({ type: 'STATUS', status: 'not-found' });
+    s.callbacks.onError?.('dom_not_found');
     pollForChatReconnect(s);
     return;
   }
@@ -117,6 +120,7 @@ function runSendCycle(s: LoopState): void {
 
   if (s.callbacks.isSlowMode(anchor, doc)) {
     s.callbacks.onStatus({ type: 'STATUS', status: 'slow-mode-wait' });
+    s.callbacks.onError?.('slow_mode');
     pollForSlowModeEnd(s, anchor, doc);
     return;
   }
@@ -129,8 +133,10 @@ function runSendCycle(s: LoopState): void {
     s.retryCount++;
     if (s.retryCount <= 3) {
       s.callbacks.onStatus({ type: 'STATUS', status: 'retrying' });
+      s.callbacks.onError?.('send_failed');
       scheduleRetry(s);
     } else {
+      s.callbacks.onError?.('max_retries_exceeded');
       stopLoop();
       s.callbacks.onStatus({ type: 'STATUS', status: 'error' });
     }
@@ -138,6 +144,10 @@ function runSendCycle(s: LoopState): void {
   }
 
   s.retryCount = 0;
+  const msgIndex = s.mode === 'sequential'
+    ? (s.seqIndex - 1 + s.messages.length) % s.messages.length
+    : s.messages.indexOf(msg);
+  s.callbacks.onMessageSent?.(msg, s.mode, msgIndex);
   scheduleNextSend(s);
 }
 

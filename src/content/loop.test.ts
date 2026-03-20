@@ -210,6 +210,151 @@ describe('DOM failure retries', () => {
   });
 });
 
+describe('analytics callbacks', () => {
+  it('calls onMessageSent after successful send with message, mode, and index', async () => {
+    const msgs = [makeMsg('a'), makeMsg('b')];
+    const anchor = document.createElement('div');
+    const getAnchor = vi.fn().mockReturnValue({ anchor, doc: document });
+    const send = vi.fn().mockReturnValue(true);
+    const onStatus = vi.fn();
+    const isSlowMode = vi.fn().mockReturnValue(false);
+    const onMessageSent = vi.fn();
+
+    startLoop(
+      { config: { ...baseConfig, msgsPerMin: 60, variancePct: 0 }, messages: msgs, mode: 'random' },
+      { getAnchor, send, onStatus, isSlowMode, onMessageSent },
+    );
+
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(onMessageSent).toHaveBeenCalledTimes(1);
+    const [calledMsg, calledMode, calledIndex] = onMessageSent.mock.calls[0];
+    expect(calledMode).toBe('random');
+    expect(typeof calledIndex).toBe('number');
+    expect(msgs.some((m) => m.id === calledMsg.id)).toBe(true);
+  });
+
+  it('passes correct messageIndex for sequential mode (wrapping)', async () => {
+    const msgs = [makeMsg('a'), makeMsg('b'), makeMsg('c')];
+    const anchor = document.createElement('div');
+    const getAnchor = vi.fn().mockReturnValue({ anchor, doc: document });
+    const send = vi.fn().mockReturnValue(true);
+    const onStatus = vi.fn();
+    const isSlowMode = vi.fn().mockReturnValue(false);
+    const onMessageSent = vi.fn();
+
+    startLoop(
+      { config: { ...baseConfig, msgsPerMin: 60, variancePct: 0 }, messages: msgs, mode: 'sequential' },
+      { getAnchor, send, onStatus, isSlowMode, onMessageSent },
+    );
+
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(onMessageSent).toHaveBeenCalledWith(msgs[0], 'sequential', 0);
+
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(onMessageSent).toHaveBeenCalledWith(msgs[1], 'sequential', 1);
+
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(onMessageSent).toHaveBeenCalledWith(msgs[2], 'sequential', 2);
+
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(onMessageSent).toHaveBeenCalledWith(msgs[0], 'sequential', 0);
+  });
+
+  it('passes correct messageIndex for random mode (indexOf)', async () => {
+    const msgs = [makeMsg('x'), makeMsg('y')];
+    const anchor = document.createElement('div');
+    const getAnchor = vi.fn().mockReturnValue({ anchor, doc: document });
+    const send = vi.fn().mockReturnValue(true);
+    const onStatus = vi.fn();
+    const isSlowMode = vi.fn().mockReturnValue(false);
+    const onMessageSent = vi.fn();
+
+    startLoop(
+      { config: { ...baseConfig, msgsPerMin: 60, variancePct: 0 }, messages: msgs, mode: 'random' },
+      { getAnchor, send, onStatus, isSlowMode, onMessageSent },
+    );
+
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(onMessageSent).toHaveBeenCalledTimes(1);
+    const [sentMsg, , sentIndex] = onMessageSent.mock.calls[0];
+    expect(sentIndex).toBe(msgs.indexOf(sentMsg));
+  });
+
+  it('calls onError with dom_not_found when getAnchor returns null', async () => {
+    const anchor = document.createElement('div');
+    const getAnchor = vi.fn()
+      .mockReturnValueOnce(null)
+      .mockReturnValue({ anchor, doc: document });
+    const send = vi.fn().mockReturnValue(true);
+    const onStatus = vi.fn();
+    const isSlowMode = vi.fn().mockReturnValue(false);
+    const onError = vi.fn();
+
+    startLoop(
+      { config: { ...baseConfig, msgsPerMin: 60, variancePct: 0 }, messages: [makeMsg('a')], mode: 'random' },
+      { getAnchor, send, onStatus, isSlowMode, onError },
+    );
+
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(onError).toHaveBeenCalledWith('dom_not_found');
+  });
+
+  it('calls onError with send_failed when send returns false', async () => {
+    const anchor = document.createElement('div');
+    const getAnchor = vi.fn().mockReturnValue({ anchor, doc: document });
+    const send = vi.fn().mockReturnValueOnce(false).mockReturnValue(true);
+    const onStatus = vi.fn();
+    const isSlowMode = vi.fn().mockReturnValue(false);
+    const onError = vi.fn();
+
+    startLoop(
+      { config: { ...baseConfig, msgsPerMin: 60, variancePct: 0 }, messages: [makeMsg('a')], mode: 'random' },
+      { getAnchor, send, onStatus, isSlowMode, onError },
+    );
+
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(onError).toHaveBeenCalledWith('send_failed');
+  });
+
+  it('calls onError with max_retries_exceeded after 4th failure', async () => {
+    const anchor = document.createElement('div');
+    const getAnchor = vi.fn().mockReturnValue({ anchor, doc: document });
+    const send = vi.fn().mockReturnValue(false);
+    const onStatus = vi.fn();
+    const isSlowMode = vi.fn().mockReturnValue(false);
+    const onError = vi.fn();
+
+    startLoop(
+      { config: { ...baseConfig, msgsPerMin: 60, variancePct: 0 }, messages: [makeMsg('a')], mode: 'random' },
+      { getAnchor, send, onStatus, isSlowMode, onError },
+    );
+
+    await vi.advanceTimersByTimeAsync(1000);
+    await vi.advanceTimersByTimeAsync(2000);
+    await vi.advanceTimersByTimeAsync(2000);
+    await vi.advanceTimersByTimeAsync(2000);
+
+    expect(onError).toHaveBeenCalledWith('max_retries_exceeded');
+  });
+
+  it('calls onError with slow_mode when isSlowMode returns true', async () => {
+    const anchor = document.createElement('div');
+    const getAnchor = vi.fn().mockReturnValue({ anchor, doc: document });
+    const send = vi.fn().mockReturnValue(true);
+    const onStatus = vi.fn();
+    const isSlowMode = vi.fn().mockReturnValueOnce(true).mockReturnValue(false);
+    const onError = vi.fn();
+
+    startLoop(
+      { config: { ...baseConfig, msgsPerMin: 60, variancePct: 0 }, messages: [makeMsg('a')], mode: 'random' },
+      { getAnchor, send, onStatus, isSlowMode, onError },
+    );
+
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(onError).toHaveBeenCalledWith('slow_mode');
+  });
+});
+
 describe('loop integration', () => {
   it('enters slow mode wait then resumes when slow mode ends', async () => {
     const anchor = document.createElement('div');
