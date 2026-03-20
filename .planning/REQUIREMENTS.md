@@ -91,10 +91,10 @@
 
 ### Analytics — Infraestrutura
 
-- [ ] **ANLX-01**: `measurement_id` e `api_secret` são hardcoded em arquivo de config dedicado (`src/shared/ga-config.ts`)
+- [x] **ANLX-01**: `measurement_id` e `api_secret` são hardcoded em arquivo de config dedicado (`src/shared/ga-config.ts`)
 - [ ] **ANLX-02**: `client_id` é gerado uma única vez via `crypto.randomUUID()` e persistido permanentemente em `chrome.storage.local`
 - [ ] **ANLX-03**: `session_id` (Unix timestamp em ms) é gerado no início de cada sessão por tab e persistido em `chrome.storage.local` (sobrevive reinício do service worker)
-- [ ] **ANLX-04**: Todas as chamadas GA4 são feitas exclusivamente pelo background service worker via `fetch()` — content script nunca chama `fetch()` para google-analytics.com
+- [x] **ANLX-04**: Todas as chamadas GA4 são feitas exclusivamente pelo background service worker via `fetch()` — content script nunca chama `fetch()` para google-analytics.com
 - [ ] **ANLX-05**: `host_permissions` para `https://www.google-analytics.com/*` é adicionado ao manifest.json
 
 ### Analytics — Eventos
@@ -180,10 +180,10 @@
 | VIS-01 | Phase 6 | Complete |
 | VIS-02 | Phase 6 | Complete |
 | VIS-03 | Phase 6 | Complete |
-| ANLX-01 | Phase 9 | Pending |
+| ANLX-01 | Phase 9 | Complete |
 | ANLX-02 | Phase 9 | Pending |
 | ANLX-03 | Phase 9 | Pending |
-| ANLX-04 | Phase 9 | Pending |
+| ANLX-04 | Phase 9 | Complete |
 | ANLX-05 | Phase 9 | Pending |
 | ANLX-06 | Phase 10 | Pending |
 | ANLX-07 | Phase 10 | Pending |
