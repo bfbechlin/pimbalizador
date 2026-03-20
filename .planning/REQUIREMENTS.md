@@ -87,6 +87,23 @@
 - [x] **VIS-02**: Nenhuma referência a classes `blue-*` do Tailwind permanece nos componentes do popup
 - [x] **VIS-03**: Ícone da extensão usa um único `icon.ico` como base; badge colorido (dot) é composto em runtime via OffscreenCanvas com cores por status (amarelo=rodando, verde=pronto, vermelho=erro; sem dot em tabs não-YouTube)
 
+## v1.1 GA Requirements — Analytics
+
+### Analytics — Infraestrutura
+
+- [ ] **ANLX-01**: `measurement_id` e `api_secret` são hardcoded em arquivo de config dedicado (`src/shared/ga-config.ts`)
+- [ ] **ANLX-02**: `client_id` é gerado uma única vez via `crypto.randomUUID()` e persistido permanentemente em `chrome.storage.local`
+- [ ] **ANLX-03**: `session_id` (Unix timestamp em ms) é gerado no início de cada sessão por tab e persistido em `chrome.storage.local` (sobrevive reinício do service worker)
+- [ ] **ANLX-04**: Todas as chamadas GA4 são feitas exclusivamente pelo background service worker via `fetch()` — content script nunca chama `fetch()` para google-analytics.com
+- [ ] **ANLX-05**: `host_permissions` para `https://www.google-analytics.com/*` é adicionado ao manifest.json
+
+### Analytics — Eventos
+
+- [ ] **ANLX-06**: Evento `pimb_session_start` é disparado ao iniciar o envio com parâmetros: `msgs_per_min`, `variance_pct`, `mode`, `active_list_name`
+- [ ] **ANLX-07**: Evento `pimb_session_stop` é disparado ao parar o envio (popup, shortcut ou tab close) com parâmetros: `duration_ms`, `messages_sent_count`
+- [ ] **ANLX-08**: Evento `pimb_message_sent` é disparado após cada mensagem enviada com sucesso com parâmetros: `message_text` (truncado 96 chars), `mode`, `message_index`
+- [ ] **ANLX-09**: Evento `pimb_error` é disparado em falhas do loop com parâmetro: `error_type` (valores: `dom_not_found`, `send_failed`, `slow_mode`, `max_retries_exceeded`)
+
 ## v2 Requirements
 
 ### Automação avançada
@@ -169,6 +186,10 @@
 - Mapped to phases: 13
 - Unmapped: 0 ✓
 
+**v1.1 GA coverage:**
+- v1.1 GA requirements: 9 total (ANLX-01..09)
+- Mapped to phases: TBD (roadmap pending)
+
 ---
 *Requirements defined: 2026-03-13*
-*Last updated: 2026-03-17 after v1.1 milestone definition*
+*Last updated: 2026-03-20 after v1.1 GA milestone definition*
