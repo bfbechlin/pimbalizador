@@ -1,6 +1,11 @@
 import type { SendConfig, MessageItem } from './types';
 
-type StartPayload = { config: SendConfig; messages: MessageItem[]; mode: SendConfig['mode']; activeListName?: string };
+type StartPayload = {
+  config: SendConfig;
+  messages: MessageItem[];
+  mode: SendConfig['mode'];
+  activeListName?: string;
+};
 
 export type ToContent =
   | { type: 'PING' }
@@ -11,11 +16,16 @@ export type ToContent =
 
 export type ToPopup =
   | { type: 'PONG' }
-  | { type: 'STATUS'; status: 'active' | 'not-found' | 'error' | 'retrying' | 'slow-mode-wait'; detail?: string; next_send_at?: number; next_message?: string };
+  | {
+      type: 'STATUS';
+      status: 'active' | 'not-found' | 'error' | 'retrying' | 'slow-mode-wait';
+      detail?: string;
+      next_send_at?: number;
+      next_message?: string;
+    };
 
 export type ToBackground =
   | { type: 'GET_TAB_ID' }
   | { type: 'ANALYTICS_EVENT'; eventName: string; params: Record<string, unknown> };
 
-export type FromBackground =
-  | { type: 'TAB_ID_RESPONSE'; tabId: number };
+export type FromBackground = { type: 'TAB_ID_RESPONSE'; tabId: number };

@@ -175,7 +175,6 @@ describe('LIST-07: moveMessage', () => {
   });
 });
 
-
 describe('CONF-01..05: setConfig', () => {
   it('merges partial msgsPerMin into config', () => {
     setConfig({ msgsPerMin: 10 });
@@ -226,9 +225,7 @@ describe('computed signals', () => {
   });
 
   it('nextMessagePreview returns first message text of activeList', () => {
-    lists.value = [
-      { id: 'x', name: 'X', messages: [{ id: 'm1', text: 'first msg', weight: 1 }] },
-    ];
+    lists.value = [{ id: 'x', name: 'X', messages: [{ id: 'm1', text: 'first msg', weight: 1 }] }];
     config.value = { ...config.value, activeListIds: ['x'] };
     expect(nextMessagePreview.value).toBe('first msg');
   });
@@ -294,7 +291,8 @@ describe('SYNC-03: onChanged updates signals for active tab only', () => {
     vi.mocked(chrome.storage.local.get).mockImplementation((_key, cb) => cb?.({}));
     await loadFromStorage();
 
-    const onChangedListener = vi.mocked(chrome.storage.local.onChanged.addListener).mock.calls[0]?.[0];
+    const onChangedListener = vi.mocked(chrome.storage.local.onChanged.addListener).mock
+      .calls[0]?.[0];
     expect(onChangedListener).toBeDefined();
 
     runState.value = 'stopped';
@@ -312,8 +310,13 @@ describe('SYNC-03: onChanged updates signals for active tab only', () => {
 
     config.value = { msgsPerMin: 2, variancePct: 20, mode: 'random', activeListIds: [] };
 
-    const onChangedListener = vi.mocked(chrome.storage.local.onChanged.addListener).mock.calls[0]?.[0];
-    onChangedListener({ tab_config_99: { newValue: { msgsPerMin: 10, variancePct: 20, mode: 'random', activeListIds: [] } } });
+    const onChangedListener = vi.mocked(chrome.storage.local.onChanged.addListener).mock
+      .calls[0]?.[0];
+    onChangedListener({
+      tab_config_99: {
+        newValue: { msgsPerMin: 10, variancePct: 20, mode: 'random', activeListIds: [] },
+      },
+    });
 
     expect(config.value.msgsPerMin).toBe(2);
   });

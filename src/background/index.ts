@@ -1,6 +1,11 @@
 import type { MessageList, SendConfig } from '../shared/types';
 import { tabStateKey, tabConfigKey, tabChatKey, tabSessionKey } from '../shared/types';
-import { getTabStorageKey, setTabStorageKey, removeTabStorageKeys, getStorageKey } from '../shared/storage';
+import {
+  getTabStorageKey,
+  setTabStorageKey,
+  removeTabStorageKeys,
+  getStorageKey,
+} from '../shared/storage';
 import { sendEvent } from '../shared/analytics';
 import { GA_CONFIG } from '../shared/ga-config';
 
@@ -23,31 +28,45 @@ async function ensureSessionId(tabId: number): Promise<number> {
   return id;
 }
 
-chrome.runtime.onInstalled.addListener(() => { initClientId(); });
-chrome.runtime.onStartup.addListener(() => { initClientId(); });
+chrome.runtime.onInstalled.addListener(() => {
+  initClientId();
+});
+chrome.runtime.onStartup.addListener(() => {
+  initClientId();
+});
 
 chrome.tabs.onActivated.addListener((info) => {
   lastActiveTabId = info.tabId;
-  chrome.tabs.get(info.tabId).then(async (tab) => {
-    if (tab.url?.includes('youtube.com')) {
-      const status = tabStatus.get(info.tabId) ?? 'unknown';
-      const rs = await getTabStorageKey<string>(tabStateKey(info.tabId));
-      applyIcon(info.tabId, getDotColor(status, rs === 'running'));
-    } else {
-      applyIcon(info.tabId, null);
-    }
-  }).catch(() => {});
+  chrome.tabs
+    .get(info.tabId)
+    .then(async (tab) => {
+      if (tab.url?.includes('youtube.com')) {
+        const status = tabStatus.get(info.tabId) ?? 'unknown';
+        const rs = await getTabStorageKey<string>(tabStateKey(info.tabId));
+        applyIcon(info.tabId, getDotColor(status, rs === 'running'));
+      } else {
+        applyIcon(info.tabId, null);
+      }
+    })
+    .catch(() => {});
 });
 chrome.tabs.onRemoved.addListener((tabId) => {
   if (lastActiveTabId === tabId) lastActiveTabId = null;
 });
 
-async function renderIconWithBadge(baseUrl: string, dotColor: string | null, size: number): Promise<ImageData> {
+async function renderIconWithBadge(
+  baseUrl: string,
+  dotColor: string | null,
+  size: number,
+): Promise<ImageData> {
   if (!baseBitmapCache) {
     const blob = await fetch(baseUrl).then((r) => r.blob());
     baseBitmapCache = await createImageBitmap(blob);
   }
-  const bitmap = await createImageBitmap(baseBitmapCache, { resizeWidth: size, resizeHeight: size });
+  const bitmap = await createImageBitmap(baseBitmapCache, {
+    resizeWidth: size,
+    resizeHeight: size,
+  });
   const canvas = new OffscreenCanvas(size, size);
   const ctx = canvas.getContext('2d')!;
   ctx.drawImage(bitmap, 0, 0, size, size);
@@ -98,7 +117,13 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       getStorageKey('debug'),
     ]).then(([clientId, sessionId, debug]) => {
       if (!clientId) return;
-      sendEvent({ ...GA_CONFIG, debug: debug ?? false }, clientId, sessionId, msg.eventName, msg.params);
+      sendEvent(
+        { ...GA_CONFIG, debug: debug ?? false },
+        clientId,
+        sessionId,
+        msg.eventName,
+        msg.params,
+      );
     });
     return;
   }
@@ -131,26 +156,28 @@ chrome.tabs.onRemoved.addListener((tabId) => {
     getTabStorageKey<string>(tabStateKey(tabId)),
     getTabStorageKey<string>('ga_client_id'),
     getTabStorageKey<number>(tabSessionKey(tabId)),
-  ]).then(([runState, clientId, sessionId]) => {
-    if (runState === 'running' && clientId && sessionId) {
-      getStorageKey('debug').then((debug) => {
-        sendEvent(
-          { ...GA_CONFIG, debug: debug ?? false },
-          clientId,
-          sessionId,
-          'pimb_session_stop',
-          { duration_ms: 0, messages_sent_count: 0 },
-        );
-      });
-    }
-  }).finally(() => {
-    removeTabStorageKeys([
-      tabStateKey(tabId),
-      tabConfigKey(tabId),
-      tabChatKey(tabId),
-      tabSessionKey(tabId),
-    ]);
-  });
+  ])
+    .then(([runState, clientId, sessionId]) => {
+      if (runState === 'running' && clientId && sessionId) {
+        getStorageKey('debug').then((debug) => {
+          sendEvent(
+            { ...GA_CONFIG, debug: debug ?? false },
+            clientId,
+            sessionId,
+            'pimb_session_stop',
+            { duration_ms: 0, messages_sent_count: 0 },
+          );
+        });
+      }
+    })
+    .finally(() => {
+      removeTabStorageKeys([
+        tabStateKey(tabId),
+        tabConfigKey(tabId),
+        tabChatKey(tabId),
+        tabSessionKey(tabId),
+      ]);
+    });
 });
 
 chrome.tabs.onUpdated.addListener((tabId, info) => {
@@ -185,9 +212,16 @@ chrome.commands.onCommand.addListener(async (command) => {
     if (!tabConfig || !allLists) return;
     const activeList = allLists.find((l) => l.id === tabConfig.activeListIds[0]);
     if (!activeList) return;
-    chrome.tabs.sendMessage(tabId, {
-      type: 'START',
-      payload: { config: tabConfig, messages: activeList.messages, mode: tabConfig.mode, activeListName: activeList.name },
-    }).catch(() => {});
+    chrome.tabs
+      .sendMessage(tabId, {
+        type: 'START',
+        payload: {
+          config: tabConfig,
+          messages: activeList.messages,
+          mode: tabConfig.mode,
+          activeListName: activeList.name,
+        },
+      })
+      .catch(() => {});
   }
 });

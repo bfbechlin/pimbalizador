@@ -66,8 +66,8 @@ describe('selectWeighted', () => {
     for (let i = 0; i < 10000; i++) {
       if (selectWeighted(msgs).id === 'b') bCount++;
     }
-    expect(bCount / 10000).toBeGreaterThan(0.70);
-    expect(bCount / 10000).toBeLessThan(0.80);
+    expect(bCount / 10000).toBeGreaterThan(0.7);
+    expect(bCount / 10000).toBeLessThan(0.8);
   });
 
   it('always returns the single item when list has one element', () => {
@@ -111,9 +111,15 @@ describe('startLoop / stopLoop — setTimeout only', () => {
     const onStatus = vi.fn();
     const isSlowMode = vi.fn().mockReturnValue(false);
 
-    startLoop({ config: baseConfig, messages: [makeMsg('a')], mode: 'random' }, {
-      getAnchor, send, onStatus, isSlowMode,
-    });
+    startLoop(
+      { config: baseConfig, messages: [makeMsg('a')], mode: 'random' },
+      {
+        getAnchor,
+        send,
+        onStatus,
+        isSlowMode,
+      },
+    );
 
     expect(setTimeoutSpy).toHaveBeenCalled();
     expect(setIntervalSpy).not.toHaveBeenCalled();
@@ -126,9 +132,19 @@ describe('startLoop / stopLoop — setTimeout only', () => {
     const onStatus = vi.fn();
     const isSlowMode = vi.fn().mockReturnValue(false);
 
-    startLoop({ config: { ...baseConfig, msgsPerMin: 60, variancePct: 0 }, messages: [makeMsg('a')], mode: 'random' }, {
-      getAnchor, send, onStatus, isSlowMode,
-    });
+    startLoop(
+      {
+        config: { ...baseConfig, msgsPerMin: 60, variancePct: 0 },
+        messages: [makeMsg('a')],
+        mode: 'random',
+      },
+      {
+        getAnchor,
+        send,
+        onStatus,
+        isSlowMode,
+      },
+    );
 
     await vi.advanceTimersByTimeAsync(1000);
     expect(send).toHaveBeenCalledTimes(1);
@@ -144,9 +160,19 @@ describe('startLoop / stopLoop — setTimeout only', () => {
     const onStatus = vi.fn();
     const isSlowMode = vi.fn().mockReturnValue(false);
 
-    startLoop({ config: { ...baseConfig, msgsPerMin: 60, variancePct: 0 }, messages: [makeMsg('a')], mode: 'random' }, {
-      getAnchor, send, onStatus, isSlowMode,
-    });
+    startLoop(
+      {
+        config: { ...baseConfig, msgsPerMin: 60, variancePct: 0 },
+        messages: [makeMsg('a')],
+        mode: 'random',
+      },
+      {
+        getAnchor,
+        send,
+        onStatus,
+        isSlowMode,
+      },
+    );
 
     await vi.advanceTimersByTimeAsync(1000);
     expect(send).toHaveBeenCalledTimes(1);
@@ -161,7 +187,8 @@ describe('startLoop / stopLoop — setTimeout only', () => {
 describe('anchor-gone mid-session', () => {
   it('does not call send when getAnchor returns null; resumes after anchor reappears', async () => {
     const anchor = document.createElement('div');
-    const getAnchor = vi.fn()
+    const getAnchor = vi
+      .fn()
       .mockReturnValueOnce(null)
       .mockReturnValueOnce(null)
       .mockReturnValue({ anchor, doc: document });
@@ -169,9 +196,19 @@ describe('anchor-gone mid-session', () => {
     const onStatus = vi.fn();
     const isSlowMode = vi.fn().mockReturnValue(false);
 
-    startLoop({ config: { ...baseConfig, msgsPerMin: 60, variancePct: 0 }, messages: [makeMsg('a')], mode: 'random' }, {
-      getAnchor, send, onStatus, isSlowMode,
-    });
+    startLoop(
+      {
+        config: { ...baseConfig, msgsPerMin: 60, variancePct: 0 },
+        messages: [makeMsg('a')],
+        mode: 'random',
+      },
+      {
+        getAnchor,
+        send,
+        onStatus,
+        isSlowMode,
+      },
+    );
 
     await vi.advanceTimersByTimeAsync(1000);
     expect(send).not.toHaveBeenCalled();
@@ -190,9 +227,19 @@ describe('DOM failure retries', () => {
     const onStatus = vi.fn();
     const isSlowMode = vi.fn().mockReturnValue(false);
 
-    startLoop({ config: { ...baseConfig, msgsPerMin: 60, variancePct: 0 }, messages: [makeMsg('a')], mode: 'random' }, {
-      getAnchor, send, onStatus, isSlowMode,
-    });
+    startLoop(
+      {
+        config: { ...baseConfig, msgsPerMin: 60, variancePct: 0 },
+        messages: [makeMsg('a')],
+        mode: 'random',
+      },
+      {
+        getAnchor,
+        send,
+        onStatus,
+        isSlowMode,
+      },
+    );
 
     await vi.advanceTimersByTimeAsync(1000);
     await vi.advanceTimersByTimeAsync(2000);
@@ -243,7 +290,11 @@ describe('analytics callbacks', () => {
     const onMessageSent = vi.fn();
 
     startLoop(
-      { config: { ...baseConfig, msgsPerMin: 60, variancePct: 0 }, messages: msgs, mode: 'sequential' },
+      {
+        config: { ...baseConfig, msgsPerMin: 60, variancePct: 0 },
+        messages: msgs,
+        mode: 'sequential',
+      },
       { getAnchor, send, onStatus, isSlowMode, onMessageSent },
     );
 
@@ -282,16 +333,18 @@ describe('analytics callbacks', () => {
 
   it('calls onError with dom_not_found when getAnchor returns null', async () => {
     const anchor = document.createElement('div');
-    const getAnchor = vi.fn()
-      .mockReturnValueOnce(null)
-      .mockReturnValue({ anchor, doc: document });
+    const getAnchor = vi.fn().mockReturnValueOnce(null).mockReturnValue({ anchor, doc: document });
     const send = vi.fn().mockReturnValue(true);
     const onStatus = vi.fn();
     const isSlowMode = vi.fn().mockReturnValue(false);
     const onError = vi.fn();
 
     startLoop(
-      { config: { ...baseConfig, msgsPerMin: 60, variancePct: 0 }, messages: [makeMsg('a')], mode: 'random' },
+      {
+        config: { ...baseConfig, msgsPerMin: 60, variancePct: 0 },
+        messages: [makeMsg('a')],
+        mode: 'random',
+      },
       { getAnchor, send, onStatus, isSlowMode, onError },
     );
 
@@ -308,7 +361,11 @@ describe('analytics callbacks', () => {
     const onError = vi.fn();
 
     startLoop(
-      { config: { ...baseConfig, msgsPerMin: 60, variancePct: 0 }, messages: [makeMsg('a')], mode: 'random' },
+      {
+        config: { ...baseConfig, msgsPerMin: 60, variancePct: 0 },
+        messages: [makeMsg('a')],
+        mode: 'random',
+      },
       { getAnchor, send, onStatus, isSlowMode, onError },
     );
 
@@ -325,7 +382,11 @@ describe('analytics callbacks', () => {
     const onError = vi.fn();
 
     startLoop(
-      { config: { ...baseConfig, msgsPerMin: 60, variancePct: 0 }, messages: [makeMsg('a')], mode: 'random' },
+      {
+        config: { ...baseConfig, msgsPerMin: 60, variancePct: 0 },
+        messages: [makeMsg('a')],
+        mode: 'random',
+      },
       { getAnchor, send, onStatus, isSlowMode, onError },
     );
 
@@ -346,7 +407,11 @@ describe('analytics callbacks', () => {
     const onError = vi.fn();
 
     startLoop(
-      { config: { ...baseConfig, msgsPerMin: 60, variancePct: 0 }, messages: [makeMsg('a')], mode: 'random' },
+      {
+        config: { ...baseConfig, msgsPerMin: 60, variancePct: 0 },
+        messages: [makeMsg('a')],
+        mode: 'random',
+      },
       { getAnchor, send, onStatus, isSlowMode, onError },
     );
 
@@ -364,7 +429,11 @@ describe('loop integration', () => {
     const isSlowMode = vi.fn().mockReturnValueOnce(true).mockReturnValue(false);
 
     startLoop(
-      { config: { ...baseConfig, msgsPerMin: 60, variancePct: 0 }, messages: [makeMsg('a')], mode: 'random' },
+      {
+        config: { ...baseConfig, msgsPerMin: 60, variancePct: 0 },
+        messages: [makeMsg('a')],
+        mode: 'random',
+      },
       { getAnchor, send, onStatus, isSlowMode },
     );
 
@@ -385,7 +454,11 @@ describe('loop integration', () => {
     const isSlowMode = vi.fn().mockReturnValue(false);
 
     startLoop(
-      { config: { ...baseConfig, msgsPerMin: 60, variancePct: 0 }, messages: msgs, mode: 'sequential' },
+      {
+        config: { ...baseConfig, msgsPerMin: 60, variancePct: 0 },
+        messages: msgs,
+        mode: 'sequential',
+      },
       { getAnchor, send, onStatus, isSlowMode },
     );
 
@@ -396,7 +469,11 @@ describe('loop integration', () => {
     send.mockClear();
 
     startLoop(
-      { config: { ...baseConfig, msgsPerMin: 60, variancePct: 0 }, messages: msgs, mode: 'sequential' },
+      {
+        config: { ...baseConfig, msgsPerMin: 60, variancePct: 0 },
+        messages: msgs,
+        mode: 'sequential',
+      },
       { getAnchor, send, onStatus, isSlowMode },
     );
 

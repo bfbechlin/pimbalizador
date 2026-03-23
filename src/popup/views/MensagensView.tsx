@@ -14,7 +14,7 @@ export function MensagensView() {
   const fileInput = useRef<HTMLInputElement>(null);
 
   const newNameDuplicate = allLists.some(
-    (l) => l.name.toLowerCase() === newListName.value.trim().toLowerCase()
+    (l) => l.name.toLowerCase() === newListName.value.trim().toLowerCase(),
   );
   const newNameEmpty = !newListName.value.trim();
 
@@ -38,9 +38,12 @@ export function MensagensView() {
 
   function submitRename(id: string, currentName: string) {
     const name = renameValue.value.trim();
-    if (!name) { cancelRename(); return; }
+    if (!name) {
+      cancelRename();
+      return;
+    }
     const duplicate = allLists.some(
-      (l) => l.id !== id && l.name.toLowerCase() === name.toLowerCase()
+      (l) => l.id !== id && l.name.toLowerCase() === name.toLowerCase(),
     );
     if (duplicate) return;
     if (name !== currentName) renameList(id, name);
@@ -99,28 +102,36 @@ export function MensagensView() {
   return (
     <div class="flex flex-col">
       <div class="flex items-center justify-between px-4 pt-4 pb-2">
-        <p class="text-[10px] font-semibold uppercase tracking-wider text-gray-500">GERENCIADOR DE MENSAGENS</p>
+        <p class="text-[10px] font-semibold uppercase tracking-wider text-gray-500">
+          GERENCIADOR DE MENSAGENS
+        </p>
         {isDirty.value && <span class="text-[10px] font-semibold text-tertiary">• NÃO SALVO</span>}
       </div>
 
       <div class="flex flex-col gap-1 px-2">
         {allLists.length === 0 && (
-          <p class="text-xs text-gray-400 px-4 py-3">Nenhuma lista criada. Crie uma lista abaixo.</p>
+          <p class="text-xs text-gray-400 px-4 py-3">
+            Nenhuma lista criada. Crie uma lista abaixo.
+          </p>
         )}
         {allLists.map((list) => {
           const expanded = expandedId.value === list.id;
           const isRenaming = renamingId.value === list.id;
           const renameVal = renameValue.value.trim();
-          const renameDuplicate = isRenaming && allLists.some(
-            (l) => l.id !== list.id && l.name.toLowerCase() === renameVal.toLowerCase()
-          );
+          const renameDuplicate =
+            isRenaming &&
+            allLists.some(
+              (l) => l.id !== list.id && l.name.toLowerCase() === renameVal.toLowerCase(),
+            );
           const renameSaveDisabled = !renameVal || renameDuplicate;
 
           return (
             <div key={list.id}>
               <div
                 class="flex items-center gap-1.5 px-3 py-2 cursor-pointer select-none bg-gray-100 hover:bg-gray-200 rounded"
-                onClick={() => { if (!isRenaming) expandedId.value = expanded ? null : list.id; }}
+                onClick={() => {
+                  if (!isRenaming) expandedId.value = expanded ? null : list.id;
+                }}
               >
                 <span class="text-gray-400 text-xs flex-shrink-0">{expanded ? '▼' : '▶'}</span>
                 {isRenaming ? (
@@ -136,9 +147,7 @@ export function MensagensView() {
                     autoFocus
                   />
                 ) : (
-                  <span class="flex-1 text-sm font-medium truncate text-gray-800">
-                    {list.name}
-                  </span>
+                  <span class="flex-1 text-sm font-medium truncate text-gray-800">{list.name}</span>
                 )}
                 {!isRenaming && list.messages.length > 0 && (
                   <span class="w-1.5 h-1.5 rounded-full bg-green-500 inline-block flex-shrink-0" />
@@ -149,27 +158,47 @@ export function MensagensView() {
                       class="text-secondary hover:text-secondary/80 text-xs font-bold disabled:opacity-30 disabled:cursor-not-allowed flex-shrink-0"
                       title={renameDuplicate ? 'Nome já existe' : 'Salvar'}
                       disabled={renameSaveDisabled}
-                      onClick={(e) => { e.stopPropagation(); submitRename(list.id, list.name); }}
-                    >✓</button>
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        submitRename(list.id, list.name);
+                      }}
+                    >
+                      ✓
+                    </button>
                     <button
                       class="text-gray-400 hover:text-gray-700 text-sm leading-none flex-shrink-0"
                       title="Cancelar"
-                      onClick={(e) => { e.stopPropagation(); cancelRename(); }}
-                    >×</button>
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        cancelRename();
+                      }}
+                    >
+                      ×
+                    </button>
                   </>
                 ) : (
                   <>
                     <button
                       class="text-gray-400 hover:text-gray-700 text-xs flex-shrink-0"
                       title="Renomear"
-                      onClick={(e) => { e.stopPropagation(); startRename(list.id, list.name); }}
-                    >✎</button>
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        startRename(list.id, list.name);
+                      }}
+                    >
+                      ✎
+                    </button>
                     {allLists.length > 1 && (
                       <button
                         class="text-gray-400 hover:text-red-500 text-sm leading-none flex-shrink-0"
                         title="Excluir"
-                        onClick={(e) => { e.stopPropagation(); deleteList(list.id); }}
-                      >×</button>
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          deleteList(list.id);
+                        }}
+                      >
+                        ×
+                      </button>
                     )}
                   </>
                 )}
@@ -199,7 +228,9 @@ export function MensagensView() {
       </div>
 
       <div class="px-4 pt-3 pb-2">
-        <p class="text-[10px] font-semibold uppercase tracking-wider text-gray-500 mb-2">CRIAR NOVA LISTA</p>
+        <p class="text-[10px] font-semibold uppercase tracking-wider text-gray-500 mb-2">
+          CRIAR NOVA LISTA
+        </p>
         <div class="flex gap-2">
           <input
             class="flex-1 bg-white border border-gray-300 rounded px-2 py-1.5 text-sm text-gray-900 placeholder-gray-400 outline-none focus:border-secondary"
@@ -208,7 +239,9 @@ export function MensagensView() {
             onInput={(e) => (newListName.value = (e.target as HTMLInputElement).value)}
             onKeyDown={(e) => {
               if (e.key === 'Enter') submitNew();
-              if (e.key === 'Escape') { newListName.value = ''; }
+              if (e.key === 'Escape') {
+                newListName.value = '';
+              }
             }}
           />
           <button
@@ -216,7 +249,9 @@ export function MensagensView() {
             onClick={submitNew}
             disabled={newNameEmpty || newNameDuplicate}
             title={newNameDuplicate ? 'Nome já existe' : undefined}
-          >Criar Lista</button>
+          >
+            Criar Lista
+          </button>
         </div>
       </div>
 
@@ -224,11 +259,15 @@ export function MensagensView() {
         <button
           class="flex-1 px-3 py-1.5 text-sm bg-gray-100 text-gray-600 rounded hover:bg-gray-200 border border-gray-200"
           onClick={handleExport}
-        >Exportar JSON</button>
+        >
+          Exportar JSON
+        </button>
         <button
           class="flex-1 px-3 py-1.5 text-sm bg-gray-100 text-gray-600 rounded hover:bg-gray-200 border border-gray-200"
           onClick={() => fileInput.current?.click()}
-        >Importar JSON</button>
+        >
+          Importar JSON
+        </button>
         <input ref={fileInput} type="file" accept=".json" class="hidden" onChange={handleImport} />
       </div>
     </div>

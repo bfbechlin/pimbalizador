@@ -1,7 +1,12 @@
 import { signal, computed, effect } from '@preact/signals';
 import type { MessageList, MessageItem, SendConfig, ChatStatus } from '../shared/types';
 import { tabStateKey, tabConfigKey, tabChatKey } from '../shared/types';
-import { getStorageKey, setStorageKey, getTabStorageKey, setTabStorageKey } from '../shared/storage';
+import {
+  getStorageKey,
+  setStorageKey,
+  getTabStorageKey,
+  setTabStorageKey,
+} from '../shared/storage';
 import { onStatusMessage, sendToContent } from '../shared/messaging';
 
 export const SAFE_MSGS_PER_MIN = 6;
@@ -20,16 +25,16 @@ export const isSaving = signal(false);
 export const nextSendAt = signal<number | null>(null);
 export const nextMessageText = signal<string | null>(null);
 
-export const activeList = computed(() =>
-  lists.value.find((l) => config.value.activeListIds.includes(l.id)) ?? null
+export const activeList = computed(
+  () => lists.value.find((l) => config.value.activeListIds.includes(l.id)) ?? null,
 );
 
 export const activeLists = computed(() =>
-  lists.value.filter((l) => config.value.activeListIds.includes(l.id))
+  lists.value.filter((l) => config.value.activeListIds.includes(l.id)),
 );
 
 export const nextMessagePreview = computed(
-  () => nextMessageText.value ?? activeList.value?.messages[0]?.text ?? null
+  () => nextMessageText.value ?? activeList.value?.messages[0]?.text ?? null,
 );
 
 export const rateWarning = computed(() => config.value.msgsPerMin > SAFE_MSGS_PER_MIN);
@@ -63,8 +68,16 @@ function scheduleSave() {
   }, 2000);
 }
 
-effect(() => { lists.value; scheduleSave(); });
-effect(() => { config.value; scheduleSave(); });
+effect(() => {
+  // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+  lists.value;
+  scheduleSave();
+});
+effect(() => {
+  // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+  config.value;
+  scheduleSave();
+});
 
 export async function loadFromStorage(): Promise<void> {
   loaded = false;
@@ -107,29 +120,31 @@ export async function loadFromStorage(): Promise<void> {
   }
 }
 
-chrome.storage.local.onChanged.addListener((changes: Record<string, chrome.storage.StorageChange>) => {
-  if (changes.lists) lists.value = changes.lists.newValue ?? [];
-  if (activeTabId) {
-    const stateKey = tabStateKey(activeTabId);
-    const configKey = tabConfigKey(activeTabId);
-    const chatKey = tabChatKey(activeTabId);
-    if (changes[stateKey]) runState.value = changes[stateKey].newValue ?? 'stopped';
-    if (changes[configKey]) {
-      const newVal = changes[configKey].newValue;
-      if (!newVal) {
-        config.value = { msgsPerMin: 2, variancePct: 20, mode: 'random', activeListIds: [] };
-      } else {
-        const raw = newVal as SendConfig & { activeListId?: string };
-        if (!Array.isArray(raw.activeListIds)) {
-          raw.activeListIds = raw.activeListId ? [raw.activeListId] : [];
+chrome.storage.local.onChanged.addListener(
+  (changes: Record<string, chrome.storage.StorageChange>) => {
+    if (changes.lists) lists.value = changes.lists.newValue ?? [];
+    if (activeTabId) {
+      const stateKey = tabStateKey(activeTabId);
+      const configKey = tabConfigKey(activeTabId);
+      const chatKey = tabChatKey(activeTabId);
+      if (changes[stateKey]) runState.value = changes[stateKey].newValue ?? 'stopped';
+      if (changes[configKey]) {
+        const newVal = changes[configKey].newValue;
+        if (!newVal) {
+          config.value = { msgsPerMin: 2, variancePct: 20, mode: 'random', activeListIds: [] };
+        } else {
+          const raw = newVal as SendConfig & { activeListId?: string };
+          if (!Array.isArray(raw.activeListIds)) {
+            raw.activeListIds = raw.activeListId ? [raw.activeListId] : [];
+          }
+          delete (raw as { activeListId?: string }).activeListId;
+          config.value = raw as SendConfig;
         }
-        delete (raw as { activeListId?: string }).activeListId;
-        config.value = raw as SendConfig;
       }
+      if (changes[chatKey]) chatStatus.value = changes[chatKey].newValue ?? 'unknown';
     }
-    if (changes[chatKey]) chatStatus.value = changes[chatKey].newValue ?? 'unknown';
-  }
-});
+  },
+);
 
 onStatusMessage((msg) => {
   chatStatus.value = msg.status === 'slow-mode-wait' ? 'active' : msg.status;
@@ -155,21 +170,24 @@ export function renameList(id: string, name: string): void {
 export function deleteList(id: string): void {
   lists.value = lists.value.filter((l) => l.id !== id);
   if (config.value.activeListIds.includes(id)) {
-    config.value = { ...config.value, activeListIds: config.value.activeListIds.filter((aid) => aid !== id) };
+    config.value = {
+      ...config.value,
+      activeListIds: config.value.activeListIds.filter((aid) => aid !== id),
+    };
   }
 }
 
 export function addMessage(listId: string, text: string): void {
   const item: MessageItem = { id: crypto.randomUUID(), text, weight: 1 };
   lists.value = lists.value.map((l) =>
-    l.id === listId ? { ...l, messages: [...l.messages, item] } : l
+    l.id === listId ? { ...l, messages: [...l.messages, item] } : l,
   );
 }
 
 export function editMessage(
   listId: string,
   msgId: string,
-  patch: { text?: string; weight?: number }
+  patch: { text?: string; weight?: number },
 ): void {
   lists.value = lists.value.map((l) =>
     l.id === listId
@@ -177,13 +195,13 @@ export function editMessage(
           ...l,
           messages: l.messages.map((m) => (m.id === msgId ? { ...m, ...patch } : m)),
         }
-      : l
+      : l,
   );
 }
 
 export function removeMessage(listId: string, msgId: string): void {
   lists.value = lists.value.map((l) =>
-    l.id === listId ? { ...l, messages: l.messages.filter((m) => m.id !== msgId) } : l
+    l.id === listId ? { ...l, messages: l.messages.filter((m) => m.id !== msgId) } : l,
   );
 }
 

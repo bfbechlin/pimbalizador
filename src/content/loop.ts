@@ -7,7 +7,9 @@ export interface LoopCallbacks {
   onStatus: (s: ToPopup) => void;
   isSlowMode: (anchor: Element, doc: Document) => boolean;
   onMessageSent?: (msg: MessageItem, mode: SendConfig['mode'], messageIndex: number) => void;
-  onError?: (errorType: 'dom_not_found' | 'send_failed' | 'slow_mode' | 'max_retries_exceeded') => void;
+  onError?: (
+    errorType: 'dom_not_found' | 'send_failed' | 'slow_mode' | 'max_retries_exceeded',
+  ) => void;
 }
 
 interface LoopState {
@@ -50,7 +52,10 @@ export function selectWeighted(msgs: MessageItem[]): MessageItem {
   return msgs[msgs.length - 1];
 }
 
-export function selectSequential(msgs: MessageItem[], index: number): { item: MessageItem; nextIndex: number } {
+export function selectSequential(
+  msgs: MessageItem[],
+  index: number,
+): { item: MessageItem; nextIndex: number } {
   const i = index % msgs.length;
   return { item: msgs[i], nextIndex: (i + 1) % msgs.length };
 }
@@ -70,7 +75,12 @@ function scheduleNextSend(s: LoopState): void {
   const delay = calcInterval(s.config.msgsPerMin, s.config.variancePct);
   s.pendingMsg = selectMessage(s);
   s.nextSendAt = Date.now() + delay;
-  s.callbacks.onStatus({ type: 'STATUS', status: 'active', next_send_at: s.nextSendAt, next_message: s.pendingMsg.text });
+  s.callbacks.onStatus({
+    type: 'STATUS',
+    status: 'active',
+    next_send_at: s.nextSendAt,
+    next_message: s.pendingMsg.text,
+  });
   s.timer = setTimeout(() => runSendCycle(s), delay);
 }
 
@@ -144,9 +154,10 @@ function runSendCycle(s: LoopState): void {
   }
 
   s.retryCount = 0;
-  const msgIndex = s.mode === 'sequential'
-    ? (s.seqIndex - 1 + s.messages.length) % s.messages.length
-    : s.messages.indexOf(msg);
+  const msgIndex =
+    s.mode === 'sequential'
+      ? (s.seqIndex - 1 + s.messages.length) % s.messages.length
+      : s.messages.indexOf(msg);
   s.callbacks.onMessageSent?.(msg, s.mode, msgIndex);
   scheduleNextSend(s);
 }
@@ -175,7 +186,10 @@ export function startLoop(
   scheduleNextSend(state);
 }
 
-export function getLoopStatus(): { next_send_at: number | null; next_message: string | null } | null {
+export function getLoopStatus(): {
+  next_send_at: number | null;
+  next_message: string | null;
+} | null {
   if (!state?.active) return null;
   return { next_send_at: state.nextSendAt, next_message: state.pendingMsg?.text ?? null };
 }

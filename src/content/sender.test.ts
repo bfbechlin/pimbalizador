@@ -53,7 +53,7 @@ describe('insertText', () => {
     insertText(anchor, 'hello');
 
     expect(dispatchSpy).toHaveBeenCalledWith(
-      expect.objectContaining({ type: 'input', bubbles: true })
+      expect.objectContaining({ type: 'input', bubbles: true }),
     );
   });
 });

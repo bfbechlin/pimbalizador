@@ -20,11 +20,16 @@ effect(() => {
   if (isDirty.value) {
     wasEverDirty = true;
     showSaved.value = false;
-    if (savedTimer) { clearTimeout(savedTimer); savedTimer = null; }
+    if (savedTimer) {
+      clearTimeout(savedTimer);
+      savedTimer = null;
+    }
   } else if (!isSaving.value && wasEverDirty) {
     showSaved.value = true;
     if (savedTimer) clearTimeout(savedTimer);
-    savedTimer = setTimeout(() => { showSaved.value = false; }, 2000);
+    savedTimer = setTimeout(() => {
+      showSaved.value = false;
+    }, 2000);
   }
 });
 
@@ -70,8 +75,18 @@ function PasswordGate() {
           type="password"
           value={passwordDraft.value}
           class="flex-1 bg-white border border-gray-300 text-gray-900 rounded px-2 py-1 text-sm outline-none focus:border-secondary"
-          onInput={(e) => { passwordDraft.value = (e.target as HTMLInputElement).value; passwordError.value = false; }}
-          onKeyDown={(e) => { if (e.key === 'Enter') submit(); if (e.key === 'Escape') { showPasswordInput.value = false; passwordDraft.value = ''; passwordError.value = false; } }}
+          onInput={(e) => {
+            passwordDraft.value = (e.target as HTMLInputElement).value;
+            passwordError.value = false;
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') submit();
+            if (e.key === 'Escape') {
+              showPasswordInput.value = false;
+              passwordDraft.value = '';
+              passwordError.value = false;
+            }
+          }}
         />
         <button
           type="button"
@@ -102,7 +117,13 @@ export function App() {
 
   const tabBtn = (view: View, label: string, onClick?: () => void) => (
     <button
-      onClick={onClick ?? (() => { activeView.value = view; showPasswordInput.value = false; })}
+      onClick={
+        onClick ??
+        (() => {
+          activeView.value = view;
+          showPasswordInput.value = false;
+        })
+      }
       class={
         activeView.value === view
           ? 'px-3 py-2 text-[11px] font-semibold uppercase tracking-wide border-b-2 border-secondary text-secondary'
@@ -127,7 +148,9 @@ export function App() {
       {showPasswordInput.value && <PasswordGate />}
       {!showPasswordInput.value && activeView.value === 'controle' && <ControlView />}
       {!showPasswordInput.value && activeView.value === 'mensagens' && <MensagensView />}
-      {!showPasswordInput.value && activeView.value === 'admin' && adminAuthed.value && <AdminView />}
+      {!showPasswordInput.value && activeView.value === 'admin' && adminAuthed.value && (
+        <AdminView />
+      )}
       <footer class="flex justify-between px-2 py-1 border-t border-gray-100">
         <span class="text-xs text-gray-400">Pimbalizador</span>
         <button

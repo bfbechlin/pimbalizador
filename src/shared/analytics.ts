@@ -9,19 +9,21 @@ export function buildPayload(
   sessionId: number,
   eventName: string,
   params: Record<string, unknown>,
-  debug = false
+  debug = false,
 ): { client_id: string; events: { name: string; params: Record<string, unknown> }[] } {
   return {
     client_id: clientId,
-    events: [{
-      name: eventName,
-      params: {
-        session_id: String(sessionId),
-        engagement_time_msec: 100,
-        ...(debug ? { debug_mode: 1 } : {}),
-        ...params,
+    events: [
+      {
+        name: eventName,
+        params: {
+          session_id: String(sessionId),
+          engagement_time_msec: 100,
+          ...(debug ? { debug_mode: 1 } : {}),
+          ...params,
+        },
       },
-    }],
+    ],
   };
 }
 
@@ -30,7 +32,7 @@ export function sendEvent(
   clientId: string,
   sessionId: number,
   eventName: string,
-  params: Record<string, unknown>
+  params: Record<string, unknown>,
 ): void {
   const url = `https://www.google-analytics.com/mp/collect?measurement_id=${config.measurementId}&api_secret=${config.apiSecret}`;
   fetch(url, {

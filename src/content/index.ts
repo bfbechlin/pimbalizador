@@ -34,7 +34,9 @@ function sendAnalytics(eventName: string, params: Record<string, unknown>): void
   chrome.runtime.sendMessage({ type: 'ANALYTICS_EVENT', eventName, params });
 }
 
-getStorageKey('debug').then(v => { debugEnabled = v ?? false; });
+getStorageKey('debug').then((v) => {
+  debugEnabled = v ?? false;
+});
 
 chrome.storage.onChanged.addListener((changes) => {
   if ('debug' in changes) {

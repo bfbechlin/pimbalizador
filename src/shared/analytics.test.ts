@@ -31,7 +31,9 @@ describe('buildPayload', () => {
   });
 
   it('custom params are spread into event params', () => {
-    const payload = buildPayload('uuid', 1711000000000, 'pimb_test', { custom_key: 'custom_value' });
+    const payload = buildPayload('uuid', 1711000000000, 'pimb_test', {
+      custom_key: 'custom_value',
+    });
     expect(payload.events[0].params.custom_key).toBe('custom_value');
   });
 });
@@ -43,7 +45,7 @@ describe('sendEvent', () => {
     sendEvent(config, 'uuid', 1711000000000, 'pimb_test', {});
     expect(mockFetch).toHaveBeenCalledWith(
       expect.stringContaining('/mp/collect'),
-      expect.objectContaining({ method: 'POST' })
+      expect.objectContaining({ method: 'POST' }),
     );
   });
 
@@ -63,7 +65,7 @@ describe('sendEvent', () => {
     sendEvent({ ...config, debug: true }, 'uuid', 1711000000000, 'pimb_test', {});
     expect(mockFetch).toHaveBeenCalledWith(
       expect.stringContaining('/mp/collect'),
-      expect.objectContaining({ method: 'POST' })
+      expect.objectContaining({ method: 'POST' }),
     );
   });
 
@@ -85,14 +87,14 @@ describe('sendEvent', () => {
   it('does not throw when fetch rejects', async () => {
     mockFetch.mockRejectedValueOnce(new Error('network'));
     expect(() => sendEvent(config, 'uuid', 1711000000000, 'pimb_test', {})).not.toThrow();
-    await new Promise(r => setTimeout(r, 0));
+    await new Promise((r) => setTimeout(r, 0));
   });
 
   it('calls console.error when debug=true AND fetch rejects', async () => {
     const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
     mockFetch.mockRejectedValueOnce(new Error('network'));
     sendEvent({ ...config, debug: true }, 'uuid', 1711000000000, 'pimb_test', {});
-    await new Promise(r => setTimeout(r, 0));
+    await new Promise((r) => setTimeout(r, 0));
     expect(consoleSpy).toHaveBeenCalled();
     consoleSpy.mockRestore();
   });
@@ -101,7 +103,7 @@ describe('sendEvent', () => {
     const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
     mockFetch.mockRejectedValueOnce(new Error('network'));
     sendEvent({ ...config, debug: false }, 'uuid', 1711000000000, 'pimb_test', {});
-    await new Promise(r => setTimeout(r, 0));
+    await new Promise((r) => setTimeout(r, 0));
     expect(consoleSpy).not.toHaveBeenCalled();
     consoleSpy.mockRestore();
   });

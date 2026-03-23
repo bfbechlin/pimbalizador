@@ -1,5 +1,11 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { getStorageKey, setStorageKey, getTabStorageKey, setTabStorageKey, removeTabStorageKeys } from './storage';
+import {
+  getStorageKey,
+  setStorageKey,
+  getTabStorageKey,
+  setTabStorageKey,
+  removeTabStorageKeys,
+} from './storage';
 
 describe('storage wrapper', () => {
   beforeEach(() => {
@@ -66,7 +72,10 @@ describe('storage wrapper', () => {
         cb?.();
       });
       await setTabStorageKey('tab_state_42', 'running');
-      expect(chrome.storage.local.set).toHaveBeenCalledWith({ tab_state_42: 'running' }, expect.any(Function));
+      expect(chrome.storage.local.set).toHaveBeenCalledWith(
+        { tab_state_42: 'running' },
+        expect.any(Function),
+      );
     });
   });
 
@@ -78,7 +87,7 @@ describe('storage wrapper', () => {
       await removeTabStorageKeys(['tab_state_42', 'tab_config_42', 'tab_chat_42']);
       expect(chrome.storage.local.remove).toHaveBeenCalledWith(
         ['tab_state_42', 'tab_config_42', 'tab_chat_42'],
-        expect.any(Function)
+        expect.any(Function),
       );
     });
   });

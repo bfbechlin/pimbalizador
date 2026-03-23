@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -81,7 +81,9 @@ describe('pollForChat', () => {
 describe('tabId discovery', () => {
   it('sends GET_TAB_ID and writes tab_state/tab_chat via per-tab storage helpers', async () => {
     const setMock = vi.fn((_obj: unknown, cb: () => void) => cb());
-    const sendMessage = vi.fn((_msg: unknown, cb?: (r: unknown) => void) => { if (cb) cb({ tabId: 42 }); });
+    const sendMessage = vi.fn((_msg: unknown, cb?: (r: unknown) => void) => {
+      if (cb) cb({ tabId: 42 });
+    });
     let capturedHandler: ((msg: unknown) => unknown) | null = null;
 
     vi.stubGlobal('chrome', {
@@ -172,9 +174,11 @@ describe('tabId discovery', () => {
 
 describe('analytics events', () => {
   function makeChrome(tabId: number, sendMessage?: ReturnType<typeof vi.fn>) {
-    const sm = sendMessage ?? vi.fn((_msg: unknown, cb?: (r: unknown) => void) => {
-      if (cb) cb({ tabId });
-    });
+    const sm =
+      sendMessage ??
+      vi.fn((_msg: unknown, cb?: (r: unknown) => void) => {
+        if (cb) cb({ tabId });
+      });
     return {
       sendMessage: sm,
       chrome: {
@@ -195,12 +199,15 @@ describe('analytics events', () => {
     };
   }
 
-  async function setupModule(tabId: number, overrides: {
-    startLoop?: ReturnType<typeof vi.fn>;
-    stopLoop?: ReturnType<typeof vi.fn>;
-    findAnchorWithIframe?: ReturnType<typeof vi.fn>;
-    sendMessage?: ReturnType<typeof vi.fn>;
-  } = {}) {
+  async function setupModule(
+    tabId: number,
+    overrides: {
+      startLoop?: ReturnType<typeof vi.fn>;
+      stopLoop?: ReturnType<typeof vi.fn>;
+      findAnchorWithIframe?: ReturnType<typeof vi.fn>;
+      sendMessage?: ReturnType<typeof vi.fn>;
+    } = {},
+  ) {
     const { sendMessage, chrome } = makeChrome(tabId, overrides.sendMessage);
     vi.stubGlobal('chrome', chrome);
 
@@ -233,7 +240,7 @@ describe('analytics events', () => {
     capturedHandler()!({ type: 'STOP' });
 
     const analyticsCall = sendMessage.mock.calls.find(
-      (c: unknown[]) => (c[0] as { type: string }).type === 'ANALYTICS_EVENT'
+      (c: unknown[]) => (c[0] as { type: string }).type === 'ANALYTICS_EVENT',
     );
     expect(analyticsCall).toBeDefined();
     expect(analyticsCall![0]).toMatchObject({ type: 'ANALYTICS_EVENT' });
@@ -257,7 +264,7 @@ describe('analytics events', () => {
     const call = sendMessage.mock.calls.find(
       (c: unknown[]) =>
         (c[0] as { type: string; eventName?: string }).type === 'ANALYTICS_EVENT' &&
-        (c[0] as { eventName: string }).eventName === 'pimb_session_start'
+        (c[0] as { eventName: string }).eventName === 'pimb_session_start',
     );
     expect(call).toBeDefined();
     expect(call![0]).toMatchObject({
@@ -294,11 +301,16 @@ describe('analytics events', () => {
     const call = sendMessage.mock.calls.find(
       (c: unknown[]) =>
         (c[0] as { type: string; eventName?: string }).type === 'ANALYTICS_EVENT' &&
-        (c[0] as { eventName: string }).eventName === 'pimb_session_stop'
+        (c[0] as { eventName: string }).eventName === 'pimb_session_stop',
     );
     expect(call).toBeDefined();
-    expect((call![0] as { params: { duration_ms: number; messages_sent_count: number } }).params.duration_ms).toBeGreaterThanOrEqual(3000);
-    expect((call![0] as { params: { messages_sent_count: number } }).params.messages_sent_count).toBe(0);
+    expect(
+      (call![0] as { params: { duration_ms: number; messages_sent_count: number } }).params
+        .duration_ms,
+    ).toBeGreaterThanOrEqual(3000);
+    expect(
+      (call![0] as { params: { messages_sent_count: number } }).params.messages_sent_count,
+    ).toBe(0);
   });
 
   it('pimb_session_stop duration_ms is 0 when no session was started', async () => {
@@ -310,17 +322,24 @@ describe('analytics events', () => {
     const call = sendMessage.mock.calls.find(
       (c: unknown[]) =>
         (c[0] as { type: string; eventName?: string }).type === 'ANALYTICS_EVENT' &&
-        (c[0] as { eventName: string }).eventName === 'pimb_session_stop'
+        (c[0] as { eventName: string }).eventName === 'pimb_session_stop',
     );
     expect(call).toBeDefined();
     expect((call![0] as { params: { duration_ms: number } }).params.duration_ms).toBe(0);
   });
 
   it('pimb_message_sent fires via onMessageSent callback with truncated text', async () => {
-    let capturedOnMessageSent: ((item: { text: string }, mode: string, idx: number) => void) | undefined;
-    const startLoop = vi.fn((_, callbacks: { onMessageSent?: (item: { text: string }, mode: string, idx: number) => void }) => {
-      capturedOnMessageSent = callbacks.onMessageSent;
-    });
+    let capturedOnMessageSent:
+      | ((item: { text: string }, mode: string, idx: number) => void)
+      | undefined;
+    const startLoop = vi.fn(
+      (
+        _,
+        callbacks: { onMessageSent?: (item: { text: string }, mode: string, idx: number) => void },
+      ) => {
+        capturedOnMessageSent = callbacks.onMessageSent;
+      },
+    );
 
     const { sendMessage, capturedHandler } = await setupModule(10, { startLoop });
 
@@ -342,10 +361,12 @@ describe('analytics events', () => {
     const call = sendMessage.mock.calls.find(
       (c: unknown[]) =>
         (c[0] as { type: string; eventName?: string }).type === 'ANALYTICS_EVENT' &&
-        (c[0] as { eventName: string }).eventName === 'pimb_message_sent'
+        (c[0] as { eventName: string }).eventName === 'pimb_message_sent',
     );
     expect(call).toBeDefined();
-    const params = (call![0] as { params: { message_text: string; mode: string; message_index: number } }).params;
+    const params = (
+      call![0] as { params: { message_text: string; mode: string; message_index: number } }
+    ).params;
     expect(params.message_text).toBe('a'.repeat(96));
     expect(params.mode).toBe('random');
     expect(params.message_index).toBe(0);
@@ -375,17 +396,26 @@ describe('analytics events', () => {
     const call = sendMessage.mock.calls.find(
       (c: unknown[]) =>
         (c[0] as { type: string; eventName?: string }).type === 'ANALYTICS_EVENT' &&
-        (c[0] as { eventName: string }).eventName === 'pimb_error'
+        (c[0] as { eventName: string }).eventName === 'pimb_error',
     );
     expect(call).toBeDefined();
-    expect((call![0] as { params: { error_type: string } }).params.error_type).toBe('dom_not_found');
+    expect((call![0] as { params: { error_type: string } }).params.error_type).toBe(
+      'dom_not_found',
+    );
   });
 
   it('messagesSentCount increments on each onMessageSent call', async () => {
-    let capturedOnMessageSent: ((item: { text: string }, mode: string, idx: number) => void) | undefined;
-    const startLoop = vi.fn((_, callbacks: { onMessageSent?: (item: { text: string }, mode: string, idx: number) => void }) => {
-      capturedOnMessageSent = callbacks.onMessageSent;
-    });
+    let capturedOnMessageSent:
+      | ((item: { text: string }, mode: string, idx: number) => void)
+      | undefined;
+    const startLoop = vi.fn(
+      (
+        _,
+        callbacks: { onMessageSent?: (item: { text: string }, mode: string, idx: number) => void },
+      ) => {
+        capturedOnMessageSent = callbacks.onMessageSent;
+      },
+    );
 
     const { capturedHandler, sendMessage } = await setupModule(10, { startLoop });
 
@@ -409,10 +439,12 @@ describe('analytics events', () => {
     const call = sendMessage.mock.calls.find(
       (c: unknown[]) =>
         (c[0] as { type: string; eventName?: string }).type === 'ANALYTICS_EVENT' &&
-        (c[0] as { eventName: string }).eventName === 'pimb_session_stop'
+        (c[0] as { eventName: string }).eventName === 'pimb_session_stop',
     );
     expect(call).toBeDefined();
-    expect((call![0] as { params: { messages_sent_count: number } }).params.messages_sent_count).toBe(3);
+    expect(
+      (call![0] as { params: { messages_sent_count: number } }).params.messages_sent_count,
+    ).toBe(3);
   });
 
   it('cleanup fires pimb_session_stop if session was active', async () => {
@@ -435,7 +467,7 @@ describe('analytics events', () => {
     const call = sendMessage.mock.calls.find(
       (c: unknown[]) =>
         (c[0] as { type: string; eventName?: string }).type === 'ANALYTICS_EVENT' &&
-        (c[0] as { eventName: string }).eventName === 'pimb_session_stop'
+        (c[0] as { eventName: string }).eventName === 'pimb_session_stop',
     );
     expect(call).toBeDefined();
   });

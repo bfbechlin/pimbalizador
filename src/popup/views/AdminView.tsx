@@ -3,7 +3,9 @@ import { loadFromStorage } from '../state';
 import { getStorageKey, setStorageKey } from '../../shared/storage';
 
 const debugEnabled = signal(false);
-getStorageKey('debug').then(v => { debugEnabled.value = v ?? false; });
+getStorageKey('debug').then((v) => {
+  debugEnabled.value = v ?? false;
+});
 
 export function AdminView() {
   async function handleReset() {
@@ -24,7 +26,9 @@ export function AdminView() {
         </div>
         <div class="flex justify-between text-sm">
           <span class="text-gray-500">Descrição</span>
-          <span class="text-gray-800 text-right max-w-[200px]">{chrome.runtime.getManifest().description || 'Pimbalizador'}</span>
+          <span class="text-gray-800 text-right max-w-[200px]">
+            {chrome.runtime.getManifest().description || 'Pimbalizador'}
+          </span>
         </div>
       </div>
 
@@ -32,7 +36,11 @@ export function AdminView() {
         <span class="text-sm text-gray-700">Modo debug</span>
         <button
           type="button"
-          onClick={async () => { const next = !debugEnabled.value; debugEnabled.value = next; await setStorageKey('debug', next); }}
+          onClick={async () => {
+            const next = !debugEnabled.value;
+            debugEnabled.value = next;
+            await setStorageKey('debug', next);
+          }}
           class={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${
             debugEnabled.value ? 'bg-secondary' : 'bg-gray-300'
           }`}

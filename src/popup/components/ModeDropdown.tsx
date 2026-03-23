@@ -34,7 +34,9 @@ export function ModeDropdown({ value, onChange, disabled }: ModeDropdownProps) {
   return (
     <div ref={ref} class="relative">
       <div
-        onClick={() => { if (!disabled) open.value = !open.value; }}
+        onClick={() => {
+          if (!disabled) open.value = !open.value;
+        }}
         class={`flex items-center gap-1.5 bg-gray-100 rounded px-2 py-1 text-sm cursor-pointer select-none text-gray-700 hover:bg-gray-200 ${disabled ? 'opacity-50 pointer-events-none' : ''}`}
       >
         <span>{current.label}</span>
@@ -44,7 +46,10 @@ export function ModeDropdown({ value, onChange, disabled }: ModeDropdownProps) {
           {OPTIONS.map((opt) => (
             <li
               key={opt.value}
-              onClick={() => { onChange(opt.value); open.value = false; }}
+              onClick={() => {
+                onChange(opt.value);
+                open.value = false;
+              }}
               class="flex items-center gap-1.5 px-2 py-1.5 text-sm text-gray-700 cursor-pointer hover:bg-gray-100 select-none"
             >
               <span>{opt.label}</span>

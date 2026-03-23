@@ -48,8 +48,14 @@ const chromeMock = {
 };
 
 vi.stubGlobal('chrome', chromeMock);
-vi.stubGlobal('fetch', vi.fn(() => Promise.resolve({ blob: () => Promise.resolve(new Blob()) })));
-vi.stubGlobal('createImageBitmap', vi.fn(() => Promise.resolve({ width: 48, height: 48 })));
+vi.stubGlobal(
+  'fetch',
+  vi.fn(() => Promise.resolve({ blob: () => Promise.resolve(new Blob()) })),
+);
+vi.stubGlobal(
+  'createImageBitmap',
+  vi.fn(() => Promise.resolve({ width: 48, height: 48 })),
+);
 vi.stubGlobal('OffscreenCanvas', MockOffscreenCanvas);
 vi.stubGlobal('crypto', { randomUUID: vi.fn(() => 'test-uuid-1234') });
 
@@ -85,7 +91,7 @@ describe('background onRemoved cleanup', () => {
     await new Promise((r) => setTimeout(r, 0));
     expect(chromeMock.storage.local.remove).toHaveBeenCalledWith(
       ['tab_state_42', 'tab_config_42', 'tab_chat_42', 'tab_session_42'],
-      expect.any(Function)
+      expect.any(Function),
     );
   });
 });
@@ -103,7 +109,9 @@ describe('background onChanged per-tab icon', () => {
       (cb as ((r: Record<string, unknown>) => void) | undefined)?.({});
     });
     const onChanged = getListener(chromeMock.storage.onChanged.addListener);
-    expect(() => onChanged({ tab_state_42: { newValue: 'running', oldValue: 'stopped' } })).not.toThrow();
+    expect(() =>
+      onChanged({ tab_state_42: { newValue: 'running', oldValue: 'stopped' } }),
+    ).not.toThrow();
   });
 });
 
@@ -120,13 +128,15 @@ describe('background initClientId', () => {
     await new Promise((r) => setTimeout(r, 0));
     expect(chromeMock.storage.local.set).toHaveBeenCalledWith(
       expect.objectContaining({ ga_client_id: 'test-uuid-1234' }),
-      expect.any(Function)
+      expect.any(Function),
     );
   });
 
   it('skips set when client_id already exists', async () => {
     vi.mocked(chromeMock.storage.local.get).mockImplementation((_key, cb) => {
-      (cb as ((r: Record<string, unknown>) => void) | undefined)?.({ ga_client_id: 'existing-uuid' });
+      (cb as ((r: Record<string, unknown>) => void) | undefined)?.({
+        ga_client_id: 'existing-uuid',
+      });
     });
     vi.mocked(chromeMock.storage.local.set).mockClear();
     const onInstalled = getListener(chromeMock.runtime.onInstalled.addListener);
@@ -134,14 +144,16 @@ describe('background initClientId', () => {
     await new Promise((r) => setTimeout(r, 0));
     expect(chromeMock.storage.local.set).not.toHaveBeenCalledWith(
       expect.objectContaining({ ga_client_id: expect.anything() }),
-      expect.any(Function)
+      expect.any(Function),
     );
   });
 });
 
 describe('background commands toggle', () => {
   it('sends STOP when tab_state is running', async () => {
-    vi.mocked(chromeMock.windows.getAll).mockResolvedValue([{ id: 1, focused: true }] as chrome.windows.Window[]);
+    vi.mocked(chromeMock.windows.getAll).mockResolvedValue([
+      { id: 1, focused: true },
+    ] as chrome.windows.Window[]);
     vi.mocked(chromeMock.tabs.query).mockResolvedValue([{ id: 42 }] as chrome.tabs.Tab[]);
     vi.mocked(chromeMock.storage.local.get).mockResolvedValue({ tab_state_42: 'running' });
     vi.mocked(chromeMock.tabs.sendMessage).mockResolvedValue(undefined);
@@ -153,10 +165,19 @@ describe('background commands toggle', () => {
   });
 
   it('sends START when tab_state is stopped and config/lists present', async () => {
-    const mockConfig = { msgsPerMin: 2, variancePct: 20, mode: 'random', activeListIds: ['list-1'] };
-    const mockLists = [{ id: 'list-1', name: 'Test', messages: [{ id: 'm1', text: 'hello', weight: 1 }] }];
+    const mockConfig = {
+      msgsPerMin: 2,
+      variancePct: 20,
+      mode: 'random',
+      activeListIds: ['list-1'],
+    };
+    const mockLists = [
+      { id: 'list-1', name: 'Test', messages: [{ id: 'm1', text: 'hello', weight: 1 }] },
+    ];
 
-    vi.mocked(chromeMock.windows.getAll).mockResolvedValue([{ id: 1, focused: true }] as chrome.windows.Window[]);
+    vi.mocked(chromeMock.windows.getAll).mockResolvedValue([
+      { id: 1, focused: true },
+    ] as chrome.windows.Window[]);
     vi.mocked(chromeMock.tabs.query).mockResolvedValue([{ id: 99 }] as chrome.tabs.Tab[]);
     vi.mocked(chromeMock.storage.local.get).mockResolvedValue({
       tab_state_99: 'stopped',
@@ -196,7 +217,9 @@ describe('background ANALYTICS_EVENT handler', () => {
         tab_session_42: 99999,
         debug: false,
       };
-      (cb as ((r: Record<string, unknown>) => void) | undefined)?.({ [k as string]: results[k as string] });
+      (cb as ((r: Record<string, unknown>) => void) | undefined)?.({
+        [k as string]: results[k as string],
+      });
     });
     vi.mocked(chromeMock.storage.local.set).mockImplementation((_obj, cb) => {
       (cb as (() => void) | undefined)?.();
@@ -223,11 +246,7 @@ describe('background ANALYTICS_EVENT handler', () => {
     fetchMock.mockClear();
 
     const onMessage = getListener(chromeMock.runtime.onMessage.addListener);
-    onMessage(
-      { type: 'ANALYTICS_EVENT', eventName: 'test', params: {} },
-      {},
-      vi.fn(),
-    );
+    onMessage({ type: 'ANALYTICS_EVENT', eventName: 'test', params: {} }, {}, vi.fn());
     await new Promise((r) => setTimeout(r, 0));
     expect(fetchMock).not.toHaveBeenCalled();
   });
@@ -243,7 +262,9 @@ describe('background pimb_session_stop on tab close', () => {
         tab_session_55: 123456,
         debug: false,
       };
-      (cb as ((r: Record<string, unknown>) => void) | undefined)?.({ [k as string]: results[k as string] });
+      (cb as ((r: Record<string, unknown>) => void) | undefined)?.({
+        [k as string]: results[k as string],
+      });
     });
     vi.mocked(chromeMock.storage.local.remove).mockImplementation((_keys, cb) => {
       (cb as (() => void) | undefined)?.();
@@ -267,7 +288,9 @@ describe('background pimb_session_stop on tab close', () => {
         ga_client_id: 'client-xyz',
         tab_session_66: 123456,
       };
-      (cb as ((r: Record<string, unknown>) => void) | undefined)?.({ [k as string]: results[k as string] });
+      (cb as ((r: Record<string, unknown>) => void) | undefined)?.({
+        [k as string]: results[k as string],
+      });
     });
     vi.mocked(chromeMock.storage.local.remove).mockImplementation((_keys, cb) => {
       (cb as (() => void) | undefined)?.();

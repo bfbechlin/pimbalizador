@@ -17,14 +17,24 @@ import {
 import { sendToContent } from '../../shared/messaging';
 import type { SendConfig, MessageItem } from '../../shared/types';
 
-type StartPayload = { config: SendConfig; messages: MessageItem[]; mode: SendConfig['mode']; activeListName?: string };
+type StartPayload = {
+  config: SendConfig;
+  messages: MessageItem[];
+  mode: SendConfig['mode'];
+  activeListName?: string;
+};
 
 function buildStartPayload(): StartPayload | null {
   const als = activeLists.value;
   const cfg = config.value;
   if (als.length === 0) return null;
   const messages = als.flatMap((l) => l.messages);
-  return { config: cfg, messages, mode: cfg.mode, activeListName: als.map((l) => l.name).join(', ') };
+  return {
+    config: cfg,
+    messages,
+    mode: cfg.mode,
+    activeListName: als.map((l) => l.name).join(', '),
+  };
 }
 
 const CHAT_STATUS_LABEL: Record<typeof chatStatus.value, string> = {
@@ -56,20 +66,23 @@ const POPOVERS: Record<string, string> = {
 const openPopover = signal<string | null>(null);
 
 function InfoIcon({ id, align = 'left' }: { id: string; align?: 'left' | 'center' | 'right' }) {
-  const posClass = align === 'center'
-    ? 'left-1/2 -translate-x-1/2'
-    : align === 'right'
-    ? 'right-0'
-    : 'left-0';
+  const posClass =
+    align === 'center' ? 'left-1/2 -translate-x-1/2' : align === 'right' ? 'right-0' : 'left-0';
   return (
     <span
       class="relative inline-block ml-0.5"
-      onMouseEnter={() => { openPopover.value = id; }}
-      onMouseLeave={() => { openPopover.value = null; }}
+      onMouseEnter={() => {
+        openPopover.value = id;
+      }}
+      onMouseLeave={() => {
+        openPopover.value = null;
+      }}
     >
       <span class="text-gray-500 hover:text-gray-400 text-xs leading-none cursor-default">ⓘ</span>
       {openPopover.value === id && (
-        <div class={`absolute z-20 top-5 w-48 bg-white border border-gray-200 rounded shadow-lg text-xs text-gray-600 p-2 leading-snug ${posClass}`}>
+        <div
+          class={`absolute z-20 top-5 w-48 bg-white border border-gray-200 rounded shadow-lg text-xs text-gray-600 p-2 leading-snug ${posClass}`}
+        >
           {POPOVERS[id]}
         </div>
       )}
@@ -103,11 +116,13 @@ export function ControlView() {
         const cmd = cmds.find((c) => c.name === 'toggle-sending');
         if (cmd?.shortcut) {
           const parts = cmd.shortcut.split('+');
-          const formatted = parts.map((p) => {
-            if (p === 'Command') return '⌘';
-            if (p === 'Shift') return '⇧';
-            return p;
-          }).join('');
+          const formatted = parts
+            .map((p) => {
+              if (p === 'Command') return '⌘';
+              if (p === 'Shift') return '⇧';
+              return p;
+            })
+            .join('');
           setShortcutLabel(formatted);
         }
       });
@@ -118,7 +133,10 @@ export function ControlView() {
 
   useEffect(() => {
     const t = nextSendAt.value;
-    if (!t) { setCountdown(null); return; }
+    if (!t) {
+      setCountdown(null);
+      return;
+    }
     const tick = () => setCountdown(Math.max(0, Math.ceil((t - Date.now()) / 1000)));
     tick();
     const id = setInterval(tick, 500);
@@ -137,12 +155,22 @@ export function ControlView() {
 
   const status = chatStatus.value;
 
-  const dotColor = running ? 'bg-secondary' : (status === 'not-found' || status === 'error') ? 'bg-red-500' : 'bg-gray-400';
-  const statusWord = running ? 'RODANDO' : (status === 'not-found' || status === 'error') ? 'ERRO' : 'PARADO';
+  const dotColor = running
+    ? 'bg-secondary'
+    : status === 'not-found' || status === 'error'
+      ? 'bg-red-500'
+      : 'bg-gray-400';
+  const statusWord = running
+    ? 'RODANDO'
+    : status === 'not-found' || status === 'error'
+      ? 'ERRO'
+      : 'PARADO';
 
   return (
     <div class="flex flex-col gap-4 p-4">
-      <p class="text-[10px] font-semibold uppercase tracking-wider text-gray-500">PAINEL DE CONTROLE</p>
+      <p class="text-[10px] font-semibold uppercase tracking-wider text-gray-500">
+        PAINEL DE CONTROLE
+      </p>
 
       {!onYoutube ? (
         <div class="flex items-center gap-2">
@@ -157,11 +185,15 @@ export function ControlView() {
           <span class="text-xs font-semibold text-gray-700">{statusWord}</span>
           <span class="flex-1" />
           <span class="text-xs text-gray-500">{CHAT_STATUS_LABEL[status]}</span>
-          <span class="text-gray-400 cursor-default text-xs" title={CHAT_STATUS_TOOLTIP[status]}>ⓘ</span>
+          <span class="text-gray-400 cursor-default text-xs" title={CHAT_STATUS_TOOLTIP[status]}>
+            ⓘ
+          </span>
         </div>
       )}
 
-      <p class="text-[10px] font-semibold uppercase tracking-wider text-gray-500">CONFIGURAÇÕES DO BOT</p>
+      <p class="text-[10px] font-semibold uppercase tracking-wider text-gray-500">
+        CONFIGURAÇÕES DO BOT
+      </p>
 
       <div class="grid grid-cols-3 gap-3">
         <div class="flex flex-col gap-1">
@@ -199,9 +231,7 @@ export function ControlView() {
         </div>
       </div>
 
-      {warning && (
-        <p class="text-xs text-tertiary font-medium">Taxa alta — risco de shadowban</p>
-      )}
+      {warning && <p class="text-xs text-tertiary font-medium">Taxa alta — risco de shadowban</p>}
 
       <div>
         <span class="text-[11px] font-semibold text-gray-500">Lista Ativa</span>
@@ -228,9 +258,7 @@ export function ControlView() {
               </span>
             );
           })}
-          {allLists.length === 0 && (
-            <span class="text-xs text-gray-400">Nenhuma lista criada</span>
-          )}
+          {allLists.length === 0 && <span class="text-xs text-gray-400">Nenhuma lista criada</span>}
         </div>
       </div>
 
@@ -243,13 +271,21 @@ export function ControlView() {
                 <span class="text-xs font-medium text-gray-500 mt-1">{al.name}</span>
               )}
               {al.messages.map((msg) => (
-                <div key={msg.id} class={`flex items-center gap-2 ${activeListsVal.length > 1 ? 'pl-2' : ''}`}>
+                <div
+                  key={msg.id}
+                  class={`flex items-center gap-2 ${activeListsVal.length > 1 ? 'pl-2' : ''}`}
+                >
                   <span class="flex-1 text-xs truncate text-gray-700">{msg.text}</span>
                   <input
-                    type="number" min="0"
+                    type="number"
+                    min="0"
                     value={msg.weight}
                     disabled={running}
-                    onInput={(e) => editMessage(al.id, msg.id, { weight: Number((e.target as HTMLInputElement).value) })}
+                    onInput={(e) =>
+                      editMessage(al.id, msg.id, {
+                        weight: Number((e.target as HTMLInputElement).value),
+                      })
+                    }
                     class="w-14 bg-gray-100 border border-gray-300 rounded px-2 py-1 text-xs text-gray-700 disabled:opacity-50"
                   />
                 </div>
@@ -263,9 +299,7 @@ export function ControlView() {
         onClick={handleToggle}
         disabled={!hasActiveLists || !hasMessages || (!running && status !== 'active')}
         class={`w-full py-3 font-semibold rounded text-[13px] text-white disabled:opacity-50 disabled:cursor-not-allowed ${
-          running
-            ? 'bg-red-500 hover:bg-red-600'
-            : 'bg-secondary hover:bg-secondary/90'
+          running ? 'bg-red-500 hover:bg-red-600' : 'bg-secondary hover:bg-secondary/90'
         }`}
       >
         {running ? 'PARAR BOT (DESATIVAR)' : 'INICIAR BOT (ATIVAR)'}
@@ -276,7 +310,9 @@ export function ControlView() {
           {running && (
             <div>
               <span>Lista: </span>
-              <span class="text-gray-700 font-medium">{activeListsVal.map((l) => l.name).join(', ') || '—'}</span>
+              <span class="text-gray-700 font-medium">
+                {activeListsVal.map((l) => l.name).join(', ') || '—'}
+              </span>
               <span> · </span>
               <span>{cfg.msgsPerMin} msgs/min</span>
               <span> · </span>
@@ -285,17 +321,17 @@ export function ControlView() {
           )}
           <div>
             <span>Próxima: </span>
-            <span class="text-gray-700 font-medium truncate">{preview ?? '—'}</span>
-            {running && countdown !== null && (
-              <span> · em {countdown}s</span>
-            )}
+            <span class="text-gray-700 font-medium">{preview ?? '—'}</span>
+            {running && countdown !== null && <span> · em {countdown}s</span>}
           </div>
         </div>
       )}
 
       {shortcutLabel && (
         <p class="text-[11px] text-gray-400 text-center">
-          <kbd class="px-1.5 py-0.5 bg-gray-100 rounded text-gray-500 font-mono text-[11px]">{shortcutLabel}</kbd>{' '}
+          <kbd class="px-1.5 py-0.5 bg-gray-100 rounded text-gray-500 font-mono text-[11px]">
+            {shortcutLabel}
+          </kbd>{' '}
           inicia/para com o popup fechado
         </p>
       )}
